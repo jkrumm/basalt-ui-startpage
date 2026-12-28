@@ -124,7 +124,8 @@ last good page and says so on it.
 
 ## Security
 
-- It listens on loopback. Another address needs a token, or the server refuses to start.
+- It listens on loopback. Another address needs a token, or the server refuses to start. A browser gives it once and keeps a
+  cookie.
 - `Host` and `Origin` are checked on loopback too.
 - A secret is a reference and is only sent to the origin of its connection. Redirects to another origin are refused.
 - Private addresses are normal targets; link-local and cloud metadata addresses are refused. A body is at most 10 MB.
