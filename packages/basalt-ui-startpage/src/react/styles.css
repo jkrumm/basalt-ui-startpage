@@ -1,0 +1,2 @@
+/* An app that mounts these parts imports this once: it makes Tailwind read their classes. */
+@source './';

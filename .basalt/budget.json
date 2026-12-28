@@ -1,0 +1,11 @@
+{
+  "format": 2,
+  "ejects": 3,
+  "adopted": 0,
+  "profileFloor": "parts",
+  "rootFloors": {
+    "apps/web/src": "parts",
+    "packages/basalt-ui-startpage/src/react": "parts"
+  },
+  "raises": []
+}

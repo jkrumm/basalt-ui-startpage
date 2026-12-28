@@ -1,0 +1,3 @@
+# The pre-commit jobs (`bun lint`, `bun fmt`) come from basalt-ui and update with it.
+extends:
+  - node_modules/basalt-ui/configs/lefthook.yml

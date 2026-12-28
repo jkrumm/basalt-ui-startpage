@@ -1,0 +1,51 @@
+{
+  "name": "basalt-ui-startpage",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Start page and new tab page in the Basalt UI look, described by one YAML file.",
+  "license": "Apache-2.0",
+  "author": "Johannes Krumm",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jkrumm/basalt-ui-startpage.git",
+    "directory": "packages/basalt-ui-startpage"
+  },
+  "bin": {
+    "startpage": "./src/cli/main.ts"
+  },
+  "type": "module",
+  "exports": {
+    "./core": "./src/core/index.ts",
+    "./node": "./src/node/index.ts",
+    "./react": "./src/react/index.ts",
+    "./styles.css": "./src/react/styles.css"
+  },
+  "scripts": {
+    "typecheck": "bun check --no-script && bun check --no-script -p tsconfig.core.json"
+  },
+  "devDependencies": {
+    "@shadcn/lint": "0.2.5",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/bun": "1.5.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "basalt-config": "2.1.1",
+    "postcss-html": "2.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stylelint": "18.2.0",
+    "tailwindcss": "4.3.5"
+  },
+  "peerDependencies": {
+    "react": "^19.3.0",
+    "tailwindcss": "^4.3.5"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    }
+  }
+}

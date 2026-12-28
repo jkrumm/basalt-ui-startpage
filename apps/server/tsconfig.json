@@ -1,0 +1,9 @@
+{
+  "extends": ["basalt-config/tsconfig.base.json", "basalt-server/tsconfig-strict.json"],
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "types": ["bun"],
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src", "tests"]
+}

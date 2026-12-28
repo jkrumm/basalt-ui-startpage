@@ -1,0 +1,16 @@
+{
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "semi": false,
+  "ignorePatterns": [
+    ".basalt/**",
+    ".claude/**",
+    "apps/web/src/tokens.css",
+    "apps/web/src/basalt.tokens.css",
+    ".oxlintrc.basalt.json",
+    ".stylelintrc.basalt.json"
+  ]
+}

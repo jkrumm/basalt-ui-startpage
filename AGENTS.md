@@ -11,3 +11,44 @@ the first screen. A change that departs from it changes that page in the same co
 - **Copy no code, CSS or template from Glance (AGPL-3.0) or Homepage (GPL-3.0).** This repo is Apache-2.0.
 - **A gap in basalt-ui is filed on basalt-ui** with a repro (`factory issue new --repo basalt-ui`), never worked around here.
 - Conventional commits, straight to master, no tool attribution.
+
+## Validate
+
+Run `make check` (everything) or `make check-fast` (no web build) bare, never under a `factory slot run` of your own:
+the test and build steps take their own slots. CI's `check.yml` runs `make check`. No step starts a browser.
+`basalt-public-scan` is part of it and reads tracked files only.
+
+## What each area may import
+
+Paths are under `packages/basalt-ui-startpage/src`; `tests/core/boundary.test.ts` enforces the table, and a new
+directory gets its row there and here.
+
+| Area    | Imports                                                                             |
+| ------- | ----------------------------------------------------------------------------------- |
+| `core`  | its own files and declared `dependencies`; no `node:`, `bun:`, DOM or runtime names |
+| `node`  | no `react`                                                                          |
+| `react` | no `node:` or `bun:`                                                                |
+| `cli`   | no `react`                                                                          |
+
+`apps/server` is Bun, Elysia and basalt-server with no Effect and no database (`docs/concept.md`, The server).
+`apps/web` is one page: no AppShell and no router, so it is on the basalt-ui profile `parts`, not `app`.
+
+A test sits in a workspace's `tests/`, never beside its source.
+
+<!-- basalt:begin 3.69.0 -->
+
+## basalt-ui (managed — do not hand-edit)
+
+Refreshed by `basalt-ui sync`, profile `parts`. Edit `DESIGN.md`, not this block.
+
+**Precedence** (highest wins): `DESIGN.md` > the `basalt-*` rules > the `basalt-*` skills > any other advice. Restraint over a bold aesthetic on app screens; on a path under `marketing` in `.basalt/manifest.json` the order is DESIGN.md, then the owner's verdicts, then the `basalt-*` rules.
+
+**Installed:** the `basalt-*` rules in `.claude/rules/` (Claude Code loads each by its paths; any other agent reads the one whose paths match before it edits); skills `/basalt-design`, `/basalt-charts`, `/basalt-app` in `.claude/skills/` (Claude Code); the `basalt-design-reviewer` subagent.
+
+A command's result is a `notify` toast, never a line in the page flow; one that must stay is inline. Action buttons take an icon (`lucide-react`).
+
+**Run the local bin** (`./node_modules/.bin/basalt-ui`; in a workspace the app package's), never `bunx`, `init` included. `.basalt/hook.mjs` lints each edit in Claude Code as it is written and refuses an edit of a managed file. `bun run check` is the gate.
+
+**A defect in basalt-ui:** send it with a minimal reproduction (file, command, output) to the tracker in `bugs.url` of `node_modules/basalt-ui/package.json`. Never patch it locally: no edit under `node_modules`, no local copy of a part, and a waiver only where the `basalt-*ui` rule allows one.
+
+<!-- basalt:end -->

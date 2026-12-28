@@ -5,6 +5,8 @@ name: basalt-ui-startpage
 # No deploy yet: row sp-mini adds `make deploy` and sets the mode. A target named before it exists would only fail.
 ship:
   - { via: push } # as its siblings: a release is `make release`, never a merge
+ciWorkflow: check.yml # CI after the push, so the lead runs the full gate before it
+checks: { fast: make check-fast, full: make check }
 signals:
   github:
     author: jkrumm

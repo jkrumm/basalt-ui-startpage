@@ -10,3 +10,4 @@ shots-*/
 **/.basalt/last-shot.json
 apps/*/.basalt/sources.css
 packages/*/fixtures/*/.basalt/
+.basalt/last-shot.json
