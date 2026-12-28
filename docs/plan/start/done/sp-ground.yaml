@@ -1,5 +1,7 @@
 title: "The repo builds, tests and ships like its siblings, with every workspace in place"
 prio: 100
+issue: 12641
+outcome: done
 facts:
   why: |-
     Every later step needs a green gate and a place to put its files.
