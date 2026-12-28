@@ -1,0 +1,152 @@
+import { z } from 'zod'
+import { WEB_LINK } from './link.ts'
+
+export const SHAPES = ['status', 'machine', 'meter', 'stat', 'list'] as const
+export const shapeSchema = z.enum(SHAPES)
+export type Shape = z.infer<typeof shapeSchema>
+
+export const itemStateSchema = z.enum(['ok', 'warn', 'down', 'paused', 'unknown'])
+export type ItemState = z.infer<typeof itemStateSchema>
+
+/** The most points a short series may have. */
+export const SERIES_MAX = 60
+
+const text = z.string().min(1)
+const time = z.iso.datetime({ offset: true })
+const percent = z.number().min(0).max(100)
+
+export const webLinkSchema = z.string().regex(WEB_LINK, 'must be an http or https link')
+
+/** Icon by name from the self-hosted set, never an address. */
+export const iconSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'must be an icon name')
+
+// Items drop keys they do not know: an upstream may say more than a shape holds.
+
+export const statusItemSchema = z.object({
+  id: text,
+  label: text,
+  state: itemStateSchema,
+  since: time.optional().describe('When the state began'),
+  link: webLinkSchema.optional(),
+  icon: iconSchema.optional(),
+  group: text.optional(),
+  latency: z.number().min(0).optional().describe('Milliseconds'),
+  uptime: percent.optional().describe('Percent of the last thirty days'),
+  series: z.array(itemStateSchema).max(SERIES_MAX).optional().describe('Past states, oldest first'),
+})
+
+export const machineItemSchema = z.object({
+  id: text,
+  label: text,
+  state: itemStateSchema,
+  since: time.optional().describe('When the state began'),
+  at: time.optional().describe('Last sample'),
+  cpu: percent.optional(),
+  memory: percent.optional(),
+  disk: percent.optional().describe('The fullest disk'),
+  note: text.optional(),
+})
+
+export const meterItemSchema = z.object({
+  id: text,
+  label: text,
+  value: z.number().min(0),
+  max: z.number().positive(),
+  unit: text.optional(),
+  target: z
+    .number()
+    .min(0)
+    .optional()
+    .describe('Where the value should be by now, on the scale of max'),
+  resetsAt: time.optional(),
+})
+
+export const statItemSchema = z.object({
+  id: text,
+  label: text,
+  value: z.number(),
+  unit: text.optional(),
+  trend: z.number().optional().describe('Signed change against the period before, in the unit'),
+  link: webLinkSchema.optional(),
+  series: z.array(z.number()).max(SERIES_MAX).optional().describe('Past values, oldest first'),
+})
+
+export const listItemSchema = z.object({
+  id: text,
+  label: text,
+  value: z.union([z.string(), z.number()]).optional(),
+  detail: z.string().optional(),
+  link: webLinkSchema.optional(),
+  at: time.optional(),
+  image: webLinkSchema.optional(),
+})
+
+export type StatusItem = z.infer<typeof statusItemSchema>
+export type MachineItem = z.infer<typeof machineItemSchema>
+export type MeterItem = z.infer<typeof meterItemSchema>
+export type StatItem = z.infer<typeof statItemSchema>
+export type ListItem = z.infer<typeof listItemSchema>
+
+interface Items {
+  status: StatusItem
+  machine: MachineItem
+  meter: MeterItem
+  stat: StatItem
+  list: ListItem
+}
+
+/** One item of a shape. */
+export type ShapeItem<S extends Shape = Shape> = Items[S]
+
+/** An item is addressed by its id (history, drawing), so one source gives each id once. */
+function itemsOf<T extends z.ZodType<{ id: string }>>(item: T) {
+  return z.array(item).superRefine((items, context) => {
+    const seen = new Set<string>()
+    for (const [index, { id }] of items.entries()) {
+      if (seen.has(id)) {
+        context.addIssue({ code: 'custom', path: [index, 'id'], message: `doubled id: ${id}` })
+      }
+      seen.add(id)
+    }
+  })
+}
+
+/** What a source of each shape gives: its items. */
+export const dataSchemas = {
+  status: itemsOf(statusItemSchema),
+  machine: itemsOf(machineItemSchema),
+  meter: itemsOf(meterItemSchema),
+  stat: itemsOf(statItemSchema),
+  list: itemsOf(listItemSchema),
+}
+
+export const shapeExamples: { readonly [S in Shape]: ShapeItem<S> } = {
+  status: {
+    id: 'wiki',
+    label: 'Wiki',
+    state: 'ok',
+    link: 'https://wiki.example.com',
+    icon: 'book-open',
+    group: 'Home',
+    latency: 42,
+    uptime: 99.9,
+  },
+  machine: { id: 'alder', label: 'Alder', state: 'ok', cpu: 12, memory: 48, disk: 61 },
+  meter: {
+    id: 'storage',
+    label: 'Storage',
+    value: 640,
+    max: 1000,
+    unit: 'GB',
+    target: 700,
+    resetsAt: '2030-01-01T00:00:00Z',
+  },
+  stat: { id: 'waiting', label: 'Waiting', value: 7, unit: 'jobs', trend: -2 },
+  list: {
+    id: 'job-1',
+    label: 'Nightly backup',
+    value: 'running',
+    link: 'https://jobs.example.com/1',
+    at: '2030-01-01T00:00:00Z',
+  },
+}

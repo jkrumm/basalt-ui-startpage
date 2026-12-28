@@ -74,6 +74,9 @@
       "bin": {
         "startpage": "./src/cli/main.ts",
       },
+      "dependencies": {
+        "zod": "4.6.7",
+      },
       "devDependencies": {
         "@shadcn/lint": "0.2.5",
         "@tailwindcss/vite": "4.3.5",

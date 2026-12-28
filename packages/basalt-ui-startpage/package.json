@@ -23,6 +23,9 @@
   "scripts": {
     "typecheck": "bun check --no-script && bun check --no-script -p tsconfig.core.json"
   },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
   "devDependencies": {
     "@shadcn/lint": "0.2.5",
     "@tailwindcss/vite": "4.3.5",

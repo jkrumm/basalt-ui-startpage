@@ -1,5 +1,9 @@
-/** A link on the page is http or https; anything else is text (docs/concept.md, Security). */
+/**
+ * A link on the page is http or https; anything else is text (docs/concept.md, Security). A pattern and not `URL`: core
+ * is typed with no DOM and no runtime names. No flag, because a JSON Schema pattern cannot carry one.
+ */
+export const WEB_LINK = /^[Hh][Tt][Tt][Pp][Ss]?:\/\/[^\s/?#]+\S*$/
+
 export function isWebLink(value: string): boolean {
-  // A pattern and not `URL`: core is typed with no DOM and no runtime names.
-  return /^https?:\/\/[^\s/?#]+\S*$/i.test(value)
+  return WEB_LINK.test(value)
 }

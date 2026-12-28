@@ -29,7 +29,7 @@ Folder `$STARTPAGE_DIR`, default `~/.config/basalt-startpage/`.
 # connections.yaml
 apiVersion: startpage/v1
 connections:
-  kuma: { type: uptime-kuma, url: https://status.<your-domain>, auth: { basic: { user: '', password: '${env:KUMA_KEY}' } } }
+  kuma: { type: uptime-kuma, url: https://status.example.com, auth: { basic: { user: '', password: '${env:KUMA_KEY}' } } }
   queue: { type: http, url: http://127.0.0.1:9000, auth: { bearer: '${file:/run/secrets/queue}' } }
 ```
 
@@ -56,31 +56,39 @@ pages:
       - id: work
         title: Work
         span: 4
-        widgets: [{ id: jobs, type: list, source: jobs, link: 'https://jobs.<your-domain>' }]
+        widgets: [{ id: jobs, type: list, source: jobs, link: 'https://jobs.example.com' }]
 ```
 
 A section has an order and a span of twelve columns, never x and y. Narrower screens follow from order and span. Every
-section and widget has an `id`, so a patch can address it.
+section and widget has an `id`, unique in the file among its kind, so a patch can address it.
+
+A source also takes `timeout` and `staleAfter` (three times `every` if left out), a widget `title` and `link`. The other keys are
+the settings of its type; a key the type does not know is an error. `auth` is one of `basic`, `bearer` and `header`, and its secret
+is always written `${env:NAME}` or `${file:/path}`. The schemas are in `packages/basalt-ui-startpage/src/core`.
 
 ## Sources and widgets
 
-A **source** runs on the server only: `{ type, settings, shape, fetch(ctx) }`, `ctx` holding an abort signal, the guarded
-`http` and the time. A **widget** declares the shapes it accepts. The checker refuses a pair that does not fit.
+A **source** runs on the server only: `{ type, settings, shapes, fetch(ctx) }`, `ctx` holding an abort signal, the guarded
+`http` and the time. A type that can fill several shapes has the file name one. A **widget** declares the shapes it accepts. The
+checker refuses a pair that does not fit.
 
 | Shape | One item | Drawn by |
 |-|-|-|
-| `status` | id, label, state (ok, warn, down, paused, unknown), link, icon, group, latency, uptime | apps, uptime |
-| `machine` | id, label, state, cpu, memory, disk (percent), note | machines |
+| `status` | id, label, state (ok, warn, down, paused, unknown), since, link, icon, group, latency, uptime, series | apps, uptime |
+| `machine` | id, label, state, since, at (last sample), cpu, memory, disk (percent), note | machines |
 | `meter` | id, label, value, max, unit, target, resetsAt | limits |
-| `stat` | id, label, value, unit, trend, link | figures |
+| `stat` | id, label, value, unit, trend, link, series | figures |
 | `list` | id, label, value, detail, link, at, image | list, feed |
 
 Source types: `http` (JSON, mapped with JMESPath), `file`, `feed` (RSS and Atom), `probe`, `uptime-kuma`,
 `prometheus`, `clickhouse` (OpenTelemetry tables) and `command` (off unless the server starts with `--allow-commands`;
 an argument list, no shell, defined in `connections.yaml`). Widgets with no source: `search`, `links`, `clock`.
 
-Every source result travels in one envelope: `{ data, at, state: loading | fresh | stale | error, error }`. An error keeps
-the last good data.
+`series` is a short run of past values, there only when a widget draws it: `uptime` always, `figures` with `series: true`.
+`apps` takes `pinned`, the ids a phone shows first. `search` takes `engine` and `bangs`, addresses with `{query}` in them.
+
+Every source result travels in one envelope: `{ shape, data, at, state: loading | fresh | stale | error, error, staleAfter }`. An
+error keeps the last good data.
 
 ## The server
 
@@ -88,8 +96,8 @@ One Bun process on Elysia with basalt-server, no Effect and no database service,
 own clock: `every`, a timeout (5 s), one flight per source, backoff on errors. A request never waits for an upstream. The last
 state is on disk, so a restart or a changed file loses nothing.
 
-- `GET /api/snapshot`: the page and every envelope, with an ETag.
-- `GET /api/events`: server-sent events, one per changed source.
+- `GET /api/snapshot`: the pages, every envelope and the problems of the files, with an ETag. No setting of a source is in it.
+- `GET /api/events`: server-sent events, one per changed source, and one when the pages or problems changed.
 - `GET /health`: with `version`, the commit.
 - No request ever carries a URL of an upstream. The browser asks by source id.
 
