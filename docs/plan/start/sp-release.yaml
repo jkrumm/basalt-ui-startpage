@@ -1,0 +1,17 @@
+title: "Version 0.1 can be installed from npm and ghcr"
+needs:
+  - sp-readme
+  - sp-pick
+gates: [{"owner":"Should version 0.1 be published on npm and as a Docker image?","answers":[{"answer":"publish","does":"the package name is claimed with your npm login and both are public"},{"answer":"not yet","does":"the row closes; the repo and the demo stay public, nothing can be installed by name"}],"default":"not yet","by":"2027-02-15"}]
+facts:
+  why: |-
+    A public release is the owner's word.
+  what: |-
+    .github/workflows/{release,publish}.yml, scripts/release-pack.sh, .changes, project.yaml (packages).
+  change: |-
+    The release recipe of basalt-ui-mail with basalt-release. Claim the name basalt-ui-startpage on npm and trust publish.yml, both on the day of the release, since npm drops an unused publisher after two days. The npm web login is an Errand for him, asked once everything else is ready. Then npm and the image. A new image is private at first: if no API makes it public, that is an Errand too.
+  acceptance: |-
+    - `bunx basalt-ui-startpage --help` works in an empty folder, and the image can be pulled without a login.
+    - The release notes are written from fragments.
+  not: |-
+    Announcing it anywhere.

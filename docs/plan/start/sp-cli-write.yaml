@@ -1,0 +1,19 @@
+title: "An agent changes the page in one step, keeps your comments, and can take it back"
+needs:
+  - sp-cli-read
+  - sp-collector
+facts:
+  why: |-
+    An agent that rewrites a file loses comments and hand edits. That is why people stop letting it.
+  what: |-
+    packages/basalt-ui-startpage/src/node: patch.ts, history.ts; src/cli: apply.ts, history.ts, undo.ts apps/server/src/collector.ts (recording hand edits) and tests.
+  change: |-
+    Patch operations add, set, move and remove address pages, sections, widgets and sources by id. The write splices text by the node ranges of the `yaml` package, so lines it does not touch stay byte for byte. --dry-run prints the diff, --rev refuses a stale revision, an invalid result is never written, the write is an atomic rename. Every accepted version is kept in a state folder, hand edits too (the server records those), 200 at most; undo writes an earlier one as a new version. connections.yaml is never written.
+  acceptance: |-
+    - Golden tests: comments, blank lines, quotes and long lines outside the change are identical bytes after each operation.
+    - Two writers with the same revision: the second is refused and nothing is lost.
+    - undo after a hand edit restores the text before it; a second undo goes one further back.
+  decided: |-
+    History lives in a state folder and never commits to anybody's git. This plan's (2026-12-28).
+  not: |-
+    Editing on the page itself: not in this plan.

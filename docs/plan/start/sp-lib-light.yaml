@@ -1,0 +1,19 @@
+title: "A page that only shows cards does not load menus, sheets and dialogs"
+repo: basalt-ui
+needs:
+  - sp-lib-rows
+facts:
+  why: |-
+    Measured on 2026-12-28 with a throwaway build: React alone is 66 KB of gzip, with Card, CardGrid, Meter and Status 96 KB, and 225 KB once StatGroup, StatCell, RowList and BarList join. A new tab page wants all of it under 130 KB.
+  what: |-
+    packages/basalt-ui/src/cards (stat-cell.tsx, row-list.tsx, bar-list.tsx, stat-group.tsx and what they import), packages/basalt-ui/scripts/check-budgets/areas/cards.ts.
+  change: |-
+    Find with a bundle report what those four pull in at first load, and load overlays (menus, tooltips with content, sheets) only when a prop needs them or on first use. No public prop changes. cards.ts holds only a budget for the stat card today: add rows for StatGroup, StatCell, RowList and BarList at what is reached. The probe is a production build of one entry that exports React, Card, CardGrid, Meter, Status, StatGroup, StatCell, RowList and BarList, gzip summed over its first load.
+  acceptance: |-
+    - That probe before and after, both figures in the ship; the goal is 130 KB for React and all eight parts.
+    - If the goal is not reached, the ship names the largest remaining import and why it stays.
+    - Keyboard and focus tests of the menus pass unchanged.
+  decided: |-
+    Found by the plan of basalt-ui-startpage. This plan's (2026-12-28).
+  not: |-
+    Charts and the app shell.

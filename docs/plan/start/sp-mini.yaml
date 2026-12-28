@@ -1,0 +1,16 @@
+title: "The start page runs on the mini and every ship reaches it"
+needs:
+  - sp-serve
+facts:
+  why: |-
+    He uses it from his own machine first; what is not deployed is not finished.
+  what: |-
+    scripts/deploy.sh, scripts/launch.sh, scripts/verify.sh, launchd/com.jkrumm.startpage.plist.template, mini-services.yaml, Makefile, project.yaml, AGENTS.md.
+  change: |-
+    `make deploy` releases origin/master into its own release folder, proves /health with the new commit and goes back on failure; `make version` and `make verify` read the live one. Model the release and rollback on the repo rb, the LaunchAgent on modelpick. Port 7750 on loopback, checked free on 2026-12-28. Secrets come through secrets-run at start. Telemetry goes out through basalt-server. Set deploy.mode make with a target in project.yaml. Read the skill mini-service first. The template with the secret references lives on the host beside his configuration (env.tpl), because the scan refuses such a reference in a tracked file.
+  acceptance: |-
+    - `make deploy && make verify` pass, and `make version` prints the commit of origin/master.
+    - A release that fails its health check leaves the old one serving (tried once, said in the ship).
+    - `make mini-ps` in dotfiles shows the service with a measured memory budget.
+  not: |-
+    Its address: row sp-door. His configuration: sp-own; until that row it serves the invented page.

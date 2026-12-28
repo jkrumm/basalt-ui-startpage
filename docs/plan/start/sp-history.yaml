@@ -1,0 +1,16 @@
+title: "Figures remember their last thirty days, so trends and uptime strips are real"
+needs:
+  - sp-collector
+facts:
+  why: |-
+    A bare number does not say whether it is getting worse. Glance keeps no history at all.
+  what: |-
+    apps/server/src/history.ts, its wiring in collector.ts and routes.ts, tests.
+  change: |-
+    Store numbers and states per item in one bun:sqlite file: raw for a day, then per hour for thirty days, pruned by itself, written in batches. The snapshot carries a short series only where a widget asks for one. A lost or broken file starts anew and never stops the server.
+  acceptance: |-
+    - Tests with a set clock: rollup, pruning, an outage of five minutes still visible after a day.
+    - Thirty days of the invented page stay under 50 MB, measured in a test.
+    - The snapshot of the invented page stays under 60 KB of gzip.
+  not: |-
+    Alerts. Longer ranges.

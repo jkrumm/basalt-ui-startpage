@@ -1,0 +1,17 @@
+title: "A browser extension opens the page in every new tab, also when the server is away"
+needs:
+  - sp-page
+  - sp-serve
+facts:
+  why: |-
+    Chrome takes no address for its new tab, only an extension. A bundled page also paints without network.
+  what: |-
+    apps/extension: manifest.json, setup page, build script, README part and tests.
+  change: |-
+    Manifest V3 with chrome_url_overrides.newtab, the same client packed in, no remote code. The setup page asks for the address of the server and for the host permission of that one origin. The server's guard accepts the extension's origin once it is named in its settings. The build gives a folder to load and a zip.
+  acceptance: |-
+    - A browser test loads the unpacked extension, opens a new tab twice and finds the last page under 100 ms with the server stopped.
+    - The manifest asks for no permission but storage and the optional host.
+    - docs name the steps for Chrome, and for Safari the setting that needs no extension.
+  not: |-
+    The Web Store, Firefox signing and a Safari extension.

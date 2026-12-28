@@ -1,0 +1,16 @@
+title: "Anyone can open a live demo with invented data"
+needs:
+  - sp-page
+facts:
+  why: |-
+    His words: "Public repo", "open and flexible for everybody else". People judge such a page by looking at it.
+  what: |-
+    infra/, .github/workflows/deploy-web.yml, scripts/verify-demo.sh, a demo entry in apps/web.
+  change: |-
+    The client with the seed as its source, some values moving, as a static site at start.basalt-ui.com, through Alchemy as basalt-ui-mail does it. Its stack sets no domain: attach the hostname once through the Workers domains API and set the two Cloudflare secrets of the repo, as the cloudflare skill says. The YAML behind the page can be read beside it.
+  acceptance: |-
+    - https://start.basalt-ui.com answers with the commit of master, and the verify script proves it.
+    - The gate fails if a name outside the seed appears in the build.
+    - No P1 at 390 and 1440 px.
+  not: |-
+    A hosted service with accounts.

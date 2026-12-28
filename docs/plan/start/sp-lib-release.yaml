@@ -1,0 +1,17 @@
+title: "basalt-ui is on npm with the section grid, the richer rows and lighter cards"
+repo: basalt-ui
+needs:
+  - sp-lib-grid
+  - sp-lib-rows
+  - sp-lib-light
+facts:
+  why: |-
+    The start page takes both from the package and never from a checkout.
+  what: |-
+    The release of packages/basalt-ui by its own recipe; changie fragments that are missing.
+  change: |-
+    Release what master holds through the repo's release recipe. If another release already carries both parts, close this with its version.
+  acceptance: |-
+    - `npm view basalt-ui version` prints a version whose package holds the section grid and the new row slots; the ship names it.
+  not: |-
+    Bumping the consumers.

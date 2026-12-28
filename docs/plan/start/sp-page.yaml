@@ -1,0 +1,20 @@
+title: "The whole page stands at every width as the concept draws it"
+seat: {"role":"lead","moveUp":true}
+needs:
+  - sp-widgets-ops
+  - sp-widgets-start
+  - sp-collector
+facts:
+  why: |-
+    His words: "amazing compact and beautiful overview". He rejects a page that is crowded, wastes a wide screen, or puts frames in frames.
+  what: |-
+    packages/basalt-ui-startpage/src/react/page.tsx, sentence.ts, apps/web/src/main.tsx, DESIGN.md, a sample dashboard.yaml.
+  change: |-
+    Compose the first screen of docs/concept.md from dashboard.yaml with the section grid: top line, the one sentence made from the states, the sections. Several pages are tabs in the top line, with a key each. A problem in the configuration is one line with file and line number. Pinned apps on a phone, the rest behind one press. Run rounds of shots and the basalt-design-reviewer until none has a P1.
+  acceptance: |-
+    - Shots of the invented page at 390x844, 820x1180, 1200x800 and 1800x1200 in both schemes, no P1 from detector or reviewer; attached as a Report.
+    - At 1800x1200 machines, limits, apps and queue are visible without scrolling.
+    - With everything up there is no colour but in meters; with one app down the sentence names it and since when.
+    - First load stays within the budget of row sp-client.
+  not: |-
+    His real data: row sp-own. Which arrangement he likes: sp-looks.

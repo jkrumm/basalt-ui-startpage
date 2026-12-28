@@ -1,0 +1,18 @@
+title: "Search, links, clock and feed make it a page to start from"
+needs:
+  - sp-client
+  - sp-lib-release
+  - sp-collector
+facts:
+  why: |-
+    A new tab is opened to go somewhere. Without search and links the page is one more dashboard.
+  what: |-
+    packages/basalt-ui-startpage/src/react/widgets: search.tsx, links.tsx, clock.tsx, feed.tsx, src/react/icons.ts, apps/server/src/icons.ts and tests.
+  change: |-
+    search: first the apps and links of the page, then the web; bangs from the configuration; Enter opens, arrows choose, `/` focuses it. It never takes focus on a phone, and it does not count on focus in a new tab, because Chrome keeps it in the address bar. links: icon and name, groups. clock: time and date in the locale, further time zones by option. feed: title, source, age, optional picture. icons.ts: an icon by name from a self-hosted set, cached by the server, a letter when there is none; no call to a foreign server from the browser. Take the basalt-ui version that row sp-lib-release published.
+  acceptance: |-
+    - Component tests for keyboard use, bangs and a query that matches an app.
+    - No request leaves for a third party in a browser test of the page.
+    - Shots in both schemes at 390 and 1200 px with no P1.
+  not: |-
+    Search suggestions from the web.

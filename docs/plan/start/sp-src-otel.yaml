@@ -1,0 +1,16 @@
+title: "Machines and error counts come from OpenTelemetry data in ClickHouse"
+needs:
+  - sp-src-http
+facts:
+  why: |-
+    His machines already report through OpenTelemetry into ClickStack, so no further agent is needed.
+  what: |-
+    packages/basalt-ui-startpage/src/node/sources/clickhouse.ts, clickhouse-presets.ts and tests.
+  change: |-
+    Read ClickHouse over HTTP with a read-only user: a preset `hosts` turns the OpenTelemetry host metrics into machine items (CPU, memory, the fullest real disk, last sample as state), a preset `errors` counts error logs and spans per service in a window into stats with a trend, and a free SELECT with named columns fills any shape. Queries carry a row limit and a time limit. Learn the tables through `agw hdx` first. Register the type in src/node/sources/index.ts. basalt-public-scan flags every private or link-local address and has no allow file: tests build such an address at run time from its parts.
+  acceptance: |-
+    - Tests pin the SQL of both presets and map invented rows; a statement other than SELECT is refused before it is sent.
+    - A host with no sample in ten minutes is unknown, never fine.
+    - The live figures of one machine agree with `agw hdx` within two points; the ship says so without its name.
+  not: |-
+    Writing telemetry of this server: row sp-mini.

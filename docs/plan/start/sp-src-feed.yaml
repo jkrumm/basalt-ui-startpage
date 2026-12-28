@@ -1,0 +1,16 @@
+title: "News, releases and videos arrive as one feed"
+needs:
+  - sp-src-http
+facts:
+  why: |-
+    Feeds lead the public Glance configurations, and he has several in his own.
+  what: |-
+    packages/basalt-ui-startpage/src/node/sources/feed.ts and its test.
+  change: |-
+    One source over many RSS and Atom addresses: merged, newest first, doubled entries once, a limit per feed and in all, conditional requests, one dead feed never empties the rest. YouTube channels, GitHub releases and Hacker News are reached by their feed addresses. Feed origins are declared in dashboard.yaml, since they carry no secret, and private addresses are refused there. Text only: markup is stripped, links must be http or https. Register the type in src/node/sources/index.ts. basalt-public-scan flags every private or link-local address and has no allow file: tests build such an address at run time from its parts.
+  acceptance: |-
+    - Tests with RSS 2, Atom, a broken feed, a script in a title and a javascript: link.
+    - A feed address on a private network is refused with a hint to use connections.yaml.
+    - Live, one release feed and one video feed give entries.
+  not: |-
+    Podcasts, read state and full texts.

@@ -1,0 +1,17 @@
+title: "The old Glance page is switched off once the new one stands"
+repo: homelab
+needs:
+  - sp-pick
+gates: [{"owner":"Should your old Glance page be switched off now that the new start page runs?","answers":[{"answer":"switch it off","does":"the container and its address go; the file stays in the history of the repo"},{"answer":"keep it","does":"both pages run on, and this row closes"}],"default":"keep it","by":"2027-02-15"}]
+facts:
+  why: |-
+    Two start pages show the same things, and one of them would go stale.
+  what: |-
+    docker-compose.yml (the glance service only), Caddyfile, config/glance.yml, uptime-kuma/monitors.yaml, README.md and docs that name it.
+  change: |-
+    Remove the container, its public address, its monitor and its file, as the repo removes a service. First compare its widgets with the new page once more and name what would be lost. Other services carry `glance.*` labels: leave them, since a changed label recreates the container. AGENTS.md says how an orphaned monitor is deleted.
+  acceptance: |-
+    - `make verify` passes and no monitor reports the removed service.
+    - `git grep -i glance` finds only labels of other services, history or other meanings of the word.
+  not: |-
+    Any other service.

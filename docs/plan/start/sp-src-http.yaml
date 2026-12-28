@@ -1,0 +1,18 @@
+title: "Any JSON address or file fills a widget by a mapping, and a secret never leaves its origin"
+needs:
+  - sp-contract
+facts:
+  why: |-
+    One general source replaces most integrations: in public Glance files its counterpart is used seven times more than extensions.
+  what: |-
+    packages/basalt-ui-startpage/src/node/sources/http.ts, file.ts, guarded-fetch.ts, map.ts, index.ts and tests.
+  change: |-
+    guardedFetch: origins declared in connections.yaml, auth added only for that origin, no redirect to another origin, link-local and metadata addresses refused, 10 MB and a time limit. http: path, query, method GET or POST with a JSON body, then a JMESPath map (@jmespath-community/jmespath) into the declared shape. file: the same map over a local JSON file. A map that misses says which keys the answer had at that place. Create src/node/sources/index.ts, the registry of source types, with these two. guardedFetch also takes public origins that a source declares in dashboard.yaml, without auth and with private addresses refused; row sp-src-feed uses that. basalt-public-scan flags every private or link-local address and has no allow file: tests build such an address at run time from its parts.
+  acceptance: |-
+    - Tests against a local server: bearer and basic auth, a cross-origin redirect refused with no secret sent, an endless body cut off, a hanging server ended.
+    - A missed map prints the found keys and no values.
+    - Recipes for three different answers each fill status, meter and list in tests.
+  decided: |-
+    Private addresses are allowed when declared, since they are the normal case. JMESPath and no templates. This plan's (2026-12-28).
+  not: |-
+    Other source types have their own rows.

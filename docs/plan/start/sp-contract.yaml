@@ -1,0 +1,21 @@
+title: "One contract describes the page, its sources and its data, with an invented page that uses all of it"
+prio: 100
+seat: {"tier":"opus","why":"Every source, widget, the CLI and the client build on these shapes; a wrong one is changed in twenty places.","effort":"medium"}
+needs:
+  - sp-ground
+facts:
+  why: |-
+    Sources, widgets, the CLI and the client are built side by side; they can only meet on one contract.
+  what: |-
+    packages/basalt-ui-startpage/src/core: config.ts, shapes.ts, snapshot.ts, source.ts, widget.ts, seed.ts and their tests.
+  change: |-
+    Write docs/concept.md as zod 4 schemas: both files, the five shapes, the envelope, the snapshot, defineSource and defineWidget (accepted shapes, options schema, an example each), and a registry. A pure function checkPage(dashboard, connections, registry) returns findings with a path into the file: unknown reference, a shape the widget does not accept, a span over twelve, a doubled id. seed.ts builds a whole invented page (four machines, twenty apps in four groups with one down, four limits, a queue, a feed) from a given date, also in the states stale, error and loading. Put example.com into the examples of the concept page in the same commit: an address with a placeholder is no valid URL. The schemas also hold pinned apps, bangs, staleAfter and the short series of a figure.
+  acceptance: |-
+    - Tests parse the two examples of the concept page read from the file itself.
+    - Each finding kind has a test with its path.
+    - The seed passes its own schemas and uses every shape and every widget type of the concept.
+    - `make check` passes, the core boundary test included.
+  decided: |-
+    Order and span instead of coordinates; five shapes. This plan's (2026-12-28).
+  not: |-
+    Reading files: row sp-config. Fetching: sp-collector. Drawing: sp-widgets-ops and sp-widgets-start.

@@ -1,0 +1,17 @@
+title: "The server collects on its own clock and answers at once, also after a restart"
+needs:
+  - sp-contract
+facts:
+  why: |-
+    Glance lets a new tab wait for its slowest source. Here no request may wait for an upstream.
+  what: |-
+    apps/server/src: collector.ts, state.ts, routes.ts, guard.ts, main.ts and tests.
+  change: |-
+    Per source: every, timeout, one flight at a time, backoff with a cap, stale after staleAfter, the last good data kept beside an error. State goes to disk by atomic rename and is read at start; a config change keeps the data of sources that did not change. Routes as in docs/concept.md: /api/snapshot with ETag, /api/events (SSE with a heartbeat and resume), /health with version. guard.ts: loopback by default, a token needed for any other bind address, Host and Origin checked on every request, allowed hosts from an environment variable. basalt-public-scan flags every private or link-local address and has no allow file: tests build such an address at run time from its parts. A browser cannot send a bearer token with a page load or an EventSource: `?token=` is taken once, becomes an HttpOnly SameSite cookie, and the address is cleaned by a redirect. An endpoint takes one paint timing per page open (milliseconds, device class) and puts it into telemetry.
+  acceptance: |-
+    - With one source that hangs and one that fails, /api/snapshot answers in under 20 ms in the test.
+    - After a restart the first answer holds the old data with its real age.
+    - Tests refuse a foreign Host, a foreign Origin and a public bind without a token.
+    - Idle memory with the invented page is written in the ship note; the goal is under 120 MiB.
+  not: |-
+    Source types: rows sp-src-http, sp-src-monitor, sp-src-otel, sp-src-feed, sp-src-command. Use a fake source in tests. History: sp-history.

@@ -1,0 +1,17 @@
+title: "A page can lay out sections by order and span at every width, from plain data"
+repo: basalt-ui
+facts:
+  why: |-
+    A page described by data needs a grid it can declare. CardGrid picks its own columns, and Board is a kanban. The Console draws a twelve-column grid by hand for the same reason.
+  what: |-
+    packages/basalt-ui/src/page: a new part beside card-grid.tsx, its docs page, tests and a playground page.
+  change: |-
+    One part for basalt-ui/page: children with an order and a span of twelve, container queries only, so it renders on a server and needs no measuring. Under 840 px of its own width a span becomes full or half, under 600 px everything is one column. Rows share a height where they stand side by side; one gap for all. No dragging. Name and props follow the library's contract rules.
+  acceptance: |-
+    - Shots at 390, 820, 1200 and 1800 px in both schemes with no P1.
+    - It renders to a string with no warning, and hydration moves nothing.
+    - The docs page says when CardGrid is right and when this is.
+  decided: |-
+    Found by the plan of basalt-ui-startpage; its first consumer is that repo. This plan's (2026-12-28).
+  not: |-
+    Changing CardGrid or Board. Moving the Console onto it.

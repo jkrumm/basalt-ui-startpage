@@ -1,0 +1,17 @@
+title: "A changed file is live in a second, and a broken one never takes the page down"
+needs:
+  - sp-contract
+facts:
+  why: |-
+    Agents and he edit the file by hand; a typo must cost a message, not the page.
+  what: |-
+    packages/basalt-ui-startpage/src/node/config.ts, src/node/yaml-problems.ts, schema/startpage.schema.json, a generate script and tests.
+  change: |-
+    Load both YAML files from STARTPAGE_DIR (`yaml` package), resolve ${env:X} and ${file:X} only in connections.yaml, validate, run checkPage and give each problem file, line, column, message and hint. Watch the folder (debounced, survives an atomic rename) and hand on only valid versions; the last good one stays and the problem is part of the state. Write the JSON Schema of both files from zod, with descriptions for editor hover, and fail the check when it drifts.
+  acceptance: |-
+    - Tests with real files: an unknown key, a wrong reference and a YAML syntax error each name the right line and column.
+    - A broken save keeps the last good page and the next good save clears the problem.
+    - A secret value appears in no problem, log line or thrown error (test).
+    - `make check` fails when the schema file is stale.
+  not: |-
+    Writing the file: row sp-cli-write.

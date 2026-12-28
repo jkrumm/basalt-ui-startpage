@@ -1,0 +1,16 @@
+title: "The repo builds, tests and ships like its siblings, with every workspace in place"
+prio: 100
+facts:
+  why: |-
+    Every later step needs a green gate and a place to put its files.
+  what: |-
+    New: package.json, Makefile, bunfig.toml, lefthook.yml, tsconfig*.json, .changie.yaml, .github/workflows/{check,security}.yml, packages/basalt-ui-startpage, apps/server, apps/web. AGENTS.md, DESIGN.md.
+  change: |-
+    Copy the shape of the sibling repo basalt-ui-mail (workspaces, make check and check-fast, basalt-ui init, boundary test for core) and security.yml of basalt-ui-draw. Workspaces: packages/basalt-ui-startpage with src/core (no DOM, node: or bun:), src/node, src/react and src/cli; apps/server (Bun, Elysia, basalt-server 4.6, no Effect and no database, declared as basalt-ui-draw/apps/server does); apps/web (Vite, basalt-ui profile app, no AppShell and no router). Each holds one real file and one test. Pins are the siblings' current ones; basalt-ui 3.69.0, basalt-config 2.1.1. Add basalt-public-scan to make check.
+  acceptance: |-
+    - `make check` and `make check-fast` pass in a fresh clone, and check.yml is green on master.
+    - `./node_modules/.bin/basalt-ui doctor` reports nothing.
+    - A test line with a private address makes basalt-public-scan fail; removed again.
+    - `factory project check` prints no warning, with `ciWorkflow` and `checks` set.
+  not: |-
+    Contracts: row sp-contract. Deploy: sp-mini. Demo and Cloudflare: sp-demo. Release workflows: sp-release.

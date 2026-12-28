@@ -1,0 +1,18 @@
+title: "One command starts the page on any server with Docker"
+needs:
+  - sp-page
+  - sp-src-monitor
+  - sp-serve
+facts:
+  why: |-
+    People who run Glance or Homarr run containers.
+  what: |-
+    apps/server/Dockerfile, .dockerignore, compose.yaml, .github/workflows/image.yml, docs/install.md.
+  change: |-
+    An image for amd64 and arm64 as basalt-ui-draw builds its own: not root, read-only file system, two mounts (configuration, state), a health check. It starts with a sample page when the folder is empty. The compose file is ten lines, with the token the server demands on a public address.
+  acceptance: |-
+    - CI starts the image with an empty folder, reads /health and /api/snapshot, and starts it again on the same state.
+    - Compressed size and idle memory are in the ship; the goals are 120 MB and 120 MiB.
+    - A browser test loads the page through compose with the token.
+  not: |-
+    Reading containers from the Docker socket. Publishing: row sp-release.

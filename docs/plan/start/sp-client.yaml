@@ -1,0 +1,19 @@
+title: "A new tab shows the last page at once and then turns live without a jump"
+needs:
+  - sp-contract
+facts:
+  why: |-
+    His words: "work as a startpage for new tabs very fast rendered then more data eventually loaded in the background".
+  what: |-
+    apps/web/src: paint.ts, store.ts, live.ts, main.tsx, sw.ts, vite.config.ts, budgets and tests.
+  change: |-
+    Build the painting of docs/concept.md: paint.js puts the stored markup of the last page in place before React loads, React takes over from the stored snapshot, then snapshot and events. The store is versioned; an unknown or broken entry falls back to the empty page. A service worker holds the shell. Follows the system's light and dark with no flash. With the server away the page stays, one quiet mark says its age, and it reconnects by itself. Render a plain list per section for now. The build carries commit.txt. Report first paint and device class once per page open.
+  acceptance: |-
+    - A browser test over the built files, with the server answering after 3 s: the last page is on screen under 100 ms after navigation (median of ten, on the mini), and the swap to live moves no box.
+    - With the server stopped a reload shows the page and its age.
+    - The gate fails over 130 KB of gzip JavaScript in the first load.
+    - Markup in the store comes only from this client's own React output (test with hostile text).
+  decided: |-
+    A static client and no server rendering, because the browser extension must pack the same files. This plan's (2026-12-28).
+  not: |-
+    Widgets and layout: rows sp-widgets-ops, sp-widgets-start, sp-page.

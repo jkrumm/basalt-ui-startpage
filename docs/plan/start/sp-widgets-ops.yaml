@@ -1,0 +1,17 @@
+title: "Machines, limits, app states and queue figures each read at a glance"
+needs:
+  - sp-client
+  - sp-lib-release
+facts:
+  why: |-
+    His words: "view: Machines, Subscriptions, Apps (UptimeKuma, Otel, more data like factory queue etc.)".
+  what: |-
+    packages/basalt-ui-startpage/src/react/widgets: machines.tsx, limits.tsx, apps.tsx, uptime.tsx, figures.tsx, list.tsx, frame.tsx and tests.
+  change: |-
+    Draw each from its shape with basalt-ui parts, as docs/concept.md describes. machines: name and three meters in a line, grey with its last time when unknown. limits: a meter with pace target and reset time, the tightest first. apps: icon, name, state, grouped; a figure only when something is off. uptime: thirty ticks. figures: value, unit, trend. frame.tsx gives every widget loading, stale with its age, error with its cause, and empty, in a size that does not change between them. Take the basalt-ui version that row sp-lib-release published.
+  acceptance: |-
+    - Every widget in all states from the seed at 390 and 1200 px, both schemes: `basalt-ui shot` and its detector with no P1.
+    - State is never told by colour alone.
+    - `basalt-ui lint` passes with no waiver; a missing part is filed on basalt-ui and named in the ship.
+  not: |-
+    Search, links, clock and feed: row sp-widgets-start. Where a widget stands: sp-page.

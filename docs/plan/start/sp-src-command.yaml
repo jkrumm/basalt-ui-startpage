@@ -1,0 +1,16 @@
+title: "The output of a local command can fill a widget, once the server allows commands"
+needs:
+  - sp-src-http
+  - sp-collector
+facts:
+  why: |-
+    Some of his figures, such as account limits, exist only as the JSON output of a local tool.
+  what: |-
+    packages/basalt-ui-startpage/src/node/sources/command.ts and its test, the flag in apps/server/src/main.ts.
+  change: |-
+    An argument list and environment from connections.yaml, run without a shell, with a time limit that ends the whole process group, 10 MB of output at most and the JMESPath map of map.ts. Without --allow-commands the source is in state error and says why. dashboard.yaml can only name such a connection, never an argument. Register the type in src/node/sources/index.ts.
+  acceptance: |-
+    - Tests: off by default; a hanging command and its child are gone after the limit; `$(id)` as an argument stays text.
+    - A failing command shows its exit code and never its environment.
+  not: |-
+    Buttons that run something.

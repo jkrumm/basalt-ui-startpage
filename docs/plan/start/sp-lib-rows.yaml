@@ -1,0 +1,17 @@
+title: "A list row can carry an icon and a small chart, and a stat row a meter"
+repo: basalt-ui
+facts:
+  why: |-
+    A machine is a name with three meters, an app is an icon with a name and an uptime strip. RowList has neither slot, and a StatCell row takes no meter, so an app would fall back to a full table.
+  what: |-
+    packages/basalt-ui/src/cards/row-list.tsx, stat-cell.tsx, their tests, type guards and docs pages.
+  change: |-
+    RowListItem gets an optional leading mark (icon or picture with a fallback letter) and an optional small chart slot that takes Sparkline or MiniBars. StatRow gets an optional meter with the props Meter already has, several rows on one scale. Both keep the row on one line at 320 px: the detail gives way first, never the name or the value.
+  acceptance: |-
+    - Tests for each slot and for a row with all of them at 320 and 640 px.
+    - Existing shots are unchanged where the new props are absent.
+    - Docs show a machine with three meters and an app row with an uptime strip.
+  decided: |-
+    Found by the plan of basalt-ui-startpage; its first consumer is that repo. This plan's (2026-12-28).
+  not: |-
+    The weight of card parts: row sp-lib-light.

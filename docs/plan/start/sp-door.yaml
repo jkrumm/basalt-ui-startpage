@@ -1,0 +1,16 @@
+title: "The start page has an address on every one of his devices"
+repo: dotfiles
+needs:
+  - sp-mini
+facts:
+  why: |-
+    The service listens on loopback only, and he opens it from a Mac, a phone and a tablet.
+  what: |-
+    config/Caddyfile and what scripts/caddy-tailnet.sh reads; the docs page of the doors if it lists them.
+  change: |-
+    Add the door `start` to port 7750 as its neighbours are written, tailnet only, no public one. Server-sent events must pass unbuffered. Reload the way the repo does it. The tailnet door passes on its own Host and the page refuses a foreign one, so the upstream block sets `header_up Host localhost:7750`; the browser's Origin must be allowed in the service's setting for hosts.
+  acceptance: |-
+    - The page and /api/events answer over the door with https from the mini and from the MacBook.
+    - `make check` passes, and the service row of basalt-ui-startpage finds its door.
+  not: |-
+    Taking down the apps page or its start and stop buttons.

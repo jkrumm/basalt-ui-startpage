@@ -1,0 +1,35 @@
+---
+product: basalt-ui-startpage
+name: Start page
+about:
+  - basalt-ui-startpage
+  - basalt-ui
+outcome: "A new tab shows his machines, limits, apps and queue at once and then live, agents set it up safely, and anyone can run their own."
+title: "A start page of our own instead of Glance and Homarr"
+concept: docs/concept.md
+decided:
+  - date: 2026-12-28
+    words: "I want to have my own version with BasaltUI [...] for a Homerr or Glance alternative with amazing compact and beatiful overview and rendering while amazing capabilites for configuration with agents and to view: Machines, Subscriptions, Apps (UptimeKuma, Otel, more data liek factory queue etc.)"
+  - date: 2026-12-28
+    words: "work as a startpage for new tabs very fast rendered than ore data eventualy loaded in the background. Open flexible agnostic BasaltUI dogfooded back and forth"
+  - date: 2026-12-28
+    words: "Public repo full factory integration optimal CI and lens the competitors and pland and queue everythign in best decisions and for my needs while remaining open and flexible for everybody else"
+---
+
+Seven studies read Glance, Homarr, the rest of the field, the owner's data, the sibling repos, the look and the ways to
+configure such a page on 2026-12-28. What they settled is docs/concept.md. Only the quoted words are the owner's.
+
+**Order.** Ground and contract first. Then sources, server, CLI and client side by side, while basalt-ui gets the two parts
+that are missing. Then the widgets, the page, his own data, three arrangements and his pick. Demo, image and extension run
+beside that.
+
+**Speed.** Glance lets a new tab wait for its slowest source. Here the browser paints its own last page and the server never
+makes a request wait.
+
+## Not in this plan
+
+- Editing on the page by mouse. The files and the CLI come first; it returns when he misses it.
+- An MCP server. The CLI serves every agent he runs.
+- Users, roles and sign-in beyond one token.
+- Mail, calendar and money: Argo keeps his personal day.
+- Extensions for Firefox and Safari, and store listings.

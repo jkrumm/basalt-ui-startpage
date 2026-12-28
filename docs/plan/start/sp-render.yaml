@@ -1,0 +1,17 @@
+title: "An agent sees a picture of its change before the page changes"
+needs:
+  - sp-page
+  - sp-cli-write
+facts:
+  why: |-
+    This is what none of the others has on a file: check, look, apply, undo.
+  what: |-
+    packages/basalt-ui-startpage/src/cli/render.ts, skill/SKILL.md, the package files list and tests.
+  change: |-
+    render draws the current page, or the page after --patch, at the named screens in an installed Chrome through playwright-core, an optional peer; it uses the last live data or --fixtures and writes nothing to the configuration. The shipped skill teaches the loop: show, list, patch, check, render, look, apply, undo; and the rules of a calm page.
+  acceptance: |-
+    - A patch that adds a widget gives four pictures, and dashboard.yaml is unchanged.
+    - Without Chrome the error names what to install.
+    - A fresh subagent with only the skill adds a feed and moves the limits up on a sample page, with no wrong write; its transcript length is in the ship.
+  not: |-
+    An MCP server: not in this plan.

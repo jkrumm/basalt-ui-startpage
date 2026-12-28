@@ -1,0 +1,16 @@
+title: "An agent can see what exists and check a page before anyone sees it"
+needs:
+  - sp-config
+facts:
+  why: |-
+    He wants the page set up by agents. They need the vocabulary and an error they can act on.
+  what: |-
+    packages/basalt-ui-startpage/src/cli: main.ts, output.ts, schema.ts, show.ts, check.ts and tests.
+  change: |-
+    The bin `startpage` with schema, list, show and check as in docs/concept.md: JSON and plain output, fixed exit codes, the error shape with a runnable fix, help under 2 KB per verb. show asks the running server for the state of each source and says so when it is away. check --live calls each source once.
+  acceptance: |-
+    - Tests run the built bin: exit codes, valid JSON on stdout only, no prompt.
+    - `startpage list widgets` prints an example per type, and every printed example passes check.
+    - A file with three problems gives three findings with line and hint.
+  not: |-
+    Writing: row sp-cli-write. Pictures: sp-render.

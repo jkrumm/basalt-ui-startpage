@@ -1,0 +1,20 @@
+title: "The server runs a real page: its files, its sources and the built client in one process"
+prio: 50
+needs:
+  - sp-collector
+  - sp-config
+  - sp-client
+  - sp-src-http
+facts:
+  why: |-
+    Collector, configuration, client and sources are built side by side on fakes. This step makes them one program.
+  what: |-
+    apps/server/src/main.ts, static.ts, routes.ts, apps/server/package.json and an end-to-end test.
+  change: |-
+    main.ts loads and watches STARTPAGE_DIR through src/node/config.ts and serves the invented page when the folder is empty. It takes source types from the registry packages/basalt-ui-startpage/src/node/sources/index.ts and hands them guardedFetch and the connection. It serves apps/web/dist with index.html and sw.js never cached, and connects reloads, collector and events. A problem in the configuration travels in the snapshot.
+  acceptance: |-
+    - One test starts the built server on a temporary folder and a local JSON server, opens the page in a browser, sees the value, changes dashboard.yaml and sees the new title without a reload.
+    - `bun apps/server/src/main.ts` with no folder shows the invented page.
+    - `make check` passes.
+  not: |-
+    The mini: row sp-mini. Docker: sp-image.

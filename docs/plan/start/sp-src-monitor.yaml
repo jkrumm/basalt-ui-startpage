@@ -1,0 +1,16 @@
+title: "Uptime Kuma, Prometheus and plain probes report what is up"
+needs:
+  - sp-src-http
+facts:
+  why: |-
+    His apps are watched by Uptime Kuma; others have Prometheus or nothing at all.
+  what: |-
+    packages/basalt-ui-startpage/src/node/sources/uptime-kuma.ts, prometheus.ts, probe.ts and tests.
+  change: |-
+    uptime-kuma: read /metrics with an API key as basic auth, or a public status page by slug, into status items with group and latency; /metrics has no group and leaves out a paused monitor, so groups come from the status page, a tag or a name pattern; filters by group, name and only what is not up. prometheus: named queries joined by a label into machine, stat or status. probe: HTTP status and latency of declared addresses, for people without a monitor. All through guardedFetch. Register the type in src/node/sources/index.ts. basalt-public-scan flags every private or link-local address and has no allow file: tests build such an address at run time from its parts.
+  acceptance: |-
+    - Tests on recorded and then invented answers of Uptime Kuma 2 and of Prometheus; the ship names the versions read.
+    - A monitor in maintenance, or one gone from /metrics, is not shown as down.
+    - One live read against his Uptime Kuma works; only the count goes into the ship note.
+  not: |-
+    History strips: row sp-history.

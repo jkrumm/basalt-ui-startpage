@@ -1,0 +1,14 @@
+title: "Read after two weeks: is it his start page, and how fast is it"
+measures: "new tabs per day on his devices, p50 and p95 of first paint, sources in error, page changes made by agents"
+needs: [{"row":"sp-pick","days":14}]
+facts:
+  why: |-
+    The plan promises a page he starts from, in under 100 ms.
+  what: |-
+    A Report; reads only. The client's own timing, the server's telemetry, the history of his configuration.
+  change: |-
+    Read opens per day and device, first paint at p50 and p95, share of time each source was in error, versions by hand and by the CLI, and what he asked for since. File one row for the largest gap.
+  acceptance: |-
+    - The Report holds each figure with its window and query, or says it could not be read.
+  not: |-
+    Building anything.
