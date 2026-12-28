@@ -1,0 +1,147 @@
+# Concept
+
+Settled on 2026-12-28. The owner's words: "amazing compact and beautiful overview", "amazing capabilities for configuration
+with agents", "Machines, Subscriptions, Apps", "work as a startpage for new tabs, very fast rendered", then more data
+"loaded in the background", "open, flexible, agnostic". Every other choice on this page is the plan's and may be
+changed by a better reason.
+
+## What it is, against the others
+
+| | Glance | Homarr | Here |
+|-|-|-|-|
+| The page is | YAML | rows in a database | YAML with a schema, checked by meaning |
+| A new tab | waits for the slowest source | asks the server for a snapshot | paints the browser's own last page, then live |
+| An agent | edits the file blind | calls an API | reads, checks, renders a picture, applies, undoes |
+| Data for a widget | Go templates to HTML | an integration per app | a typed shape any source can fill |
+| Memory, idle | about 6 MiB | about 200 MiB | under 120 MiB, one process |
+
+Both competitors, and Homepage, have an agent door by now. The difference is the loop: a semantic check, a picture of the
+result before it is live, and an undo.
+
+## Two files
+
+Folder `$STARTPAGE_DIR`, default `~/.config/basalt-startpage/`.
+
+- `dashboard.yaml`: sources and pages. Agents and tools write it.
+- `connections.yaml`: origins, secrets by reference, commands. Written by hand only; no tool of this repo writes it.
+
+```yaml
+# connections.yaml
+apiVersion: startpage/v1
+connections:
+  kuma: { type: uptime-kuma, url: https://status.<your-domain>, auth: { basic: { user: '', password: '${env:KUMA_KEY}' } } }
+  queue: { type: http, url: http://127.0.0.1:9000, auth: { bearer: '${file:/run/secrets/queue}' } }
+```
+
+```yaml
+# dashboard.yaml
+# yaml-language-server: $schema=./schema.json
+apiVersion: startpage/v1
+sources:
+  apps: { type: uptime-kuma, use: kuma, every: 60s }
+  jobs:
+    type: http
+    use: queue
+    path: /v1/jobs
+    every: 30s
+    shape: list
+    map: 'jobs[].{id: id, label: title, value: state}'
+pages:
+  - id: home
+    sections:
+      - id: apps
+        title: Apps
+        span: 8
+        widgets: [{ id: apps, type: apps, source: apps }]
+      - id: work
+        title: Work
+        span: 4
+        widgets: [{ id: jobs, type: list, source: jobs, link: 'https://jobs.<your-domain>' }]
+```
+
+A section has an order and a span of twelve columns, never x and y. Narrower screens follow from order and span. Every
+section and widget has an `id`, so a patch can address it.
+
+## Sources and widgets
+
+A **source** runs on the server only: `{ type, settings, shape, fetch(ctx) }`, `ctx` holding an abort signal, the guarded
+`http` and the time. A **widget** declares the shapes it accepts. The checker refuses a pair that does not fit.
+
+| Shape | One item | Drawn by |
+|-|-|-|
+| `status` | id, label, state (ok, warn, down, paused, unknown), link, icon, group, latency, uptime | apps, uptime |
+| `machine` | id, label, state, cpu, memory, disk (percent), note | machines |
+| `meter` | id, label, value, max, unit, target, resetsAt | limits |
+| `stat` | id, label, value, unit, trend, link | figures |
+| `list` | id, label, value, detail, link, at, image | list, feed |
+
+Source types: `http` (JSON, mapped with JMESPath), `file`, `feed` (RSS and Atom), `probe`, `uptime-kuma`,
+`prometheus`, `clickhouse` (OpenTelemetry tables) and `command` (off unless the server starts with `--allow-commands`;
+an argument list, no shell, defined in `connections.yaml`). Widgets with no source: `search`, `links`, `clock`.
+
+Every source result travels in one envelope: `{ data, at, state: loading | fresh | stale | error, error }`. An error keeps
+the last good data.
+
+## The server
+
+One Bun process on Elysia with basalt-server, no Effect and no database service, as basalt-ui-draw opts out. It collects on its
+own clock: `every`, a timeout (5 s), one flight per source, backoff on errors. A request never waits for an upstream. The last
+state is on disk, so a restart or a changed file loses nothing.
+
+- `GET /api/snapshot`: the page and every envelope, with an ETag.
+- `GET /api/events`: server-sent events, one per changed source.
+- `GET /health`: with `version`, the commit.
+- No request ever carries a URL of an upstream. The browser asks by source id.
+
+## Painting
+
+One static client, built once: the server serves it, the browser extension packs it, the public demo feeds it invented data.
+
+1. `paint.js`, small and without React, puts the last rendered page from local storage on the screen.
+2. React takes over with the last snapshot from the same store.
+3. The client fetches `/api/snapshot`, then listens to events. A value changes in place; nothing moves.
+
+Goal on a Mac: first content under 100 ms after the tab opens, measured in a test. On a phone's cold start it is measured
+and written down, not promised. Data older than its `staleAfter` says its age. With the server away the page stays, says
+once how old it is, and links and search work. JavaScript before the first live value: at most 130 KB gzip.
+
+## For agents
+
+The CLI is `startpage`. JSON on stdout with `--format json`, messages on stderr, never a prompt. An error is
+`{error:{kind,message,file,line,column,hint,fix}}`, `fix` a command line to run as it is.
+
+| Verb | Does |
+|-|-|
+| `schema`, `list sources\|widgets\|shapes` | what can be written, each with an example |
+| `show` | the page as it is, with ids and the state of each source |
+| `check [--live]` | parse, references, shapes; live also calls each source and prints the keys a map missed |
+| `apply <patch.json> [--dry-run] --rev <rev>` | add, set, move or remove by id; a stale revision is refused |
+| `render [--patch <patch.json>] --screens phone,tablet,desk,wide` | pictures of the page as it would be |
+| `history`, `undo [<rev>]` | every accepted version, hand edits included |
+
+A write keeps comments and the formatting of lines it does not touch. The server reloads on a change; an invalid file keeps the
+last good page and says so on it.
+
+## Security
+
+- It listens on loopback. Another address needs a token, or the server refuses to start.
+- `Host` and `Origin` are checked on loopback too.
+- A secret is a reference and is only sent to the origin of its connection. Redirects to another origin are refused.
+- Private addresses are normal targets; link-local and cloud metadata addresses are refused. A body is at most 10 MB.
+- Text from upstreams is drawn as text. A link is http or https. No HTML, no scripts in the configuration.
+
+## The first screen
+
+Calm: colour only where something is off or needs a person. Each fact stands once. No app shell, no frame in a frame, no
+explaining sentences, nothing that moves under the pointer.
+
+At 1800 by 1200, twelve columns, 24 px at the edge:
+
+1. 48 px: search, clock and date, one mark for live or its age.
+2. 40 px: one sentence made from the states: "All well", or what is off since when.
+3. About 460 px: apps on 8 columns, grouped tiles six across with icon, name and state, a figure only when something is off;
+   machines on 4, each with name and three meters.
+4. About 220 px: limits on 8 with a meter, the pace and the reset; figures of the queue on 4.
+5. Below: uptime strips, errors, feeds.
+
+At 390 by 844: search without focus, the sentence, eight pinned apps two across, machines as one line each, the two tightest limits.
