@@ -13,8 +13,13 @@ about:
   title: "Basalt Startpage"
   line: "Start page for your machines, limits and apps, in the Basalt look."
   text: "One YAML file describes the page. Agents read, change, check, render and undo it through a CLI; the page paints from its last state at once and live data follows."
-  state: idea
+  state: building
   group: stack
   parent: basalt-ui
+  topics: [ai-agents, basalt-ui, dashboard, homelab, new-tab, react, self-hosted, startpage]
   uses: [basalt-ui, basalt-server]
+  facts:
+    - "One YAML file describes the page; a schema and a checker read it."
+    - "Secrets are references and only reach the origin they belong to."
+    - "Paints the last page from the browser at once, then live data follows."
   show: false
