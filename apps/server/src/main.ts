@@ -52,7 +52,8 @@ const page = await lifecycle.boot('page', async () =>
   createPage({
     definitions: serverRegistry.sources,
     widgets: serverRegistry.widgets,
-    http: (connection, signal) => guardedFetch({ connection, signal }),
+    http: (connection, signal, publicOrigins) =>
+      guardedFetch({ connection, signal, publicOrigins }),
     restored: await store.load(),
     now: () => new Date(),
     schedule,

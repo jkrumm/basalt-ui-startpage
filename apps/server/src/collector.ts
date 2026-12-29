@@ -37,7 +37,11 @@ export type Saved = {
 export type CollectorDeps = {
   readonly definitions: ReadonlyMap<string, SourceDefinition>
   /** The guarded client of one attempt: it ends with the signal. */
-  readonly http: (connection: Connection | undefined, signal: AbortSignal) => GuardedHttp
+  readonly http: (
+    connection: Connection | undefined,
+    signal: AbortSignal,
+    publicOrigins: readonly string[],
+  ) => GuardedHttp
   readonly restored: ReadonlyMap<string, Saved>
   readonly now: () => Date
   readonly schedule: Schedule
@@ -181,7 +185,8 @@ export function createCollector(deps: CollectorDeps) {
       entry.data = await read.items
       entry.at = deps.now().toISOString()
       deps.history.record(historyKey(entry), entry.shape, entry.data, deps.now())
-      entry.error = null
+      // Part of the answer is missing: said beside what came, and asked again on the usual clock.
+      entry.error = read.missing()?.slice(0, ERROR_MAX) ?? null
       entry.failures = 0
       watchAge(entry)
     } catch (error) {

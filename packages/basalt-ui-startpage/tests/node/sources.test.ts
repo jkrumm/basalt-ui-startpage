@@ -41,6 +41,8 @@ async function read(config: SourceConfig, connection?: Connection): Promise<read
   const signal = new AbortController().signal
   return definition.fetch({
     signal,
+    timeoutMs: 5000,
+    partial: () => {},
     http: guardedFetch({ connection, signal }),
     now: new Date(),
     settings: settings.data,

@@ -15,7 +15,11 @@ export interface SourceRead {
   readonly shape: Shape
   readonly connection: Connection | undefined
   /** The guarded client of this read: it ends with the signal. */
-  readonly http: (connection: Connection | undefined, signal: AbortSignal) => GuardedHttp
+  readonly http: (
+    connection: Connection | undefined,
+    signal: AbortSignal,
+    publicOrigins: readonly string[],
+  ) => GuardedHttp
   readonly now: Date
   /** In milliseconds. */
   readonly timeout: number
@@ -36,16 +40,18 @@ function itemsOf(shape: Shape, answer: unknown): readonly ShapeItem[] {
 
 /**
  * `items` fails at the timeout even when the source does not heed its signal; `flight` ends when the source itself
- * does.
+ * does. `missing` is what the source said it could not read, once `items` is there.
  */
 export function readSource(read: SourceRead): {
   items: Promise<readonly ShapeItem[]>
   flight: Promise<unknown>
   abort: () => void
+  missing: () => string | undefined
 } {
   const { definition, config, shape, connection, timeout } = read
   const stop = new AbortController()
   const late = Promise.withResolvers<never>()
+  let missing: string | undefined
   const cancel = read.schedule(() => {
     stop.abort()
     late.reject(new Error(`no answer within ${timeout / 1000} s`))
@@ -56,7 +62,11 @@ export function readSource(read: SourceRead): {
     if (!settings.success) throw new Error('the settings of this source are not valid')
     return definition.fetch({
       signal: stop.signal,
-      http: read.http(connection, stop.signal),
+      timeoutMs: timeout,
+      partial: (message) => {
+        missing = message
+      },
+      http: read.http(connection, stop.signal, definition.origins?.(settings.data) ?? []),
       now: read.now,
       settings: settings.data,
       shape,
@@ -67,5 +77,5 @@ export function readSource(read: SourceRead): {
   const items = Promise.race([flight, late.promise])
     .then((answer) => itemsOf(shape, answer))
     .finally(cancel)
-  return { items, flight, abort: () => stop.abort() }
+  return { items, flight, abort: () => stop.abort(), missing: () => missing }
 }

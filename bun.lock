@@ -78,6 +78,8 @@
       },
       "dependencies": {
         "@jmespath-community/jmespath": "1.6.0",
+        "entities": "8.1.0",
+        "htmlparser2": "12.0.0",
         "yaml": "2.9.1",
         "zod": "4.6.7",
       },

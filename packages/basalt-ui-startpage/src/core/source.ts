@@ -14,6 +14,8 @@ export interface HttpRequest {
   headers?: Readonly<Record<string, string>>
   /** Sent as JSON. */
   body?: unknown
+  /** Ends this one request before the read as a whole ends. */
+  signal?: StopSignal
 }
 
 /** The part of a `Response` a source may read. */
@@ -35,6 +37,10 @@ export interface SourceContext<
   Settings extends z.ZodObject = z.ZodObject,
 > {
   readonly signal: StopSignal
+  /** How long this read may take. */
+  readonly timeoutMs: number
+  /** Says that the items are not all of it: the message stands beside them, like an error. */
+  readonly partial: (message: string) => void
   readonly http: GuardedHttp
   readonly now: Date
   readonly settings: z.output<Settings>
@@ -58,6 +64,8 @@ export interface SourceDefinition<
   readonly every: string
   /** A whole entry of `sources`. */
   readonly example: SourceConfig
+  /** The public origins its settings declare: `http` takes a full address on one of them, without auth. */
+  origins?(settings: z.output<Settings>): readonly string[]
   /** Throws on a failure; the message reaches the page, so it holds no secret. */
   fetch(context: SourceContext<S, Settings>): Promise<readonly ShapeItem<S>[]>
 }

@@ -1,6 +1,7 @@
 /** The source types of a server. A new type adds its line here. */
 import type { SourceDefinition } from '../../core/index.ts'
 import { commandSource } from './command.ts'
+import { feedSource } from './feed.ts'
 import { fileSource } from './file.ts'
 import { httpSource } from './http.ts'
 
@@ -10,7 +11,7 @@ export function sourcesOf({
 }: {
   readonly commands: boolean
 }): readonly SourceDefinition[] {
-  return [httpSource, fileSource, commandSource(commands)]
+  return [httpSource, fileSource, feedSource, commandSource(commands)]
 }
 
 /** The types with commands off: how the files are checked and listed. */

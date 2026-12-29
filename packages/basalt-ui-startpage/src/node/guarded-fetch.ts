@@ -113,6 +113,13 @@ function authHeader(connection: Connection): Target['auth'] {
   return ['authorization', `Basic ${pair}`]
 }
 
+/** A path behind the address of a connection. */
+export function onConnection(base: URL, path: string): URL {
+  // Joined as text behind the origin, so a path that starts with // names no other host.
+  const under = base.pathname.replace(/\/+$/, '')
+  return new URL(`${base.origin}${under}/${path.replace(/^[/\\]+/, '')}`)
+}
+
 function targetOf(target: string, { connection, publicOrigins = [] }: GuardOptions): Target {
   if (FULL_ADDRESS.test(target)) {
     const url = new URL(target)
@@ -133,9 +140,7 @@ function targetOf(target: string, { connection, publicOrigins = [] }: GuardOptio
   const base = new URL(connection.url)
   let url = base
   if (target !== '') {
-    // Joined as text behind the origin, so a path that starts with // names no other host.
-    const path = base.pathname.replace(/\/+$/, '')
-    url = new URL(`${base.origin}${path}/${target.replace(/^[/\\]+/, '')}`)
+    url = onConnection(base, target)
     for (const [name, value] of base.searchParams) url.searchParams.append(name, value)
   }
   return { url, auth: authHeader(connection), isPublic: false }
@@ -299,6 +304,11 @@ async function follow(
     const response = await send(url, addresses, { ...sent, headers }, signal)
     const status = response.statusCode ?? 0
     const { location } = response.headers
+    // Not changed since: there is no body to unpack, whatever the headers name.
+    if (status === 304) {
+      response.destroy()
+      return answerOf(response, Buffer.alloc(0))
+    }
     if (!REDIRECTS.includes(status) || location === undefined) {
       try {
         return answerOf(response, await readBody(response, maxBytes))
@@ -330,12 +340,12 @@ export function guardedFetch(options: GuardOptions): GuardedHttp {
     const limit = options.timeLimitMs ?? TIME_LIMIT_MS
     const late = new AbortController()
     const timer = setTimeout(() => late.abort(), limit)
-    const signal = AbortSignal.any([options.signal, late.signal])
+    const own = request.signal as AbortSignal | undefined
+    const signal = AbortSignal.any([options.signal, late.signal, ...(own ? [own] : [])])
     const ended = Promise.withResolvers<never>()
     const end = () => {
-      const why = late.signal.aborted
-        ? `no answer within ${limit / 1000} s`
-        : 'the request was ended'
+      let why = own?.aborted ? 'no answer in time' : 'the request was ended'
+      if (late.signal.aborted) why = `no answer within ${limit / 1000} s`
       ended.reject(new Error(why))
     }
     signal.addEventListener('abort', end, { once: true })
@@ -349,6 +359,7 @@ export function guardedFetch(options: GuardOptions): GuardedHttp {
       // What the signal ended fails in whatever way it was cut.
       if (late.signal.aborted) throw new Error(`no answer within ${limit / 1000} s`)
       if (options.signal.aborted) throw new Error('the request was ended')
+      if (own?.aborted) throw new Error('no answer in time')
       throw error
     } finally {
       clearTimeout(timer)

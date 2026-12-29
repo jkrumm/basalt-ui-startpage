@@ -39,12 +39,13 @@ async function call(id: string, source: SourceConfig, config: Config): Promise<C
     const shape = definition && sourceShape(source, definition)
     if (!definition || shape === undefined) throw new Error('the source is not valid')
     const { use } = source
-    const { items } = readSource({
+    const { items, missing } = readSource({
       definition,
       config: source,
       shape,
       connection: use === undefined ? undefined : config.connections.connections[use],
-      http: (connection, signal) => guardedFetch({ connection, signal }),
+      http: (connection, signal, publicOrigins) =>
+        guardedFetch({ connection, signal, publicOrigins }),
       now: new Date(),
       timeout: sourceTiming(source, definition).timeout,
       schedule: (run, ms) => {
@@ -52,7 +53,10 @@ async function call(id: string, source: SourceConfig, config: Config): Promise<C
         return () => clearTimeout(timer)
       },
     })
-    return done({ ok: true, items: (await items).length })
+    const { length } = await items
+    const error = missing()
+    if (error !== undefined) return done({ ok: false, items: length, error })
+    return done({ ok: true, items: length })
   } catch (error) {
     const message = error instanceof Error ? error.message : ''
     return done({ ok: false, error: message || 'the source failed' })

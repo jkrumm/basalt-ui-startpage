@@ -33,6 +33,8 @@ async function read(
   if (!settings.success) throw new Error(settings.error.message)
   return definition.fetch({
     signal,
+    timeoutMs: 5000,
+    partial: () => {},
     http: () => Promise.reject(new Error('a command makes no request')),
     now: new Date(),
     settings: settings.data,

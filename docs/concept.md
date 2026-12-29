@@ -95,11 +95,16 @@ out, and a map that misses names the keys the answer has at that place, never a 
 element has is such a miss; `not_null(key, '')` compares one that is only sometimes there. The types are listed in
 `packages/basalt-ui-startpage/src/node/sources/index.ts`.
 
+The `feed` source turns RSS or Atom feeds into one list, newest first. It takes `feeds` (their addresses), `limit` (entries in all, 30 by default) and `perFeed` (entries of one feed, 10 by default). An entry held by two feeds appears once. Text is plain, and links are only http or https. Unchanged feeds are asked conditionally, and a failing feed keeps the entries it gave last.
+
+Write a public address in full; literal private addresses and local host names are refused. To read private feeds, set `use` to an `http` connection and give each feed as a path starting with `/`, which is read from that connection.
+
 `series` is a short run of past values, there only when a widget draws it: `uptime` always, `figures` with `series: true`.
 `apps` takes `pinned`, the ids a phone shows first. `search` takes `engine` and `bangs`, addresses with `{query}` in them.
 
 Every source result travels in one envelope: `{ shape, data, at, state: loading | fresh | stale | error, error, staleAfter }`. An
-error keeps the last good data.
+error keeps the last good data. A source that read only part of what it was asked for gives what it has with state
+`error` and says which part is missing; it is read again on its usual clock.
 
 ## The server
 
