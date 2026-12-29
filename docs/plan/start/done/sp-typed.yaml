@@ -1,9 +1,11 @@
 title: "Agents write the page in TypeScript, and a wrong name or shape fails before anything runs"
 name: "The page is written in TypeScript"
-seat: {"role":"lead","moveUp":true}
+seat: { "role": "lead", "moveUp": true }
 needs:
   - sp-cli-write
   - sp-config
+issue: 12840
+outcome: done
 facts:
   why: |-
     The owner (2026-12-29): "Maybe something more type safe would also make sense. The agents write it now, so maybe even some TypeScript". In YAML a misspelled source or a widget that cannot draw its source shows only when the checker runs; a type says it while the agent writes.
