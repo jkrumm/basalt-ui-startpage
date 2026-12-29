@@ -1,6 +1,6 @@
-import { DASHBOARD_FILE } from '../core/index.ts'
+import { CONNECTIONS_FILE, DASHBOARD_FILE } from '../core/index.ts'
 import type { Problem } from '../core/index.ts'
-import { parseConfig, readConfigTexts } from './config.ts'
+import { parseConfig, readConfigTexts, readText, secretFiles } from './config.ts'
 import type { Config, LoadOptions } from './config.ts'
 
 export interface ConfigState {
@@ -19,7 +19,7 @@ export interface ConfigWatch {
 const INTERVAL_MS = 250
 
 /**
- * Loads the folder and keeps it loaded. It reads the two files on a timer and listens to no file events: an atomic
+ * Loads the folder and keeps it loaded. It reads the two files and the secret files they name on a timer and listens to no file events: an atomic
  * rename, a linked file and a folder made later all look the same to a read.
  */
 export async function watchConfig(
@@ -38,7 +38,9 @@ export async function watchConfig(
 
   async function read(settled: boolean): Promise<boolean> {
     const texts = await readConfigTexts(folder)
-    const version = JSON.stringify(Object.entries(texts))
+    // A secret file is part of the version: one that is made or changed later loads again.
+    const secrets = await Promise.all(secretFiles(texts[CONNECTIONS_FILE]).map(readText))
+    const version = JSON.stringify([Object.entries(texts), secrets])
     const stable = settled || version === seen
     seen = version
     if (version === loaded || !stable) return false

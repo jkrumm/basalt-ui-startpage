@@ -155,6 +155,7 @@ describe('loadConfig', () => {
     ['starting like a tag', `bearer: !${SECRET} x`],
     ['with an open quote', `bearer: "${SECRET}`],
     ['with a colon inside', `bearer: ${SECRET}: more`],
+    ['stuck to its key', `bearer:${SECRET}: x`],
     ['as a doubled key', `bearer: x\n      ${SECRET}: 1\n      ${SECRET}: 2`],
     ['under a collection key', `? [${SECRET}]\n      : 1`],
     ['beside a broken reference', 'bearer: ${env:QUEUE_TOKEN}\n      colour: red'],
@@ -168,10 +169,7 @@ describe('loadConfig', () => {
     await files(dashboard, connections.replace('bearer: ${env:QUEUE_TOKEN}', line))
     const { problems } = await load()
     expect(problems.length).toBeGreaterThan(0)
-    // A key of the file is its name, not its secret: the doubled and collection cases only check the output.
-    if (!line.includes('? [') && !line.includes(`${SECRET}: 1`)) {
-      expect(JSON.stringify(problems)).not.toContain(SECRET)
-    }
+    expect(JSON.stringify(problems)).not.toContain(SECRET)
     for (const spy of spies) {
       expect(spy).not.toHaveBeenCalled()
       spy.mockRestore()
@@ -243,6 +241,21 @@ describe('watchConfig', () => {
     await writeFile(join(later, 'dashboard.yaml'), dashboard)
     await writeFile(join(later, 'connections.yaml'), connections)
     await until(() => watch?.state().config !== undefined)
+  })
+
+  test('a secret file made or changed later is loaded', async () => {
+    const path = join(folder, 'token')
+    await files(dashboard, connections.replace('env:QUEUE_TOKEN', `file:${path}`))
+    const watching = await start()
+    expect(watching.state().config).toBeUndefined()
+
+    await writeFile(path, SECRET)
+    await until(() => watching.state().config !== undefined)
+    await writeFile(path, 'rotated-not-real')
+    await until(() => states.length === 2)
+    expect(watching.state().config?.connections.connections['queue']).toMatchObject({
+      auth: { bearer: 'rotated-not-real' },
+    })
   })
 
   test('a change is live within a second at the real interval', async () => {

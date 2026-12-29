@@ -49,7 +49,7 @@ function errorCode(error: unknown): string {
   return (error as { code?: string }).code ?? 'unreadable'
 }
 
-async function readText(path: string): Promise<FileText> {
+export async function readText(path: string): Promise<FileText> {
   try {
     return await readFile(path, 'utf8')
   } catch (error) {
@@ -72,6 +72,12 @@ interface Checked<T> {
   readonly problems: Problem[]
 }
 
+/** A secret written without a space after its colon is part of the key, so no key of connections.yaml is repeated. */
+function quiet(finding: Finding): Finding {
+  if (finding.file !== CONNECTIONS_FILE || finding.kind !== 'unknown-key') return finding
+  return { ...finding, message: 'unknown key' }
+}
+
 function checkFile<T>(
   file: ConfigFile,
   text: FileText,
@@ -87,10 +93,16 @@ function checkFile<T>(
   const result = schema.safeParse(value)
   if (result.success) return { source, data: result.data as T, problems: [] }
   const findings = schemaFindings(result.error, { file, input: value })
-  return { source, problems: findings.map((finding) => findingProblem(source, finding)) }
+  return { source, problems: findings.map((finding) => findingProblem(source, quiet(finding))) }
 }
 
 const REFERENCE = /^\$\{(env|file):(.+)\}$/
+
+/** The files connections.yaml may take a secret from: every `${file:/path}` in its text. */
+export function secretFiles(connections: FileText): string[] {
+  if (typeof connections !== 'string') return []
+  return Array.from(connections.matchAll(/\$\{file:(\/[^}]+)\}/g), ([, path]) => path as string)
+}
 
 type Resolve = (value: string, path: FindingPath) => Promise<string>
 

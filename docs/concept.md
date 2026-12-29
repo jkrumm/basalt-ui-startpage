@@ -66,7 +66,8 @@ A source also takes `timeout` and `staleAfter` (three times `every` if left out)
 the settings of its type; a key the type does not know is an error. `auth` is one of `basic`, `bearer` and `header`, and its secret
 is always written `${env:NAME}` or `${file:/path}`. The schemas are in `packages/basalt-ui-startpage/src/core`.
 
-Editors get the JSON Schema of both config files from `packages/basalt-ui-startpage/schema/startpage.schema.json`, which is written from the schemas in code. The server reads both files every quarter second and takes a new version once it reads the same twice. A folder without `connections.yaml` has no connections.
+Editors get the JSON Schema of both config files from `packages/basalt-ui-startpage/schema/startpage.schema.json`, which is written from the schemas in code. The server reads both files every quarter second and takes a new version once it reads the same twice.
+A secret file that `connections.yaml` names is read with them. A folder without `connections.yaml` has no connections.
 
 ## Sources and widgets
 
