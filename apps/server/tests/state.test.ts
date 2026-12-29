@@ -2,7 +2,8 @@ import { afterAll, expect, test } from 'bun:test'
 import { mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createStateStore, STATE_FILE } from '../src/state.ts'
+import { STATE_FILE } from 'basalt-ui-startpage/node'
+import { createStateStore } from '../src/state.ts'
 import { fakeSource, fakeTime, items, pageOf, START, testPage } from './fakes.ts'
 
 const folders: string[] = []

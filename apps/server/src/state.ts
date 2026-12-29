@@ -2,29 +2,14 @@
  * The last answer of every source on disk, so a restart loses nothing. One JSON file, replaced by an atomic rename; a
  * missing or broken one starts empty. It holds data of upstreams, so only its owner reads it.
  */
+import { STATE_FILE, stateFileSchema } from 'basalt-ui-startpage/node'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { z } from 'zod'
 import type { Saved } from './collector.ts'
 import type { Schedule } from './schedule.ts'
 
-export const STATE_FILE = 'state.json'
-
 /** Sources answer one after another; one write takes what arrived in this time. */
 const WRITE_AFTER_MS = 1000
-
-const fileSchema = z.object({
-  version: z.literal(1),
-  sources: z.record(
-    z.string(),
-    z.object({
-      fingerprint: z.string(),
-      data: z.array(z.unknown()).nullable(),
-      at: z.iso.datetime({ offset: true }).nullable(),
-      error: z.string().nullable(),
-    }),
-  ),
-})
 
 export function createStateStore(options: {
   readonly folder: string
@@ -61,7 +46,7 @@ export function createStateStore(options: {
   return {
     async load(): Promise<ReadonlyMap<string, Saved>> {
       try {
-        const { sources } = fileSchema.parse(JSON.parse(await readFile(file, 'utf8')))
+        const { sources } = stateFileSchema.parse(JSON.parse(await readFile(file, 'utf8')))
         return new Map(Object.entries(sources))
       } catch (error) {
         const missing = error instanceof Error && 'code' in error && error.code === 'ENOENT'

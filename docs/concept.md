@@ -232,7 +232,7 @@ The CLI is `startpage`. JSON on stdout with `--format json`, messages on stderr,
 | `show` | the page as it is, with ids and the state of each source |
 | `check [--live]` | parse, references, shapes; live also calls each source and prints the keys a map missed |
 | `apply <patch.json> [--dry-run] --rev <rev>` | add, set, move or remove by id; a stale revision is refused |
-| `render [--patch <patch.json>] --screens phone,tablet,desk,wide` | pictures of the page as it would be |
+| `render [--patch <patch.json>] [--screens phone,tablet,desk,wide]` | pictures of the page as it would be |
 | `build` | `dashboard.yaml` from `dashboard.ts`, types checked |
 | `history`, `undo [<rev>]` | every accepted version, hand edits included |
 
@@ -242,6 +242,16 @@ stdout, each with the fields of an error, while wrong usage is an error on stder
 else at `STARTPAGE_HOST` and `PORT`, and a server that is away is not an error. It sends `STARTPAGE_TOKEN` only to
 loopback and to the names in `STARTPAGE_HOST` and `STARTPAGE_ALLOWED_HOSTS`. `check` and `show` read no secret of `connections.yaml`;
 `check --live` reads them.
+
+`render` draws one page with the built client in an installed Chrome, through `playwright-core`, an optional peer
+(`STARTPAGE_CHROME` names another Chromium). It serves the client for that long on a loopback port that answers its own
+browser alone. The data is the running server's last snapshot, else `state.json`, or with `--fixtures` an object of source
+ids, each with a list of items; a source with none is drawn as loading, and it says which. It writes nothing to the
+configuration or the state. A `dashboard.ts` that is the page is drawn as `build` would write it, so before it is built.
+The client is the one the package ships (`client/`, written when it is packed), else a checkout's `apps/web/dist`, else
+`STARTPAGE_CLIENT`.
+
+The package ships the skill `skill/SKILL.md`: how an agent changes a page with these verbs, and what keeps it calm.
 
 A patch changes the page safely and reversibly: it is a JSON list of `add`, `set`, `move`, `remove` on a `source`,
 `page`, `section` or `widget` by id (`startpage apply --help` shows each). It splices the text, keeping comments and

@@ -25,7 +25,7 @@ import { registry } from './registry.ts'
 const fix = 'startpage build'
 
 /** A problem of the built page, shown with the line it is at: that file is not written, so its number says nothing. */
-function builtProblem(folder: string, yaml: string, problem: Problem): ErrorShape {
+export function builtProblem(folder: string, yaml: string, problem: Problem): ErrorShape {
   const { line, column: _, ...shape } = findingOf(folder, problem)
   if (problem.file !== DASHBOARD_FILE) return { ...shape, ...(line !== undefined && { line }) }
   const near = line === undefined ? undefined : yaml.split('\n')[line - 1]?.trim()

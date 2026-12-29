@@ -2,7 +2,7 @@
 import { optionalJson, sseResponse } from 'basalt-server/elysia'
 import { paintSchema, type Paint } from 'basalt-ui-startpage/core'
 import { Elysia } from 'elysia'
-import { createIcons } from '../icons.ts'
+import { createIcons } from 'basalt-ui-startpage/node'
 import { createImages, type Images } from '../images.ts'
 import type { Numbered, Page } from '../page.ts'
 

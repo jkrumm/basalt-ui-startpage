@@ -19,3 +19,4 @@ shots-*/
 apps/*/.basalt/sources.css
 packages/*/fixtures/*/.basalt/
 .basalt/last-shot.json
+packages/basalt-ui-startpage/client/

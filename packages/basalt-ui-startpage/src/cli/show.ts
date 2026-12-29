@@ -17,7 +17,7 @@ import { registry } from './registry.ts'
 const TIMEOUT_MS = 3000
 
 /** Where the server listens, by the variables it reads itself. */
-function serverUrl(env: Env): string {
+export function serverUrl(env: Env): string {
   const host = (env['STARTPAGE_HOST'] || DEFAULT_HOST).replace(/^\[|\]$/g, '')
   // An address that means every interface is reached on loopback.
   const name = host === '0.0.0.0' || host === '::' ? DEFAULT_HOST : host
@@ -41,11 +41,15 @@ type Server =
   | { url: string; state: 'ok'; rev: string; snapshot: Snapshot }
   | { url: string; state: 'away' | 'refused'; error: string }
 
-async function ask(url: URL, env: Env): Promise<Server> {
-  const at = url.origin
+/** The header that names this program to a server of its own, and to no other. */
+export function authorization(url: URL, env: Env): Record<string, string> {
   const token = env['STARTPAGE_TOKEN']
-  const headers: Record<string, string> =
-    token && mayHaveToken(url, env) ? { authorization: `Bearer ${token}` } : {}
+  return token && mayHaveToken(url, env) ? { authorization: `Bearer ${token}` } : {}
+}
+
+export async function askServer(url: URL, env: Env): Promise<Server> {
+  const at = url.origin
+  const headers = authorization(url, env)
   let answer: Response
   let body: unknown
   try {
@@ -92,7 +96,7 @@ export async function show(format: Format, env: Env, address?: URL): Promise<Out
   const folder = configFolder(env)
   const [texts, server] = await Promise.all([
     readConfigTexts(folder),
-    ask(address ?? new URL(serverUrl(env)), env),
+    askServer(address ?? new URL(serverUrl(env)), env),
   ])
   const { config, problems } = await parseConfig(texts, { registry, env, secrets: false })
   const served = server.state === 'ok' ? server.snapshot : undefined

@@ -5,6 +5,8 @@ import { build } from './build.ts'
 import { check } from './check.ts'
 import type { Env } from './check.ts'
 import { history } from './history.ts'
+import { isScreen, render, SCREENS } from './render.ts'
+import type { Screen } from './render.ts'
 import { EXIT, failure } from './output.ts'
 import type { Format, Outcome } from './output.ts'
 import { KINDS, list, schema, SCHEMA_FILES } from './schema.ts'
@@ -24,6 +26,7 @@ const HELP = {
   show     the page as it is, with ids and the state of each source
   check    find what is wrong before anyone sees it
   build    write dashboard.yaml from dashboard.ts, its types checked
+  render   pictures of the page as it is or as a change would leave it
   apply    change the page by id, keeping every other line as it is
   history  the accepted versions, edits by hand included
   undo     bring an earlier version back
@@ -52,6 +55,19 @@ dashboard.yaml. With any problem nothing is written. The file is
   export default defineDashboard({ sources: {...}, pages: [...] })
 with the keys of dashboard.yaml without apiVersion. It imports nothing else.
 apply refuses a built dashboard.yaml; undo brings back both files.
+${FOLDER}${COMMON}`,
+  render: `usage: startpage render [--patch <patch.json>] [--screens phone,tablet,desk,wide]
+                       [--fixtures <data.json>] [--page <id>] [--out <folder>] [--url <address>]
+Draws one page, the first unless --page names another, in an installed Chrome,
+one PNG per screen: phone 390x844, tablet 820x1180, desk 1440x900, wide
+1800x1200, each as tall as the page. Nothing of the page's folders is written.
+  --patch     draw the page as apply would leave it
+  --fixtures  an object of source ids, each with a list of items of its shape,
+              instead of the last live data: a source not named is loading
+  --out       where the pictures go, else a new folder of the temporary ones
+A dashboard.ts that is the page, built or not, is drawn as build would write it.
+The data is the running server's (--url as in show), else its state on disk.
+It needs the package playwright-core and Google Chrome (or STARTPAGE_CHROME).
 ${FOLDER}${COMMON}`,
   apply: `usage: startpage apply <patch.json> --rev <revision> [--dry-run]
 Changes dashboard.yaml by id. Lines it does not touch stay as they are. The
@@ -88,6 +104,7 @@ const OPTIONS: Record<Verb, readonly string[]> = {
   show: ['url'],
   check: ['live'],
   build: [],
+  render: ['patch', 'screens', 'fixtures', 'page', 'out', 'url'],
   apply: ['rev', 'dry-run'],
   history: [],
   undo: [],
@@ -100,6 +117,7 @@ const WORDS: Record<Verb, readonly string[] | 'any'> = {
   show: [],
   check: [],
   build: [],
+  render: [],
   apply: 'any',
   history: [],
   undo: 'any',
@@ -129,6 +147,11 @@ function parse(args: readonly string[]) {
       url: { type: 'string' },
       rev: { type: 'string' },
       'dry-run': { type: 'boolean' },
+      patch: { type: 'string' },
+      screens: { type: 'string' },
+      fixtures: { type: 'string' },
+      page: { type: 'string' },
+      out: { type: 'string' },
     },
   })
 }
@@ -176,12 +199,23 @@ async function runVerb(verb: Verb, args: readonly string[], env: Env): Promise<O
       return usage('apply needs --rev, the revision check --format json prints', verb)
     return apply(as, env, { path: word, rev: own.rev, dryRun: own['dry-run'] === true })
   }
-  if (own.url === undefined) return show(as, env)
-  const url = URL.parse(own.url)
-  if (url === null || !/^https?:$/.test(url.protocol)) {
+  const url = own.url === undefined ? undefined : URL.parse(own.url)
+  if (url === null || (url && !/^https?:$/.test(url.protocol))) {
     return usage('--url is an http or https address', verb)
   }
-  return show(as, env, url)
+  if (verb === 'show') return show(as, env, url)
+  const screens = own.screens?.split(',') ?? Object.keys(SCREENS)
+  if (!screens.every(isScreen))
+    return usage(`--screens is of ${Object.keys(SCREENS).join(',')}`, verb)
+  const { patch, fixtures, page, out } = own
+  return render(as, env, {
+    screens: [...new Set<Screen>(screens)],
+    patch,
+    fixtures,
+    page,
+    out,
+    url,
+  })
 }
 
 /** The command line as a function: JSON errors on stderr, never a prompt (docs/concept.md, For agents). */

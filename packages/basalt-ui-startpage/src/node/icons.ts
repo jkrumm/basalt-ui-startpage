@@ -1,5 +1,5 @@
 /**
- * The self-hosted icon set behind `/api/icons/:name`: the lucide files of the installed package, kept in memory once
+ * The self-hosted icon set behind `/api/icons/:name`, of the server and of `startpage render`: the lucide files of the installed package, kept in memory once
  * read. A name the set does not have is answered with its first letter, so the browser always gets a picture and never
  * asks anyone else for one.
  */

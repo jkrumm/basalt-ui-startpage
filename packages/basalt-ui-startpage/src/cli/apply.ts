@@ -26,7 +26,7 @@ import { registry } from './registry.ts'
 
 const HELP = 'startpage apply --help'
 
-async function readPatch(path: string): Promise<Patch | Outcome> {
+export async function readPatch(path: string): Promise<Patch | Outcome> {
   const wrong = (message: string) => failure(EXIT.usage, { kind: 'patch', message, fix: HELP })
   let value: unknown
   try {
