@@ -3,7 +3,7 @@
  * address is the one the source gave for that entry, never one from the request; it has to be public, gets no
  * credentials, and only a raster picture is passed on. Answers, failures too, are kept in memory.
  */
-import type { GuardedHttp, Snapshot } from 'basalt-ui-startpage/core'
+import { wellFormed, type GuardedHttp, type Snapshot } from 'basalt-ui-startpage/core'
 import { guardedFetch } from 'basalt-ui-startpage/node'
 
 export type Picture = { readonly type: string; readonly body: Uint8Array<ArrayBuffer> }
@@ -91,7 +91,9 @@ export function createImages(deps: {
     const page = snapshot()
     const envelope = drawn(page).has(source) ? page.sources[source] : undefined
     const address =
-      envelope?.shape === 'list' ? envelope.data?.find(({ id }) => id === item)?.image : undefined
+      envelope?.shape === 'list'
+        ? envelope.data?.find(({ id }) => wellFormed(id) === item)?.image
+        : undefined
     if (address === undefined) return Promise.resolve(undefined)
     let entry = held.get(address)
     if (entry === undefined || entry.retryAt <= now().getTime()) entry = keep(address)

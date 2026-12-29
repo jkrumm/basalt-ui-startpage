@@ -10,6 +10,7 @@ import {
   FeedWidget,
   LinksWidget,
   PageLink,
+  picturePath,
   SearchWidget,
   type LinkItem,
   type SearchEntry,
@@ -89,9 +90,7 @@ function OwnWidget({
           {...(options['images'] === true &&
             source !== undefined && {
               picture: (item) =>
-                item.image === undefined
-                  ? undefined
-                  : `/api/images/${source}?item=${encodeURIComponent(item.id)}`,
+                item.image === undefined ? undefined : picturePath(source, item.id),
             })}
         />
       )

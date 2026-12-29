@@ -7,3 +7,8 @@ export const WEB_LINK = /^[Hh][Tt][Tt][Pp][Ss]?:\/\/[^\s/?#]+\S*$/
 export function isWebLink(value: string): boolean {
   return WEB_LINK.test(value)
 }
+
+/** An upstream may cut a text inside a character: what an address cannot carry becomes the replacement mark. */
+export function wellFormed(text: string): string {
+  return text.replaceAll(/\p{Surrogate}/gu, '\uFFFD')
+}

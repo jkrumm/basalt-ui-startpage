@@ -2,6 +2,7 @@ import { useFormat } from 'basalt-ui'
 import { DividedItem, DividedList } from 'basalt-ui/page'
 import { Photo } from 'basalt-ui/ui/photo'
 import type { ReactElement } from 'react'
+import { wellFormed } from '../../core/link.ts'
 import type { ListItem } from '../../core/shapes.ts'
 import { PageLink } from '../page-link.tsx'
 import { Frame, Hold, type WidgetProps } from './frame.tsx'
@@ -11,6 +12,11 @@ export type FeedProps = WidgetProps<'list'> & {
   readonly limit?: number | undefined
   /** Where the page's own server gives the picture of an entry; left out, no pictures are drawn. */
   readonly picture?: ((item: ListItem) => string | undefined) | undefined
+}
+
+/** The page's own route to the picture of an entry. An id can hold half a character, which no address takes. */
+export function picturePath(source: string, id: string): string {
+  return `/api/images/${source}?item=${encodeURIComponent(wellFormed(id))}`
 }
 
 /** One entry per row: title, source and age, with its picture where asked for. */

@@ -86,6 +86,24 @@ test('anything but a raster picture is refused and asked again only later', asyn
   }
 })
 
+test('an entry whose id holds half a character is found by the address of the page', async () => {
+  const cut = structuredClone(snapshot) as Snapshot
+  const news = cut.sources['news']!
+  if (news.shape !== 'list' || news.data === null) throw new Error('the seed has news')
+  news.data[3]!.id = 'entry:\ud83d'
+  let asked = 0
+  const found = createImages({
+    snapshot: () => cut,
+    now: () => NOW,
+    http: (): GuardedHttp => () => {
+      asked += 1
+      return Promise.reject(new Error('refused'))
+    },
+  })
+  await found('news', 'entry:\ufffd')
+  expect(asked).toBe(1)
+})
+
 test('a private address is never asked', async () => {
   let asked = 0
   await using local = Bun.serve({

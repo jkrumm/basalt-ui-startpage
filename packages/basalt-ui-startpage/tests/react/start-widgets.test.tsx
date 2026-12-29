@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { seedPage, type Envelope } from '../../src/core/index.ts'
-import { ClockFace, FeedWidget, LinksWidget } from '../../src/react/index.ts'
+import { ClockFace, FeedWidget, LinksWidget, picturePath } from '../../src/react/index.ts'
 
 const NOW = new Date('2030-01-01T12:00:00Z')
 const now = NOW.getTime()
@@ -70,6 +70,11 @@ test('the feed shows title, source and age; a picture only by way of the page', 
   expect(
     renderToStaticMarkup(<FeedWidget title="News" now={now} envelope={news()} />),
   ).not.toContain('<img')
+})
+
+test('an id cut inside a character still has an address', () => {
+  expect(picturePath('news', 'a:\ud83d')).toBe('/api/images/news?item=a%3A%EF%BF%BD')
+  expect(picturePath('news', 'a:\ud83d\ude00')).toBe('/api/images/news?item=a%3A%F0%9F%98%80')
 })
 
 test('a stored page says nothing of the age of a feed', () => {
