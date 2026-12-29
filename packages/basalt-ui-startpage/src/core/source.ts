@@ -16,6 +16,8 @@ export interface HttpRequest {
   body?: unknown
   /** Ends this one request before the read as a whole ends. */
   signal?: StopSignal
+  /** The status and headers are the answer: no redirect is followed and no body read. */
+  statusOnly?: boolean
 }
 
 /** The part of a `Response` a source may read. */

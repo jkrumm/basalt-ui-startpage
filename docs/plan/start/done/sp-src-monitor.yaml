@@ -1,6 +1,8 @@
 title: "Uptime Kuma, Prometheus and plain probes report what is up"
 needs:
   - sp-src-http
+issue: 12768
+outcome: done
 facts:
   why: |-
     His apps are watched by Uptime Kuma; others have Prometheus or nothing at all.

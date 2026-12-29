@@ -20,6 +20,9 @@ export const MAX_BYTES = 10 * 1024 * 1024
 export const TIME_LIMIT_MS = 60_000
 const MAX_REDIRECTS = 5
 
+/** What the files of the page ask for and may not have: no failure of the network. */
+export class Refused extends Error {}
+
 export interface Address {
   readonly address: string
   readonly family: number
@@ -130,12 +133,12 @@ function targetOf(target: string, { connection, publicOrigins = [] }: GuardOptio
       url.password !== '' ||
       !declared
     ) {
-      throw new Error('the source does not declare the origin of this address')
+      throw new Refused('the source does not declare the origin of this address')
     }
     return { url, auth: undefined, isPublic: true }
   }
   if (connection === undefined || connection.type === 'command') {
-    throw new Error('a path needs a connection with a url')
+    throw new Refused('a path needs a connection with a url')
   }
   const base = new URL(connection.url)
   let url = base
@@ -165,7 +168,7 @@ async function checked(
   if (addresses.length === 0) throw new Error('the name of the address has no address')
   for (const { address } of addresses) {
     const refusal = addressRefusal(address, isPublic)
-    if (refusal !== undefined) throw new Error(refusal)
+    if (refusal !== undefined) throw new Refused(refusal)
   }
   return addresses
 }
@@ -293,6 +296,7 @@ async function follow(
   first: Sent,
   signal: AbortSignal,
   { resolve = (host) => lookup(host, { all: true }), maxBytes = MAX_BYTES }: GuardOptions,
+  statusOnly: boolean,
 ): Promise<HttpAnswer> {
   let { url } = target
   let sent = first
@@ -306,6 +310,10 @@ async function follow(
     const { location } = response.headers
     // Not changed since: there is no body to unpack, whatever the headers name.
     if (status === 304) {
+      response.destroy()
+      return answerOf(response, Buffer.alloc(0))
+    }
+    if (statusOnly) {
       response.destroy()
       return answerOf(response, Buffer.alloc(0))
     }
@@ -352,7 +360,7 @@ export function guardedFetch(options: GuardOptions): GuardedHttp {
     try {
       signal.throwIfAborted()
       return await Promise.race([
-        follow(target, requestOf(request), signal, options),
+        follow(target, requestOf(request), signal, options, request.statusOnly ?? false),
         ended.promise,
       ])
     } catch (error) {

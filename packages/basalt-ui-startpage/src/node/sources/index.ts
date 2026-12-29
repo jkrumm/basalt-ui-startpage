@@ -5,6 +5,9 @@ import { commandSource } from './command.ts'
 import { feedSource } from './feed.ts'
 import { fileSource } from './file.ts'
 import { httpSource } from './http.ts'
+import { probeSource } from './probe.ts'
+import { prometheusSource } from './prometheus.ts'
+import { uptimeKumaSource } from './uptime-kuma.ts'
 
 /** The types a server runs. A command runs only where the server allows commands (--allow-commands). */
 export function sourcesOf({
@@ -12,7 +15,16 @@ export function sourcesOf({
 }: {
   readonly commands: boolean
 }): readonly SourceDefinition[] {
-  return [httpSource, fileSource, feedSource, clickhouseSource, commandSource(commands)]
+  return [
+    httpSource,
+    fileSource,
+    feedSource,
+    clickhouseSource,
+    commandSource(commands),
+    uptimeKumaSource,
+    prometheusSource,
+    probeSource,
+  ]
 }
 
 /** The types with commands off: how the files are checked and listed. */

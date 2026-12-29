@@ -10,13 +10,12 @@ import {
   type Connections,
   type Dashboard,
   type Envelope,
-  type GuardedHttp,
   type Shape,
   type ShapeItem,
   type SourceConfig,
   type SourceDefinition,
 } from 'basalt-ui-startpage/core'
-import { readSource } from 'basalt-ui-startpage/node'
+import { readSource, type SourceRead } from 'basalt-ui-startpage/node'
 import type { History } from './history.ts'
 import type { Schedule } from './schedule.ts'
 
@@ -37,11 +36,7 @@ export type Saved = {
 export type CollectorDeps = {
   readonly definitions: ReadonlyMap<string, SourceDefinition>
   /** The guarded client of one attempt: it ends with the signal. */
-  readonly http: (
-    connection: Connection | undefined,
-    signal: AbortSignal,
-    publicOrigins: readonly string[],
-  ) => GuardedHttp
+  readonly http: SourceRead['http']
   readonly restored: ReadonlyMap<string, Saved>
   readonly now: () => Date
   readonly schedule: Schedule

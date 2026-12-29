@@ -180,6 +180,8 @@ describe('the source types', () => {
           queue: { type: 'http' as const, url: 'https://queue.example.com' },
           local: { type: 'command' as const, command: ['limits'] },
           telemetry: { type: 'clickhouse' as const, url: 'https://db.example.com' },
+          kuma: { type: 'uptime-kuma' as const, url: 'https://status.example.com' },
+          metrics: { type: 'prometheus' as const, url: 'https://metrics.example.com' },
         },
       }
       const dashboard = {

@@ -110,6 +110,15 @@ refused before it is sent. Every read is a GET, which ClickHouse runs read-only,
 limit is the source's `timeout`: a `readonly=1` user may send no setting, so the server's own limit comes from that user's
 profile. Give the connection a user with `SELECT` on the telemetry database and nothing else.
 
+`uptime-kuma` reads `/metrics` when its connection has an auth (basic, the API key as password), else the public status
+page named by `page`. `/metrics` has no group, leaves out group monitors and drops paused or deleted ones, so groups come
+from `page` or `groupBy` (a tag, or a pattern of the name). A status page counts every listed entry and cannot tell a
+paused monitor apart. It filters by `groups`, `name` and `notUp`.
+
+`prometheus` takes named `queries`, joined by the label in `by`: `state`, `cpu`, `memory` and `disk` for machines, `state`
+and `latency` for status, `value` and `trend` for figures. `probe` takes `targets`, each a path on its connection or a
+full public address that needs no connection. A redirect counts as an answer.
+
 `series` is a short run of past values, there only when a widget draws it: `uptime` always, `figures` with `series: true`.
 `apps` takes `pinned`, the ids a phone shows first. `search` takes `engine` and `bangs`, addresses with `{query}` in them.
 
@@ -188,7 +197,7 @@ last good page and says so on it.
   `STARTPAGE_ALLOWED_HOSTS`, comma separated, and an `Origin` has to be the host of the request.
 - A secret is a reference and is only sent to the origin of its connection. Redirects to another origin are refused.
 - A source reaches the network through `guardedFetch` alone: a path on its connection, or, for a source type that
-  declares public origins in `dashboard.yaml` (`feed`), a full address on one of them, which gets no auth and may not be
+  declares public origins in `dashboard.yaml` (`feed`, `probe`), a full address on one of them, which gets no auth and may not be
   private.
 - Private addresses are normal targets of a connection; link-local and cloud metadata addresses are refused. The request
   connects to an address that was checked. A body is at most 10 MB unpacked, and a request ends after 60 s at the latest.
