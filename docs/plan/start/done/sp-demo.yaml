@@ -1,6 +1,8 @@
 title: "Anyone can open a live demo with invented data"
 needs:
   - sp-page
+issue: 12857
+outcome: done
 facts:
   why: |-
     His words: "Public repo", "open and flexible for everybody else". People judge such a page by looking at it.
