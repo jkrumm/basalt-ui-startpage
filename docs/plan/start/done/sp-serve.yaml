@@ -5,6 +5,8 @@ needs:
   - sp-config
   - sp-client
   - sp-src-http
+issue: 12778
+outcome: done
 facts:
   why: |-
     Collector, configuration, client and sources are built side by side on fakes. This step makes them one program.
