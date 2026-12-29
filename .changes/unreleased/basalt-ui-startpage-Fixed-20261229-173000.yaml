@@ -1,0 +1,4 @@
+project: basalt-ui-startpage
+kind: Fixed
+body: A `title` on search or clock drew nothing and was accepted. `startpage check` now reports it as an unknown key, so remove it from a page that has one.
+time: 2026-12-29T17:30:00Z

@@ -48,14 +48,19 @@ function page(change: (input: Input) => void): Dashboard {
 const check = (change: (input: Input) => void): Finding[] =>
   checkPage(page(change), connections, registry)
 
-test('a link on a widget without a card head is an unknown key', () => {
+test('a title or a link on a widget without a card is an unknown key', () => {
   for (const type of ['search', 'clock']) {
-    const findings = check((d) =>
-      d.pages[0]!.sections[0]!.widgets.push({ id: 'top', type, link: 'https://docs.example.com' }),
-    )
-    expect(findings.map(({ kind, message }) => [kind, message])).toEqual([
-      ['unknown-key', 'unknown key: link'],
-    ])
+    for (const [key, value] of [
+      ['title', 'Top'],
+      ['link', 'https://docs.example.com'],
+    ] as const) {
+      const findings = check((d) =>
+        d.pages[0]!.sections[0]!.widgets.push({ id: 'top', type, [key]: value }),
+      )
+      expect(findings.map(({ kind, message }) => [kind, message])).toEqual([
+        ['unknown-key', `unknown key: ${key}`],
+      ])
+    }
   }
 })
 

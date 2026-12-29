@@ -111,7 +111,9 @@ const widgetKeys = {
   id: idSchema.describe('Unique in the file among widgets'),
   type: text.describe('The widget type'),
   source: idSchema.optional().describe('A source of this file'),
-  title: text.optional().describe('The heading of the widget'),
+  title: text
+    .optional()
+    .describe('The heading of the card; search and clock have no card and take none'),
   link: webLinkSchema
     .optional()
     .describe('Where the title of the card leads; search and clock have no card and take none'),

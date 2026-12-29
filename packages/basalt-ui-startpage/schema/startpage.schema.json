@@ -122,7 +122,7 @@
                             "pattern": "^[a-z0-9][a-z0-9_-]*$"
                           },
                           "title": {
-                            "description": "The heading of the widget",
+                            "description": "The heading of the card; search and clock have no card and take none",
                             "type": "string",
                             "minLength": 1
                           },

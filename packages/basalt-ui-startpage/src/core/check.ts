@@ -234,9 +234,12 @@ function checkWidget(
     ]
   }
   const findings = checkWidgetSource(widget, definition, path, dashboard, registry)
-  if (TOP_LINE.has(widget.type) && widget.link !== undefined) {
-    const hint = `${widget.type} stands in the top line and has no title to link; remove link`
-    findings.push(finding('unknown-key', [...path, 'link'], 'unknown key: link', hint))
+  if (TOP_LINE.has(widget.type)) {
+    for (const key of ['title', 'link'] as const) {
+      if (widget[key] === undefined) continue
+      const hint = `${widget.type} stands in the top line with no card; remove ${key}`
+      findings.push(finding('unknown-key', [...path, key], `unknown key: ${key}`, hint))
+    }
   }
   const options = parseOptions(widget, definition)
   if (!options.success)
