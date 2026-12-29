@@ -1,0 +1,28 @@
+title: "His page and the sample fit one screen, with weather, mail, jobs and subscriptions"
+name: "One full screen"
+seat: {"role":"lead","moveUp":true}
+needs:
+  - sp-own
+  - sp-tight
+  - sp-weather
+  - sp-incidents
+facts:
+  why: |-
+    The owner (2026-12-30): "Better overview, more dense", "we could list recent mails", "I don't have a proper start page for my own", "there could be way more love given into all of this".
+  what: |-
+    His dashboard.ts on the mini, outside this repo; core/seed.ts and examples/dashboard.{ts,yaml}; docs/design/page.md.
+  change: |-
+    Arrange both pages anew on the tight widgets, first screen first: the sentence and what is off, then apps, weather, machines, subscriptions, mail, jobs, the factory's queue (a generic queue in the sample), then uptime and news.
+    His page, with live data: the weather of the places his old Glance page named, with here on; and what row sp-own already reads, checked again after the new widgets: Uptime Kuma through Argo, recent mail, jobs, Claude accounts as grouped subscriptions with their marks.
+    The sample gets the same arrangement with invented data, recent mail included.
+    Look at both the way a reader does, in shot rounds, until nothing reads as empty, doubled or unexplained. What a widget lacks for that is fixed here when small, else filed.
+  acceptance: |-
+    - At 1800x1200 his page shows apps, weather, machines, subscriptions, mail, jobs and queue without scrolling; the sample does the same.
+    - Each figure on his page agrees with its source at that minute.
+    - Shots at 390x844, 1200x800 and 1800x1200 in both schemes have no P1 open; a Report shows them with the address of his page.
+    - The demo at start.basalt-ui.com serves the new sample.
+    - No name, subject, host or figure of his is in this repo, a commit, an Issue or a ship note.
+  decided: |-
+    No pick among three arrangements: his words of 2026-12-30 name the direction. His comments on the Report change it further. This plan's.
+  not: |-
+    His work page: row sp-work.

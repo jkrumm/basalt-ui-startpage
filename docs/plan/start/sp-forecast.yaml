@@ -1,0 +1,21 @@
+title: "The weather of any place arrives from Open-Meteo, hour by hour and day by day"
+name: "Weather data"
+seat: {"role":"lead","moveUp":true}
+facts:
+  why: |-
+    The owner (2026-12-30): "a very clean weather widget for the next days and the next hours [...] We could probably just call OpenMeteo or so for the location or so we are at. Or change the location probably or get some favorites".
+  what: |-
+    packages/basalt-ui-startpage/src/core/shapes.ts, core/sources.ts, src/node/sources/ (a new open-meteo.ts and its line in index.ts), apps/server/src/http/routes.ts, core/seed.ts, docs/concept.md (Sources and widgets, Security), tests.
+  change: |-
+    A sixth shape, weather. One item is one place: id, label, time zone, now (temperature, felt temperature, condition, day or night, wind), hours (48, each time, temperature, chance and amount of rain, condition, day or night) and days (8, each date, low, high, chance and amount of rain, condition, sunrise, sunset). Conditions are a closed list of words made from the WMO codes, never the number.
+    A source type open-meteo: places, a list of id, label, latitude and longitude, the first being the one shown; units metric or imperial; here, on or off. It asks https://api.open-meteo.com/v1/forecast without a key, one request for all places, every 15 minutes. Read its documentation first.
+    Where the reader is: GET /api/weather/:source?lat=&lon= answers one item for a point, only for a source with here on. The server rounds the point to 0.1 degree before it asks, keeps answers 15 minutes, caps the points it keeps, limits how often it asks upstream, and never logs or stores the point.
+    The seed gets three invented forecasts for well-known cities: one with rain, one with frost, one clear. The demo asks no weather service.
+    Free use of Open-Meteo is for non-commercial use, under 10,000 calls a day, with attribution (CC BY 4.0): say it in the docs and carry the credit in the source's data.
+  acceptance: |-
+    - Tests cover a recorded answer turned into the shape, an unknown code, a missing hour, a place across a clock change, and an upstream failure that keeps the last data.
+    - A test proves the point is rounded, a source without here refuses it, and no log line holds it.
+    - `startpage list sources` shows the type with an example, `startpage check` accepts it, and the TypeScript form types it.
+    - `make check` passes, the first load still under its bar.
+  not: |-
+    How it is drawn: row sp-weather. A search for places on the page: places are written in the file.

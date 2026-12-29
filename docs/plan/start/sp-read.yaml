@@ -1,6 +1,6 @@
 title: "Read after two weeks: is it his start page, and how fast is it"
 measures: "new tabs per day on his devices, p50 and p95 of first paint, sources in error, page changes made by agents"
-needs: [{"row":"sp-pick","days":14}]
+needs: [{"row":"sp-full","days":14}]
 facts:
   why: |-
     The plan promises a page he starts from, in under 100 ms.

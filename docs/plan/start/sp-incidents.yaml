@@ -1,0 +1,22 @@
+title: "Pointing at a day in the uptime shows everything that was off that day"
+name: "Shared incidents"
+seat: {"role":"lead","moveUp":true}
+needs:
+  - sp-tight
+facts:
+  why: |-
+    The owner (2026-12-30), on the uptime strips: "shared two tips would kind of be nice. So shared incidents basically". Read as: one shared tooltip across all strips.
+  what: |-
+    apps/server/src/history.ts, packages/basalt-ui-startpage/src/core/shapes.ts (statusItemSchema), src/react/widgets/uptime.tsx, core/seed.ts, docs/concept.md.
+  change: |-
+    A status item takes optional incidents: at most 20 of the last thirty days, each from, to (left out while it lasts), and state warn or down. The server derives them from its history: exact for the last day, by the hour before, and an item says which. What a source says about its own incidents wins. A source that filters by state gets none, as with series.
+    In the uptime widget one day is focused across all strips at once: pointing at a day, or the arrow keys, marks that column in every strip and dims the rest. One readout names the day and each app that was off then, with how long, worst first, and "all up" when none was. Incidents that overlap in time stand together as one, with the apps it took. Use the one focus handle basalt-ui gives for linked parts (use-chart-focus in its docs), not a tooltip per strip. A press on a phone does the same.
+    The days are the reader's days.
+    The seed gets one day on which three apps were off together.
+  acceptance: |-
+    - Tests cover an incident across midnight, one that lasts, two that overlap, and one older than a day known by the hour.
+    - With the pointer on the seed's bad day the readout names its three apps and their durations; every strip marks the same day.
+    - The readout covers no strip and moves nothing.
+    - `make check` passes; a shot round of the widget has no P1 open.
+  not: |-
+    Notes or causes of an incident; opening one in the monitor.

@@ -1,0 +1,23 @@
+title: "The sample page shows apps, subscriptions and jobs people know, each with its own mark"
+name: "Real examples"
+seat: {"role":"lead","moveUp":true}
+facts:
+  why: |-
+    The owner (2026-12-30): "the apps aren't really existent apps, so it's kind of stupid. So maybe there could be better examples". And of the limits: "some cloud subscriptions are not really displayed there in any way".
+  what: |-
+    packages/basalt-ui-startpage/src/core/seed.ts (APPS, seedLimits, seedJobs, seedNews), src/core/shapes.ts (meterItemSchema), src/node/icons.ts, src/react/icons.ts, examples/, apps/web/scripts/demo-names.ts, the fixture line of AGENTS.md, docs/concept.md.
+  change: |-
+    Apps: about twenty widely known self-hosted projects, each with its real name and mark, under example.com addresses, in groups such as Media, Home, Work and System. Take them from what a stranger commonly runs, never from the owner's own list, and say so in AGENTS.md: well-known public products may be named in the seed, his services never.
+    Marks: the server's icon route also serves the set simple-icons (CC0, an npm package), asked as si-<slug>; lucide names stay as they are, a missing one still gives a letter. One colour, as today; no brand colour. Check each slug exists in the installed version; a product without a mark there takes a lucide icon. Nothing of the set reaches the client's bundle.
+    Subscriptions: a meter item takes an optional group and icon. The sample shows Claude and ChatGPT, each with its 5 hour and weekly window under one group, then GitHub Actions minutes and a storage plan. The widget draws a group as one block: the mark and name once, its windows as rows below.
+    Jobs: scheduled jobs with their last run and result (backup, certificate renewal, photo import), one of them late.
+    News and links: titles that read like real ones, all under example.com.
+  acceptance: |-
+    - `make check` passes, the demo-name gate and the public scan included.
+    - A test asks the icon route for every icon the seed names and gets a picture, never the letter.
+    - In the gallery each subscription stands as one block with its windows; no app shows a letter.
+    - No name in the seed was taken from the owner's configuration.
+  decided: |-
+    simple-icons instead of a set of coloured logos: one colour keeps red and amber for what is off. This plan's (2026-12-30).
+  not: |-
+    The spacing of the widgets: row sp-tight. Mail and the arrangement of the sample: row sp-full.

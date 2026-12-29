@@ -1,0 +1,24 @@
+title: "The weather reads at one glance: the next hours as a curve, the next days beside it"
+name: "Weather widget"
+seat: {"role":"lead","moveUp":true}
+needs:
+  - sp-forecast
+  - sp-tight
+facts:
+  why: |-
+    The owner (2026-12-30): "a very clean weather widget for the next days and the next hours [...] There's an awesome iOS app called Mercury where you could inspire the renderings for this weather data".
+  what: |-
+    packages/basalt-ui-startpage/src/core/widget.ts, src/react/widgets/weather.tsx (new), src/react/page.tsx, apps/web/src/basalt.tokens.ts, DESIGN.md (Series), apps/web/src/gallery.tsx.
+  change: |-
+    Look at Mercury Weather first (mercuryweather.app and its App Store pictures). Take the idea, never its pictures, colours or icons: one unbroken temperature curve over the hours, its figures on the curve, the condition above and the rain below in the same columns, and a quiet tint that says warm or cold.
+    The card, left to right on a wide one, stacked on a narrow one: now (temperature large, condition, felt temperature, today's low and high); the next 24 hours as one curve with a figure every third hour, condition marks above, rain as bars below with its chance where it is over 20 percent, night hours shaded, sunrise and sunset marked; the next 7 days as columns, highs and lows as two curves on one scale, with day, condition and rain.
+    Hover or arrow keys read one hour or one day in full. The curve takes its colour from the temperature, one series from cold to warm in basalt.tokens.ts for both schemes, recorded in DESIGN.md with its reason.
+    Places: the favourites of the file as small tabs in the head, one press changes the place and the browser remembers it. With here on, a tab Here asks the browser for the location on that press alone, never by itself; refused or unavailable, it says so and the last place stays. The extension leaves Here out.
+    At most 200 px high on a wide card. Condition marks come from lucide. The credit to Open-Meteo stands in the head's title or footer as a link. Charts load after the first paint in a box of fixed height, as the other small charts do.
+  acceptance: |-
+    - In the gallery: rain, frost, clear, loading, stale, error and one place alone, at the narrow, regular and wide card.
+    - A shot round of the widget in both schemes has no P1 open; no two figures on the curve overlap at 390 px.
+    - A test changes the place, reloads and finds it again; another refuses the location and finds the last place.
+    - `make check` and `make browser` pass, the first load still under its bar.
+  not: |-
+    Warnings, radar, air quality and tides. Its place on the pages: row sp-full.

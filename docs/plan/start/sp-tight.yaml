@@ -1,0 +1,31 @@
+title: "Every widget is tight: no empty head, no empty half, and an app says how healthy it is"
+name: "Tighter page"
+seat: {"tier":"opus","effort":"medium","why":"Every widget and both pages take their spacing from this row, and the owner has called the present one too spacious."}
+needs:
+  - sp-examples
+facts:
+  why: |-
+    The owner (2026-12-30): "too spacious. It could be more tight and more concise. Better overview, more dense, less space wasted also in specific widgets". Of the apps: "some more metadata if they are alive, if they are healthy". Of the news: "wastes tons of space".
+  what: |-
+    packages/basalt-ui-startpage/src/react: page.tsx, styles.css, widgets/{frame,head,apps,machines,limits,figures,list,feed,uptime}.tsx; DESIGN.md; docs/concept.md (The first screen). On the demo at 1800x1200 the page is 1573 px high. Every card keeps an empty second line in its head (HELD in frame.tsx), the apps use 5 of 6 columns, the uptime strips are 153 px wide in cells of 550 px, and a news entry takes 61 px with its right half empty.
+  change: |-
+    Density: record data-density dense in DESIGN.md with his words as the reason, and set it.
+    Head: one line of at most 32 px with title, period and mark side by side. An age or an error takes the place of the period, so nothing moves when it appears.
+    Top: search, the sentence, the live mark and the clock on one line where the page is wide; the sentence on its own line below that width.
+    Apps: as many columns as fit, a tile at least 150 px wide and at most 36 px high, filling the card. Each tile says its state: a small neutral mark when up, with response time and 30 day uptime in small figures; when off, the state in colour with since when. This replaces the rule that a healthy app shows nothing.
+    Machines: one row of at most 28 px each, the figure beside its bar.
+    Limits: rows of at most 28 px with name, bar with pace, figure and reset on one line.
+    Figures: label, value, change and line in one row of at most 32 px.
+    Lists and feeds: one line per entry of at most 28 px: title, then source and age at the right edge. A wide card sets a feed in two columns; pictures only where the file asks.
+    Uptime: the strip takes the width its cell has.
+    A card ends where its content ends: where cards of one row differ by more than 24 px, the shorter shows more entries or the row is arranged anew, never an empty floor.
+    Keep: touch targets of 40 px on a phone, one size in every state, the first load under its byte bar. A gap in basalt-ui is filed there.
+  acceptance: |-
+    - The sample page is at most 1200 px high at 1800x1200 with today's widgets, and at most two thirds of its present height at 390x844; the ship note gives both heights before and after.
+    - A shot round at 390x844, 1200x800 and 1800x1200, light and dark, has no P1 open.
+    - An app tile with a state, a response time and an uptime shows all three; one without figures shows the state alone.
+    - `make check` and `make browser` pass; nothing moves when data arrives.
+  decided: |-
+    Dense is the look, by his words of 2026-12-30; the three arrangements to pick from are gone. This plan's reading.
+  not: |-
+    New widgets: rows sp-weather and sp-incidents. Which cards stand where in the end: row sp-full.

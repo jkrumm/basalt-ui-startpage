@@ -1,7 +1,7 @@
 title: "Version 0.1 can be installed from npm and ghcr"
 needs:
   - sp-readme
-  - sp-pick
+  - sp-full
 gates: [{"owner":"Should version 0.1 be published on npm and as a Docker image?","answers":[{"answer":"publish","does":"the package name is claimed with your npm login and both are public"},{"answer":"not yet","does":"the row closes; the repo and the demo stay public, nothing can be installed by name"}],"default":"not yet","by":"2027-02-15"}]
 facts:
   why: |-
