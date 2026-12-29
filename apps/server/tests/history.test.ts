@@ -9,6 +9,7 @@ import {
   type StatItem,
   type StatusItem,
 } from 'basalt-ui-startpage/core'
+import { sources } from 'basalt-ui-startpage/node'
 import { Database } from 'bun:sqlite'
 import { manualClock } from 'basalt-server/test'
 import { afterAll, expect, test } from 'bun:test'
@@ -200,6 +201,59 @@ test('a widget that starts asking gets the series at once, without another read'
   expect(drawnBy('uptime')?.at(-1)).toBe('down')
   expect(drawnBy('apps')).toBeUndefined()
   expect(reads).toBe(1)
+  page.stop()
+})
+
+test('a status page filtered to what is not up gets no uptime from the history', async () => {
+  const time = fakeTime()
+  let status = 1
+  const answers: Record<string, () => unknown> = {
+    '/api/status-page/home': () => ({
+      publicGroupList: [{ name: '', monitorList: [{ id: 1, name: 'Wiki' }] }],
+    }),
+    '/api/status-page/heartbeat/home': () => ({ heartbeatList: { '1': [{ status }] } }),
+  }
+  const registry = createRegistry({ sources, widgets })
+  const history = createHistory({ schedule: time.schedule, now: time.now, report: () => {} })
+  const page = createPage({
+    definitions: registry.sources,
+    widgets: registry.widgets,
+    http: () => (path) => Promise.resolve(Response.json(answers[path]?.())),
+    restored: new Map(),
+    now: time.now,
+    schedule: time.schedule,
+    save: () => {},
+    history,
+  })
+  const loaded = pageOf({ apps: { type: 'uptime-kuma', page: 'home' } }, 'uptime')
+  loaded.dashboard.pages = [
+    {
+      id: 'home',
+      sections: [{ id: 'a', span: 12, widgets: [{ id: 'up', type: 'uptime', source: 'apps' }] }],
+    },
+  ]
+  loaded.connections.connections = {
+    kuma: { type: 'uptime-kuma', url: 'https://status.example.com' },
+  }
+  loaded.dashboard.sources['apps']!.use = 'kuma'
+  page.load(loaded)
+  page.start()
+  // Listed whole and up, then filtered: what was recorded before says nothing about this list.
+  await time.pass(60 * MINUTE)
+  loaded.dashboard.sources['apps'] = { ...loaded.dashboard.sources['apps']!, notUp: true }
+  page.load(loaded)
+  // Up for an hour, then down for a minute: the list holds it only now.
+  await time.pass(60 * MINUTE)
+  status = 0
+  await time.pass(MINUTE)
+  expect(page.snapshot().sources['apps']?.data).toEqual([{ id: '1', label: 'Wiki', state: 'down' }])
+  // Listed whole again, a minute later: nothing of the filtered time counts against it.
+  await time.pass(MINUTE)
+  status = 1
+  loaded.dashboard.sources['apps'] = { type: 'uptime-kuma', use: 'kuma', page: 'home' }
+  page.load(loaded)
+  await time.pass(MINUTE)
+  expect(page.snapshot().sources['apps']?.data).toMatchObject([{ id: '1', uptime: 100 }])
   page.stop()
 })
 

@@ -70,6 +70,11 @@ export interface SourceDefinition<
   readonly example: SourceConfig
   /** The public origins its settings declare: `http` takes a full address on one of them, without auth. */
   origins?(settings: z.output<Settings>): readonly string[]
+  /**
+   * Whether these settings keep or drop an item by its state. Such a list says nothing about the time an item was not in
+   * it, so no past is kept or derived for it; what the items say themselves stays.
+   */
+  filtersByState?(settings: z.output<Settings>): boolean
   /** Throws on a failure; the message reaches the page, so it holds no secret. */
   fetch(context: SourceContext<S, Settings>): Promise<readonly ShapeItem<S>[]>
 }

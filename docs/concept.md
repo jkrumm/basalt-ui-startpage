@@ -137,7 +137,8 @@ The server remembers thirty days of figures and states, and the page's short ser
 `history.sqlite` beside `state.json` holds every state and number per item for a day, then one row per hour for thirty
 days. A status item's series is each day's worst state over thirty days, with the uptime of those days; a figure's is
 the last value of each of 24 hours, with the change against a day before. What a source says about its own past wins. A
-lost or broken file starts anew.
+source whose settings filter by state (`uptime-kuma` with `notUp`) lists an item only some of the time, so nothing of it
+is remembered and it has no derived series or uptime. A lost or broken file starts anew.
 
 The server serves the built client too, one route per file it has at its start: `index.html` and `sw.js` are never cached,
 files under `assets/` for good. A folder with neither file shows the invented page. Files that never were good show an

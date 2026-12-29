@@ -4,6 +4,7 @@
  */
 import {
   dataSchemas,
+  parseSettings,
   sourceShape,
   sourceTiming,
   type Connection,
@@ -54,6 +55,8 @@ type Entry = {
   readonly definition: SourceDefinition
   readonly config: SourceConfig
   readonly shape: Shape
+  /** The list holds only what is in some state, so the history has no say about it. */
+  readonly filtered: boolean
   connection: Connection | undefined
   timing: Timing
   data: readonly ShapeItem[] | null
@@ -110,8 +113,9 @@ export function createCollector(deps: CollectorDeps) {
   const historyKey = ({ id, config, shape }: Entry) => JSON.stringify([id, config.type, shape])
 
   function show(entry: Entry): void {
-    const { shape, data, points } = entry
-    entry.shown = data === null ? null : deps.history.show(historyKey(entry), shape, data, points)
+    const { shape, data, points, filtered } = entry
+    entry.shown =
+      data === null || filtered ? data : deps.history.show(historyKey(entry), shape, data, points)
   }
 
   function envelopeOf(entry: Entry): Envelope {
@@ -179,7 +183,9 @@ export function createCollector(deps: CollectorDeps) {
       entry.abort = read.abort
       entry.data = await read.items
       entry.at = deps.now().toISOString()
-      deps.history.record(historyKey(entry), entry.shape, entry.data, deps.now())
+      if (!entry.filtered) {
+        deps.history.record(historyKey(entry), entry.shape, entry.data, deps.now())
+      }
       // Part of the answer is missing: said beside what came, and asked again on the usual clock.
       entry.error = read.missing()?.slice(0, ERROR_MAX) ?? null
       entry.failures = 0
@@ -228,12 +234,14 @@ export function createCollector(deps: CollectorDeps) {
     const shape = sourceShape(config, definition)
     if (shape === undefined) throw new Error(`source ${id} names no shape`)
     const fingerprint = fingerprintOf(config, connection)
+    const settings = parseSettings(config, definition)
     const entry: Entry = {
       id,
       fingerprint,
       definition,
       config,
       shape,
+      filtered: settings.success && (definition.filtersByState?.(settings.data) ?? false),
       connection,
       timing: sourceTiming(config, definition),
       data: null,

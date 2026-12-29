@@ -183,6 +183,7 @@ export const uptimeKumaSource = defineSource({
   settings,
   every: '60s',
   example: { type: 'uptime-kuma', use: 'kuma', page: 'home', notUp: false },
+  filtersByState: ({ notUp }) => notUp,
   async fetch({ http, connection, settings: { page, groupBy, groups, name, notUp } }) {
     const hasAuth = connection?.type !== 'command' && connection?.auth !== undefined
     const monitors =
