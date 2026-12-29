@@ -4,6 +4,7 @@ services:
     tier: core
     label: com.jkrumm.startpage
     ports: [7750]
+    door: start
     process_type: interactive
     memory_mib: 90
     note: "every new tab waits on it; 51 MiB footprint on the invented page after 200 requests, budget to be read again with real sources"
