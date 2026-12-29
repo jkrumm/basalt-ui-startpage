@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../schema/startpage.schema.json
+# Written by hand only. A secret is a reference: ${env:NAME} or ${file:/path}.
+apiVersion: startpage/v1
+connections:
+  monitor:
+    type: uptime-kuma
+    url: https://status.example.com
+    auth:
+      basic:
+        user: ''
+        password: ${env:MONITOR_KEY}
+  telemetry:
+    type: clickhouse
+    url: https://telemetry.example.com
+    auth:
+      basic:
+        user: reader
+        password: ${file:/run/secrets/telemetry}
+  queue:
+    type: http
+    url: https://queue.example.com
+    auth:
+      bearer: ${env:QUEUE_TOKEN}
+  limits:
+    type: command
+    command:
+      - limits
+      - --json

@@ -1,0 +1,141 @@
+# yaml-language-server: $schema=../schema/startpage.schema.json
+# A sample page: the invented one a server with no files shows. Copy both files into your configuration folder
+# (~/.config/basalt-startpage/) and change them. A section spans columns of twelve; search and clock stand in the
+# top line wherever they are written.
+apiVersion: startpage/v1
+sources:
+  apps:
+    type: uptime-kuma
+    use: monitor
+    every: 60s
+  machines:
+    type: clickhouse
+    use: telemetry
+    every: 60s
+    preset: hosts
+    shape: machine
+  limits:
+    type: command
+    use: limits
+    every: 5m
+    staleAfter: 30m
+    shape: meter
+    map:
+      'limits[].{id: id, label: name, value: used, max: total, unit: unit, target: pace, resetsAt:
+      reset}'
+  queue:
+    type: http
+    use: queue
+    path: /v1/figures
+    every: 30s
+    shape: stat
+    map: 'figures[].{id: id, label: name, value: count}'
+  jobs:
+    type: http
+    use: queue
+    path: /v1/jobs
+    every: 30s
+    shape: list
+    map: 'jobs[].{id: id, label: title, value: state, at: started}'
+  news:
+    type: feed
+    every: 15m
+    feeds:
+      - https://news.example.com/feed.xml
+pages:
+  - id: home
+    title: Home
+    sections:
+      - id: top
+        span: 12
+        widgets:
+          - id: search
+            type: search
+            engine: https://search.example.com/?q={query}
+            bangs:
+              docs: https://docs.example.com/search?q={query}
+              code: https://git.example.com/search?q={query}
+          - id: clock
+            type: clock
+            zones:
+              - label: Tokyo
+                zone: Asia/Tokyo
+      - id: apps
+        title: Apps
+        span: 8
+        widgets:
+          - id: apps
+            type: apps
+            source: apps
+            link: https://status.example.com
+            pinned:
+              - photos
+              - music
+              - files
+              - notes
+              - wiki
+              - git
+              - builds
+              - recipes
+      - id: machines
+        title: Machines
+        span: 4
+        widgets:
+          - id: machines
+            type: machines
+            source: machines
+      - id: limits
+        title: Limits
+        span: 8
+        widgets:
+          - id: limits
+            type: limits
+            source: limits
+      - id: queue
+        title: Queue
+        span: 4
+        widgets:
+          - id: queue
+            type: figures
+            source: queue
+            series: true
+      - id: uptime
+        title: Uptime
+        span: 12
+        widgets:
+          - id: uptime
+            type: uptime
+            source: apps
+      - id: news
+        title: News
+        span: 8
+        widgets:
+          - id: news
+            type: feed
+            source: news
+            limit: 6
+            images: true
+      - id: links
+        title: Links
+        span: 4
+        widgets:
+          - id: jobs
+            type: list
+            source: jobs
+            title: Jobs
+            link: https://queue.example.com/jobs
+            limit: 5
+          - id: links
+            type: links
+            items:
+              - label: Docs
+                link: https://docs.example.com
+                icon: book-open
+                group: Work
+              - label: Board
+                link: https://board.example.com
+                icon: kanban
+                group: Work
+              - label: Weather
+                link: https://weather.example.com
+                icon: cloud-sun

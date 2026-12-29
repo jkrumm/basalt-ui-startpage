@@ -181,6 +181,11 @@
                                   "default": false,
                                   "description": "Draw the last values beside each figure",
                                   "type": "boolean"
+                                },
+                                "period": {
+                                  "description": "What the line and the change cover, said under the title; left out, what the server derives: the last 24 hours and the day before. Set it for a source that brings its own",
+                                  "type": "string",
+                                  "minLength": 1
                                 }
                               }
                             }

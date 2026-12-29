@@ -1,7 +1,9 @@
-import { useFormat } from 'basalt-ui'
+import { cn, useFormat } from 'basalt-ui'
+import { Button } from 'basalt-ui/ui/button'
 import { Meter } from 'basalt-ui/ui/meter'
 import { Status } from 'basalt-ui/ui/status'
-import type { ReactElement } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { useState, type ReactElement } from 'react'
 import type { MeterItem } from '../../core/shapes.ts'
 import { Frame, Hold, type WidgetProps } from './frame.tsx'
 
@@ -12,9 +14,13 @@ export function tightestFirst(items: readonly MeterItem[]): MeterItem[] {
   return items.toSorted((a, b) => b.value / b.max - a.value / a.max)
 }
 
+/** How many a narrow card shows before the press. */
+const NARROW_MAX = 2
+
 /** Each limit as a meter with where it should be by now and when it starts over. */
 export function LimitsWidget({ expected = 4, ...frame }: LimitsProps): ReactElement {
   const f = useFormat()
+  const [all, setAll] = useState(false)
 
   const amount = (item: MeterItem) => {
     if (item.unit === '%' && item.max === 100) return f.percent(item.value / 100)
@@ -63,7 +69,7 @@ export function LimitsWidget({ expected = 4, ...frame }: LimitsProps): ReactElem
           ) : (
             <span />
           )}
-          {item.resetsAt !== undefined && (
+          {item.resetsAt !== undefined && frame.now !== 0 && (
             <span className="truncate">{`Resets ${f.relative(Date.parse(item.resetsAt), frame.now, { style: 'short' })}`}</span>
           )}
         </span>
@@ -76,14 +82,31 @@ export function LimitsWidget({ expected = 4, ...frame }: LimitsProps): ReactElem
       {(items, loading) => {
         const known = items.filter((item) => item !== undefined)
         const ordered = known.length === items.length ? tightestFirst(known) : items
+        const folded = !all && !loading && ordered.length > NARROW_MAX
         return (
-          <ul aria-label={frame.title} className="grid gap-x-6 gap-y-3 @regular:grid-cols-2">
-            {ordered.map((item, index) => (
-              <li key={item?.id ?? index} className="flex min-w-0 flex-col gap-1">
-                {row(item, loading)}
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-col gap-3">
+            <ul aria-label={frame.title} className="grid gap-x-6 gap-y-3 @regular:grid-cols-2">
+              {ordered.map((item, index) => (
+                <li
+                  key={item?.id ?? index}
+                  className={cn(
+                    'flex min-w-0 flex-col gap-1',
+                    folded && index >= NARROW_MAX && '@max-regular:hidden',
+                  )}
+                >
+                  {row(item, loading)}
+                </li>
+              ))}
+            </ul>
+            {folded && (
+              <div className="flex @regular:hidden">
+                <Button variant="ghost" onClick={() => setAll(true)}>
+                  <ChevronDown />
+                  {`All ${ordered.length} limits`}
+                </Button>
+              </div>
+            )}
+          </div>
         )
       }}
     </Frame>

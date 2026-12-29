@@ -129,16 +129,7 @@ const dashboard: Dashboard = {
           id: 'queue',
           title: 'Queue',
           span: 4,
-          widgets: [
-            { id: 'queue', type: 'figures', source: 'queue', series: true },
-            {
-              id: 'jobs',
-              type: 'list',
-              source: 'jobs',
-              link: 'https://queue.example.com/jobs',
-              limit: 5,
-            },
-          ],
+          widgets: [{ id: 'queue', type: 'figures', source: 'queue', series: true }],
         },
         {
           id: 'uptime',
@@ -157,6 +148,14 @@ const dashboard: Dashboard = {
           title: 'Links',
           span: 4,
           widgets: [
+            {
+              id: 'jobs',
+              type: 'list',
+              source: 'jobs',
+              title: 'Jobs',
+              link: 'https://queue.example.com/jobs',
+              limit: 5,
+            },
             {
               id: 'links',
               type: 'links',

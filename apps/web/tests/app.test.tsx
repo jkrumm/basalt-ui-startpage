@@ -28,16 +28,18 @@ function hostile(): Snapshot {
 
 test('every section with something to list is drawn', () => {
   const markup = renderToStaticMarkup(<View snapshot={snapshot} mark={null} now={0} />)
-  expect(markup).toContain('>Apps</h2>')
+  for (const title of ['Apps', 'Machines', 'Limits', 'Queue', 'Uptime', 'News', 'Links']) {
+    expect(markup).toContain(`>${title}</h3>`)
+  }
   expect(markup).toContain('>Alder<')
 })
 
-test('a source with no data keeps its section and says why', () => {
+test('a source with no data keeps its card and says why', () => {
   for (const [state, data, word] of [
-    ['loading', null, 'loading'],
-    ['error', null, 'failed'],
-    ['error', [], 'failed'],
-    ['fresh', [], 'none'],
+    ['loading', null, 'aria-busy="true"'],
+    ['error', null, 'refused'],
+    ['error', [], 'refused'],
+    ['fresh', [], 'The source gave an empty list'],
   ] as const) {
     const jobs = snapshot.sources['jobs']!
     const bare = {
@@ -54,7 +56,7 @@ test('a source with no data keeps its section and says why', () => {
         now={0}
       />,
     )
-    expect(markup).toContain(`>${word}<`)
+    expect(markup).toContain(word)
   }
 })
 
@@ -73,11 +75,17 @@ test('a page the server does not confirm says how old it is', () => {
       <View snapshot={snapshot} mark={{ live: false, away: true, seenAt }} now={now} />,
     )
   expect(away(seenAt + 1_000)).toContain('Updated just now')
-  expect(away(seenAt + 5 * 60_000)).toContain('5 minutes ago')
+  expect(away(seenAt + 5 * 60_000)).toContain('Updated 5 min. ago')
 })
 
-test('without a stored page there is only the frame', () => {
+test('without a stored page there is only the top line and the empty sentence', () => {
   const markup = renderToStaticMarkup(<View snapshot={undefined} mark={null} now={0} />)
-  expect(markup).toMatch(/<h1[^>]*>Start<\/h1>/)
-  expect(markup).not.toContain('<h2')
+  expect(markup).toMatch(/<h1[^>]*>\u00a0<\/h1>/)
+  expect(markup).not.toContain('<h3')
+})
+
+test('the stored page says no age, so it cannot be wrong when it is painted', () => {
+  const markup = renderToStaticMarkup(<View snapshot={snapshot} mark={null} now={0} />)
+  expect(markup).not.toMatch(/ ago|Resets |yesterday|Down \d/)
+  expect(markup).toContain('Recipes down since ')
 })

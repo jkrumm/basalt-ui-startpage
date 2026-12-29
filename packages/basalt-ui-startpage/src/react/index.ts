@@ -1,5 +1,7 @@
 export { Icon, ICON_PATH } from './icons.ts'
+export { StartPage, type StartPageProps } from './page.tsx'
 export { PageLink } from './page-link.tsx'
+export { sentence, type Moments } from './sentence.ts'
 export { AppsWidget, type AppsProps } from './widgets/apps.tsx'
 export { ClockFace, ClockWidget, type ClockProps, type Zone } from './widgets/clock.tsx'
 export { FeedWidget, picturePath, type FeedProps } from './widgets/feed.tsx'

@@ -32,6 +32,7 @@ export function MachinesWidget({ expected = 4, ...frame }: MachinesProps): React
 
   const lastSeen = (item: MachineItem) => {
     const last = item.at ?? item.since
+    if (frame.now === 0) return ''
     return last === undefined
       ? 'Never reported'
       : `Last seen ${f.relative(Date.parse(last), frame.now, { style: 'short' })}`

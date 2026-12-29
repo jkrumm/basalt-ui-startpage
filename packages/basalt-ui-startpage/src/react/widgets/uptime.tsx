@@ -1,9 +1,8 @@
 import { useFormat } from 'basalt-ui'
-import { MiniBars } from 'basalt-ui/charts'
-import { Status } from 'basalt-ui/ui/status'
 import type { ReactElement } from 'react'
 import type { ItemState, StatusItem } from '../../core/shapes.ts'
 import { PageLink } from '../page-link.tsx'
+import { MiniBars } from './chart.tsx'
 import { Frame, Hold, type WidgetProps } from './frame.tsx'
 import { STATE_TONE, STATE_WORD } from './state.ts'
 
@@ -34,7 +33,7 @@ export function UptimeWidget({ expected = 20, ...frame }: UptimeProps): ReactEle
     const off = series.filter((state) => state !== 'ok').length
     return (
       <>
-        <span className="flex w-24 shrink-0">
+        <span className="flex w-20 shrink-0">
           <PageLink href={item.link ?? ''} className="flex-1 truncate leading-6">
             {item.label}
           </PageLink>
@@ -44,11 +43,13 @@ export function UptimeWidget({ expected = 20, ...frame }: UptimeProps): ReactEle
             <MiniBars
               form="bars"
               max={4}
-              width={150}
+              // Thirty bars of 2 px with basalt-ui's 3 px gaps: any other width draws them unevenly.
+              width={153}
               height={16}
-              common="good"
+              common="neutral"
               points={series.map((state, day) => ({
-                tone: STATE_TONE[state],
+                // A day that was well takes no colour: colour is for what was not.
+                tone: state === 'ok' ? 'neutral' : STATE_TONE[state],
                 value: TICK_HEIGHT[state],
                 text: STATE_WORD[state],
                 at: frame.now - (series.length - 1 - day) * DAY_MS,
@@ -57,16 +58,10 @@ export function UptimeWidget({ expected = 20, ...frame }: UptimeProps): ReactEle
             />
           )}
         </span>
-        <span className="flex w-16 shrink-0 justify-end text-xs text-muted-foreground tabular-nums">
-          {item.state !== 'ok' ? (
-            <Status tone={STATE_TONE[item.state]} truncate>
-              {STATE_WORD[item.state]}
-            </Status>
-          ) : item.uptime === undefined ? (
-            '–'
-          ) : (
-            f.percent(item.uptime / 100, { maximumFractionDigits: 1 })
-          )}
+        <span className="flex w-12 shrink-0 justify-end text-xs text-muted-foreground tabular-nums">
+          {item.uptime === undefined
+            ? '–'
+            : f.percent(item.uptime / 100, { maximumFractionDigits: 1 })}
         </span>
       </>
     )
@@ -76,11 +71,14 @@ export function UptimeWidget({ expected = 20, ...frame }: UptimeProps): ReactEle
     <Frame
       {...frame}
       expected={expected}
-      period="Last 30 days"
+      period="Last 30 days · a tall day was not up"
       emptyText="The source gave no uptime"
     >
       {(items, loading) => (
-        <ul aria-label={frame.title} className="grid gap-x-8 gap-y-1 @wide:grid-cols-3">
+        <ul
+          aria-label={frame.title}
+          className="grid gap-x-8 gap-y-1 @regular:grid-cols-2 @wide:grid-cols-3"
+        >
           {items.map((item, index) => (
             <li key={item?.id ?? index} className={ROW}>
               {row(item, loading)}

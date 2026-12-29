@@ -1,10 +1,12 @@
 import { useFormat } from 'basalt-ui'
-import { Card, CardBand, Inset } from 'basalt-ui/ui/card'
+import { Card, Inset } from 'basalt-ui/ui/card'
 import { Skeleton } from 'basalt-ui/ui/skeleton'
+import { Status } from 'basalt-ui/ui/status'
 import type { ReactElement, ReactNode } from 'react'
 // Types only: the schemas stay out of the client's first load.
 import type { Shape, ShapeItem } from '../../core/shapes.ts'
 import type { Envelope } from '../../core/snapshot.ts'
+import { Head } from './head.tsx'
 
 export type WidgetProps<S extends Shape> = {
   readonly title: string
@@ -45,7 +47,9 @@ export function Frame<S extends Shape>({
   const data = envelope?.data as readonly ShapeItem<S>[] | null | undefined
   const error = envelope?.state === 'error' ? envelope.error : null
   const at = envelope?.at ?? null
+  // A stored page does not know the time (`now` 0): it says no age, and the live page takes over.
   const old =
+    now !== 0 &&
     envelope !== undefined &&
     at !== null &&
     (envelope.state === 'stale' ||
@@ -59,12 +63,16 @@ export function Frame<S extends Shape>({
 
   return (
     <Card flush>
-      <CardBand
+      <Head
         title={title}
-        subtitle={facts.filter(Boolean).join(' · ') || HELD}
-        {...(error !== null && { badge: { label: 'Failed', tone: 'bad', dot: true } as const })}
-        {...(error === null &&
-          age !== null && { badge: { label: 'Stale', tone: 'warn', dot: true } as const })}
+        facts={facts.filter(Boolean).join(' · ') || HELD}
+        mark={
+          error !== null ? (
+            <Status tone="bad">Failed</Status>
+          ) : (
+            age !== null && <Status tone="warn">Stale</Status>
+          )
+        }
       />
       <Inset>
         <div className="@container" aria-busy={loading}>

@@ -1,7 +1,8 @@
-import { Card, CardBand, Inset } from 'basalt-ui/ui/card'
+import { Card, Inset } from 'basalt-ui/ui/card'
 import type { ReactElement } from 'react'
 import { Icon } from '../icons.ts'
 import { PageLink } from '../page-link.tsx'
+import { Head } from './head.tsx'
 
 export type LinkItem = {
   readonly label: string
@@ -27,7 +28,7 @@ function groupsOf(items: readonly LinkItem[]): [string, LinkItem[]][] {
 export function LinksWidget({ title, items }: LinksProps): ReactElement {
   return (
     <Card flush>
-      <CardBand title={title} />
+      <Head title={title} />
       <Inset>
         <div className="@container flex flex-col gap-3">
           {groupsOf(items).map(([group, members]) => (
@@ -38,7 +39,7 @@ export function LinksWidget({ title, items }: LinksProps): ReactElement {
                   <li key={`${item.label} ${item.link}`} className="flex h-8 min-w-0">
                     <PageLink
                       href={item.link}
-                      className="flex w-full min-w-0 items-center gap-2 text-sm"
+                      className="flex min-w-0 flex-1 items-center gap-2 rounded-sm px-1 text-sm hover:bg-accent"
                     >
                       <Icon name={item.icon} label={item.label} />
                       <span className="truncate">{item.label}</span>

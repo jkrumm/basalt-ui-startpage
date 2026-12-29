@@ -24,7 +24,8 @@ A person's verdicts on this product's look and words are in `docs/design/verdict
 ## Direction
 
 `docs/concept.md`, "The first screen", settles the look: calm, colour only where something is off or needs a person,
-each fact once, no app shell, no frame in a frame, nothing that moves under the pointer.
+each fact once, no app shell, no frame in a frame, nothing that moves under the pointer. A healthy state takes no colour,
+the uptime ticks included.
 
 ## Series
 

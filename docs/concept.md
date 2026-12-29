@@ -120,7 +120,7 @@ and `latency` for status, `value` and `trend` for figures. `probe` takes `target
 full public address that needs no connection. A redirect counts as an answer.
 
 `series` is a short run of past values, there only when a widget draws it: `uptime` always, `figures` with `series: true`.
-`apps` takes `pinned`, the ids a phone shows first. `search` takes `engine` and `bangs`, addresses with `{query}` in them.
+`apps` takes `pinned`, the ids a phone shows first, followed by whatever is off; the rest is behind one press. `search` takes `engine` and `bangs`, addresses with `{query}` in them. `figures` takes `period`, what its line and change cover, where a source brings its own past.
 
 Every source result travels in one envelope: `{ shape, data, at, state: loading | fresh | stale | error, error, staleAfter }`. An
 error keeps the last good data. A source that read only part of what it was asked for gives what it has with state
@@ -165,7 +165,7 @@ Goal on a Mac: first content under 100 ms after the tab opens, measured in a tes
 and written down, not promised. Data older than its `staleAfter` says its age. With the server away the page stays, says
 once how old it is, and links and search work. JavaScript before the first live value: at most 130 KB gzip.
 
-The client paints a new tab from the markup and data of the last page, which it stored, then turns live. A service worker serves the client's own files cache first, so a new tab never waits for the server. `/api` and any address with a query string go to the network. A hidden page closes its event stream, because over plain HTTP a browser allows six connections per origin. To keep the first load small, the client checks only a snapshot's structure, and the full schemas stay on the server. The build fails when first-load JavaScript exceeds 130 KB gzip. `make browser`, separate from `make check`, checks paint time in a real Chrome and that nothing moves.
+The client paints a new tab from the markup and data of the last page, which it stored, then turns live. The stored page names no age: ages, reset times and relative times appear once the page knows the time. Two chunks are not part of the first load: the event stream, since the snapshot brings the first live value, and the small charts of figures and uptime, each in a box of fixed height. A service worker serves the client's own files cache first, so a new tab never waits for the server. `/api` and any address with a query string go to the network. A hidden page closes its event stream, because over plain HTTP a browser allows six connections per origin. To keep the first load small, the client checks only a snapshot's structure, and the full schemas stay on the server. The build fails when first-load JavaScript exceeds 130 KB gzip. `make browser`, separate from `make check`, checks paint time in a real Chrome and that nothing moves.
 
 ## For agents
 
@@ -229,4 +229,10 @@ At 1800 by 1200, twelve columns, 24 px at the edge:
 4. About 220 px: limits on 8 with a meter, the pace and the reset; figures of the queue on 4.
 5. Below: uptime strips, errors, feeds.
 
-At 390 by 844: search without focus, the sentence, eight pinned apps two across, machines as one line each, the two tightest limits.
+Search and clock stand in the top line wherever the file puts them. Several pages are tabs there, each with its key (1 to
+9) and its own address (`#id`); a new tab shows the first. The sentence names a time of day, or a day for what is older
+than one, never an age, and names a source that could not be read. A problem of the files is one line under it, with
+file and line.
+
+At 390 by 844: search without focus, the sentence, eight pinned apps two across, machines as one line each, the two
+tightest limits. These follow the width of the card, not of the window.

@@ -1,6 +1,4 @@
 # Every waived rule and every seam use in this app, one line each.
 # Written by `basalt-ui lint --stats`: commit it, never edit it by hand.
-seam hand-frame packages/basalt-ui-startpage/src/react/widgets/frame.tsx
-seam hand-frame packages/basalt-ui-startpage/src/react/widgets/links.tsx
 waiver basalt/control-home packages/basalt-ui-startpage/src/react/widgets/search.tsx -- it stores nothing and a home costs 6 KB of the first load; no basalt-ui gap
 waiver basalt/untrusted-markdown apps/web/src/paint.ts -- React's own escaped output of this client's page, written by store.ts only; no basalt-ui gap

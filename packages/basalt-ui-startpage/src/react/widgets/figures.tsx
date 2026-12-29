@@ -1,15 +1,23 @@
 import { useFormat } from 'basalt-ui'
-import { Sparkline } from 'basalt-ui/charts'
 import { DeltaBadge } from 'basalt-ui/ui/badge'
 import type { ReactElement } from 'react'
 import type { StatItem } from '../../core/shapes.ts'
 import { PageLink } from '../page-link.tsx'
+import { Sparkline } from './chart.tsx'
 import { Frame, Hold, type WidgetProps } from './frame.tsx'
 
-export type FiguresProps = WidgetProps<'stat'> & { readonly expected?: number | undefined }
+export type FiguresProps = WidgetProps<'stat'> & {
+  readonly expected?: number | undefined
+  /** What the line and the change of each figure cover. */
+  readonly period?: string | undefined
+}
 
 /** Value, unit and the change; which direction is good is not known, so no change takes a verdict colour. */
-export function FiguresWidget({ expected = 4, ...frame }: FiguresProps): ReactElement {
+export function FiguresWidget({
+  expected = 4,
+  period = 'Last 24 hours, change on the day before',
+  ...frame
+}: FiguresProps): ReactElement {
   const f = useFormat()
 
   const figure = (item: StatItem | undefined, loading: boolean) => {
@@ -58,7 +66,7 @@ export function FiguresWidget({ expected = 4, ...frame }: FiguresProps): ReactEl
   }
 
   return (
-    <Frame {...frame} expected={expected} emptyText="The source gave no figures">
+    <Frame {...frame} expected={expected} period={period} emptyText="The source gave no figures">
       {(items, loading) => (
         <ul aria-label={frame.title} className="grid grid-cols-2 gap-x-4 gap-y-3">
           {items.map((item, index) => (

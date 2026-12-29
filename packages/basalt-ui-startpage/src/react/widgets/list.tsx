@@ -39,7 +39,7 @@ export function ListWidget({ limit, ...frame }: ListProps): ReactElement {
             {typeof item.value === 'number' ? f.number(item.value) : item.value}
           </span>
         )}
-        {item.at !== undefined && (
+        {item.at !== undefined && frame.now !== 0 && (
           <span className="w-16 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
             {f.relative(Date.parse(item.at), frame.now, { style: 'compact' })}
           </span>

@@ -14,7 +14,7 @@ const HELD = '\u00a0'
 const TICK_MS = 1_000
 
 /** The browser's first language; a runtime without one gets the page's. */
-function readerLocale(): string | undefined {
+export function readerLocale(): string | undefined {
   return typeof navigator === 'undefined' ? undefined : navigator.language
 }
 

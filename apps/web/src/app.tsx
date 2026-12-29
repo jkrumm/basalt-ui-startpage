@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNow } from 'basalt-ui'
 import { useConnection } from 'basalt-ui/data'
-import { useEffect, useRef, useState, type ReactElement } from 'react'
-import { followVisibility } from './live.ts'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { snapshotQuery } from './queries/snapshot.ts'
 import { reportPaint } from './report.ts'
 import { readStored, writeStored } from './store.ts'
@@ -10,6 +9,13 @@ import { View } from './view.tsx'
 
 const TICK_MS = 10_000
 const MINUTE_MS = 60_000
+
+/** The page a tab names in its address: `#work`. A new tab has none and shows the first. */
+function onHashChange(changed: () => void): () => void {
+  window.addEventListener('hashchange', changed)
+  return () => window.removeEventListener('hashchange', changed)
+}
+const pageInAddress = () => window.location.hash.slice(1)
 
 export function App(): ReactElement {
   const [stored] = useState(readStored)
@@ -21,8 +27,19 @@ export function App(): ReactElement {
   })
   // When the tab was last shown again: what was answered before then confirms nothing now.
   const [shownAt, setShownAt] = useState(0)
-  useEffect(() => followVisibility(setShownAt), [])
+  useEffect(() => {
+    let stop: (() => void) | undefined
+    let gone = false
+    void import('./stream.ts').then(({ followVisibility }) => {
+      if (!gone) stop = followVisibility(setShownAt)
+    })
+    return () => {
+      gone = true
+      stop?.()
+    }
+  }, [])
 
+  const pageId = useSyncExternalStore(onHashChange, pageInAddress)
   const { stream } = useConnection()
   const now = useNow(TICK_MS)
   const away = query.isError || stream === 'retrying' || stream === 'failed'
@@ -51,5 +68,7 @@ export function App(): ReactElement {
     queueMicrotask(() => writeStored(snapshot, Date.now()))
   }, [liveMinute])
 
-  return <View snapshot={data} mark={{ live, away, seenAt: confirmedAt }} now={now} />
+  return (
+    <View snapshot={data} pageId={pageId} mark={{ live, away, seenAt: confirmedAt }} now={now} />
+  )
 }

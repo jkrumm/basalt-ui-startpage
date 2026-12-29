@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from 'bun:test'
 import { seedPage, type SnapshotEvent } from 'basalt-ui-startpage/core'
-import { affects, client, patchSource } from '../src/live.ts'
+import { client } from '../src/live.ts'
+import { affects, patchSource } from '../src/stream.ts'
 import { snapshotQuery } from '../src/queries/snapshot.ts'
 
 const { snapshot } = seedPage(new Date())

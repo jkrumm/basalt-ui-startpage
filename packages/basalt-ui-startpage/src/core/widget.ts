@@ -97,6 +97,13 @@ export const figuresWidget = defineWidget({
   shapes: ['stat'],
   options: z.object({
     series: z.boolean().default(false).describe('Draw the last values beside each figure'),
+    period: z
+      .string()
+      .min(1)
+      .optional()
+      .describe(
+        'What the line and the change cover, said under the title; left out, what the server derives: the last 24 hours and the day before. Set it for a source that brings its own',
+      ),
   }),
   example: { id: 'queue', type: 'figures', source: 'queue', series: true },
   seriesPoints: (options) => (options.series ? FIGURE_POINTS : 0),
