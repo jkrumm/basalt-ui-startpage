@@ -2,6 +2,8 @@
 import { optionalJson, sseResponse } from 'basalt-server/elysia'
 import { paintSchema, type Paint } from 'basalt-ui-startpage/core'
 import { Elysia } from 'elysia'
+import { createIcons } from '../icons.ts'
+import { createImages, type Images } from '../images.ts'
 import type { Numbered, Page } from '../page.ts'
 
 /** How long a client waits before it connects again. */
@@ -13,14 +15,48 @@ function frame({ id, event }: Numbered) {
   return { id, data: event }
 }
 
+// A picture is the server's own answer to the browser: nothing in it may run, whatever an upstream sent.
+const PICTURE_HEADERS = {
+  'x-content-type-options': 'nosniff',
+  'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+}
+
 export function pageRoutes({
   page,
   recordPaint,
+  images = createImages({ snapshot: page.snapshot, now: () => new Date() }),
 }: {
   readonly page: Page
   readonly recordPaint: (paint: Paint) => void
+  readonly images?: Images | undefined
 }) {
+  const icon = createIcons()
+
   return new Elysia()
+    .get('/api/icons/:name', async ({ params }) => {
+      const svg = await icon(params.name)
+      if (svg === undefined) return new Response(null, { status: 404 })
+      return new Response(svg, {
+        headers: {
+          ...PICTURE_HEADERS,
+          'content-type': 'image/svg+xml; charset=utf-8',
+          // Private: the page may be behind a token.
+          'cache-control': 'private, max-age=604800',
+        },
+      })
+    })
+    .get('/api/images/:source', async ({ params, request }) => {
+      const item = new URL(request.url).searchParams.get('item')
+      const picture = item === null ? undefined : await images(params.source, item)
+      if (picture === undefined) return new Response(null, { status: 404 })
+      return new Response(picture.body, {
+        headers: {
+          ...PICTURE_HEADERS,
+          'content-type': picture.type,
+          'cache-control': 'private, max-age=86400',
+        },
+      })
+    })
     .get('/api/snapshot', ({ request }) => {
       const body = JSON.stringify(page.snapshot())
       const etag = `"${new Bun.CryptoHasher('sha256').update(body).digest('base64url')}"`

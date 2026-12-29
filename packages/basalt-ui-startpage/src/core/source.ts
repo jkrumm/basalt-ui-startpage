@@ -26,6 +26,8 @@ export interface HttpAnswer {
   readonly headers: { get(name: string): string | null }
   text(): Promise<string>
   json(): Promise<unknown>
+  /** The body as it came, unpacked: for what is no text. */
+  bytes(): Promise<Uint8Array>
 }
 
 /**

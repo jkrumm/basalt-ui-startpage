@@ -61,6 +61,7 @@ function reader(replies: Record<string, Reply>) {
       headers: { get: (name: string) => headers[name] ?? null },
       text: () => Promise.resolve(body),
       json: () => Promise.reject(new Error('not asked')),
+      bytes: () => Promise.reject(new Error('not asked')),
     })
   }
   const read = async (settings: Record<string, unknown>, connection?: Connection) => {

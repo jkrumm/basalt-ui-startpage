@@ -61,7 +61,8 @@ test('a source with no data keeps its section and says why', () => {
 test('hostile text stays text and a hostile link is no link', () => {
   const markup = renderToStaticMarkup(<View snapshot={hostile()} mark={null} now={0} />)
   expect(markup).toContain('&lt;img src=x onerror=alert(1)&gt;')
-  expect(markup).not.toContain('<img')
+  // The only pictures are the feed's, and those come from the page's own server.
+  expect(markup).not.toMatch(/<img(?! src="\/api\/images\/)/)
   expect(markup).not.toContain('javascript:')
 })
 

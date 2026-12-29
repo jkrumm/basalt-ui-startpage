@@ -261,6 +261,7 @@ function answerOf(response: IncomingMessage, body: Buffer): HttpAnswer {
       },
     },
     text,
+    bytes: () => Promise.resolve(new Uint8Array(body)),
     async json() {
       try {
         return JSON.parse(await text()) as unknown

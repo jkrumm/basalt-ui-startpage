@@ -1,8 +1,19 @@
+export { Icon, ICON_PATH } from './icons.ts'
 export { PageLink } from './page-link.tsx'
 export { AppsWidget, type AppsProps } from './widgets/apps.tsx'
+export { ClockFace, ClockWidget, type ClockProps, type Zone } from './widgets/clock.tsx'
+export { FeedWidget, type FeedProps } from './widgets/feed.tsx'
 export { FiguresWidget, type FiguresProps } from './widgets/figures.tsx'
 export type { WidgetProps } from './widgets/frame.tsx'
 export { LimitsWidget, tightestFirst, type LimitsProps } from './widgets/limits.tsx'
+export { LinksWidget, type LinkItem, type LinksProps } from './widgets/links.tsx'
 export { ListWidget, type ListProps } from './widgets/list.tsx'
 export { MachinesWidget, type MachinesProps } from './widgets/machines.tsx'
+export {
+  suggest,
+  type SearchEntry,
+  type SearchSettings,
+  type Suggestion,
+} from './widgets/search-model.ts'
+export { SearchWidget, type SearchProps } from './widgets/search.tsx'
 export { UptimeWidget, type UptimeProps } from './widgets/uptime.tsx'

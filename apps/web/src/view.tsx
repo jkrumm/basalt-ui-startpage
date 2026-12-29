@@ -5,7 +5,16 @@
  */
 import { useFormat, type Format } from 'basalt-ui'
 import type { Envelope, Snapshot, SnapshotPage } from 'basalt-ui-startpage/core'
-import { PageLink } from 'basalt-ui-startpage/react'
+import {
+  ClockWidget,
+  FeedWidget,
+  LinksWidget,
+  PageLink,
+  SearchWidget,
+  type LinkItem,
+  type SearchEntry,
+  type Zone,
+} from 'basalt-ui-startpage/react'
 import { DividedItem, DividedList, Heading } from 'basalt-ui/page'
 import { Status } from 'basalt-ui/ui/status'
 import type { ReactElement } from 'react'
@@ -19,6 +28,76 @@ export type Mark = {
 
 type Row = { key: string; label: string; value: string; link: string | undefined }
 type SnapshotSection = SnapshotPage['sections'][number]
+type SnapshotWidget = SnapshotSection['widgets'][number]
+
+/** The widgets with a part of their own; every other one is drawn as rows. */
+const OWN = new Set(['search', 'clock', 'links', 'feed'])
+
+// The server checked the options of every widget against its schema and filled in the defaults.
+
+const linksOf = (widget: SnapshotWidget) => widget.options['items'] as readonly LinkItem[]
+
+/** The apps and links of the page, which the search finds first. */
+function entriesOf(page: SnapshotPage, sources: Snapshot['sources']): SearchEntry[] {
+  return page.sections
+    .flatMap((section) => section.widgets)
+    .flatMap((widget): readonly SearchEntry[] => {
+      if (widget.type === 'links') return linksOf(widget)
+      const envelope = widget.source === undefined ? undefined : sources[widget.source]
+      if (widget.type !== 'apps' || envelope?.shape !== 'status') return []
+      return (envelope.data ?? []).flatMap(({ label, link, icon, group }) =>
+        link === undefined ? [] : [{ label, link, icon, group }],
+      )
+    })
+}
+
+function OwnWidget({
+  widget,
+  title,
+  page,
+  sources,
+  now,
+}: {
+  widget: SnapshotWidget
+  title: string | undefined
+  page: SnapshotPage
+  sources: Snapshot['sources']
+  now: number
+}): ReactElement {
+  const { options, source } = widget
+  switch (widget.type) {
+    case 'search':
+      return (
+        <SearchWidget
+          entries={entriesOf(page, sources)}
+          engine={options['engine'] as string}
+          bangs={options['bangs'] as Record<string, string>}
+        />
+      )
+    case 'clock':
+      return <ClockWidget now={now} zones={options['zones'] as readonly Zone[]} />
+    case 'links':
+      return <LinksWidget title={widget.title ?? title ?? 'Links'} items={linksOf(widget)} />
+    default: {
+      const envelope = source === undefined ? undefined : sources[source]
+      return (
+        <FeedWidget
+          title={widget.title ?? title ?? 'Feed'}
+          envelope={envelope?.shape === 'list' ? envelope : undefined}
+          now={now}
+          limit={options['limit'] as number | undefined}
+          {...(options['images'] === true &&
+            source !== undefined && {
+              picture: (item) =>
+                item.image === undefined
+                  ? undefined
+                  : `/api/images/${source}?item=${encodeURIComponent(item.id)}`,
+            })}
+        />
+      )
+    }
+  }
+}
 
 function rowsOf(envelope: Envelope, f: Format): Row[] {
   const row = (item: { id: string; label: string; link?: string }, value: string): Row => ({
@@ -48,21 +127,7 @@ function rowsOf(envelope: Envelope, f: Format): Row[] {
   }
 }
 
-function widgetRows(
-  widget: SnapshotSection['widgets'][number],
-  sources: Snapshot['sources'],
-  f: Format,
-): Row[] {
-  if (widget.type === 'links') {
-    // The server checked the options against the widget's schema.
-    const items = (widget.options['items'] ?? []) as readonly { label: string; link: string }[]
-    return items.map((item, index) => ({
-      key: String(index),
-      label: item.label,
-      value: '',
-      link: item.link,
-    }))
-  }
+function widgetRows(widget: SnapshotWidget, sources: Snapshot['sources'], f: Format): Row[] {
   const envelope = widget.source === undefined ? undefined : sources[widget.source]
   if (envelope === undefined) return []
   const rows = rowsOf(envelope, f)
@@ -126,41 +191,60 @@ export function View({
       </header>
       {snapshot !== undefined &&
         page?.sections.map((section) => {
-          const rows = section.widgets.flatMap((widget) =>
-            widgetRows(widget, snapshot.sources, f).map((row) => ({
-              ...row,
-              key: `${widget.id}/${row.key}`,
-            })),
-          )
-          // Search and clock have nothing to list yet.
-          if (rows.length === 0) return null
+          const own = section.widgets.filter((widget) => OWN.has(widget.type))
+          const rows = section.widgets
+            .filter((widget) => !OWN.has(widget.type))
+            .flatMap((widget) =>
+              widgetRows(widget, snapshot.sources, f).map((row) => ({
+                ...row,
+                key: `${widget.id}/${row.key}`,
+              })),
+            )
+          if (rows.length === 0 && own.length === 0) return null
+          // Where a section lists nothing itself, its parts carry their own titles.
+          const listed = rows.length > 0
           return (
             // Not `Section`: its collapsing alone costs a fifth of the first-load budget.
             <section key={section.id} className="flex flex-col gap-2">
-              <div className="flex h-6 items-baseline gap-2">
-                <Heading level={2}>{section.title ?? section.id}</Heading>
-                {mark?.live === true && (
-                  <span className="text-muted-foreground">
-                    {sectionAge(section, snapshot.sources, now, f)}
-                  </span>
-                )}
-              </div>
-              <DividedList padding="compact" label={section.title ?? section.id}>
-                {rows.map((row) => (
-                  <DividedItem key={row.key} className="flex gap-4">
-                    <span className="min-w-0 flex-1 truncate">
-                      {row.link === undefined ? (
-                        row.label
-                      ) : (
-                        <PageLink href={row.link}>{row.label}</PageLink>
-                      )}
+              {listed && (
+                <div className="flex h-6 items-baseline gap-2">
+                  <Heading level={2}>{section.title ?? section.id}</Heading>
+                  {mark?.live === true && (
+                    <span className="text-muted-foreground">
+                      {sectionAge(section, snapshot.sources, now, f)}
                     </span>
-                    <span className="w-32 truncate text-right text-muted-foreground tabular-nums">
-                      {row.value}
-                    </span>
-                  </DividedItem>
-                ))}
-              </DividedList>
+                  )}
+                </div>
+              )}
+              {own.map((widget) => (
+                <div key={widget.id} data-shot={widget.type}>
+                  <OwnWidget
+                    widget={widget}
+                    title={listed ? undefined : section.title}
+                    page={page}
+                    sources={snapshot.sources}
+                    now={now}
+                  />
+                </div>
+              ))}
+              {listed && (
+                <DividedList padding="compact" label={section.title ?? section.id}>
+                  {rows.map((row) => (
+                    <DividedItem key={row.key} className="flex gap-4">
+                      <span className="min-w-0 flex-1 truncate">
+                        {row.link === undefined ? (
+                          row.label
+                        ) : (
+                          <PageLink href={row.link}>{row.label}</PageLink>
+                        )}
+                      </span>
+                      <span className="w-32 truncate text-right text-muted-foreground tabular-nums">
+                        {row.value}
+                      </span>
+                    </DividedItem>
+                  ))}
+                </DividedList>
+              )}
             </section>
           )
         })}

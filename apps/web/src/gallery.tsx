@@ -6,8 +6,12 @@ import './index.css'
 import { SOURCE_STATES, seedPage, type Envelope, type Shape } from 'basalt-ui-startpage/core'
 import {
   AppsWidget,
+  ClockFace,
+  FeedWidget,
   FiguresWidget,
   LimitsWidget,
+  LinksWidget,
+  SearchWidget,
   ListWidget,
   MachinesWidget,
   UptimeWidget,
@@ -49,6 +53,25 @@ const now = NOW.getTime()
 
 function Gallery(): ReactElement {
   const widgets: [string, ReactElement][] = [
+    [
+      'search',
+      <SearchWidget
+        key="w"
+        entries={[{ label: 'Photos', link: 'https://photos.example.com' }]}
+        engine="https://search.example.com/?q={query}"
+        bangs={{}}
+      />,
+    ],
+    ['clock', <ClockFace key="w" now={now} zones={[{ label: 'Tokyo', zone: 'Asia/Tokyo' }]} />],
+    [
+      'links',
+      <LinksWidget
+        key="w"
+        title="Links"
+        items={[{ label: 'Docs', link: 'https://docs.example.com', icon: 'book-open' }]}
+      />,
+    ],
+    ['feed', <FeedWidget key="w" title="News" envelope={envelope('news', 'list')} now={now} />],
     ['apps', <AppsWidget key="w" title="Apps" envelope={envelope('apps', 'status')} now={now} />],
     ['machines', <MachinesWidget key="w" title="Machines" envelope={troubled} now={now} />],
     [
