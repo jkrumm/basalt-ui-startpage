@@ -1,4 +1,4 @@
-.PHONY: help install check check-fast check-unwrapped light build
+.PHONY: help install check check-fast check-unwrapped light build browser
 .DEFAULT_GOAL := help
 
 help: ## Show targets
@@ -13,6 +13,9 @@ slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "bas
 
 build: ## Build the web client. Needs make install first
 	$(call slot,build) bun run build
+
+browser: build ## The painting's acceptance in a real Chrome over the built files. Not part of check
+	$(call slot,browser) bun run --cwd apps/web browser
 
 check: check-fast build ## Run all local validation: check-fast, then the web build. Non-zero on failure
 

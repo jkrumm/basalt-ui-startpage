@@ -1,18 +1,13 @@
 /** The page's own routes. None of them takes an upstream address: a browser asks by source id. */
 import { optionalJson, sseResponse } from 'basalt-server/elysia'
+import { paintSchema, type Paint } from 'basalt-ui-startpage/core'
 import { Elysia } from 'elysia'
-import { z } from 'zod'
 import type { Numbered, Page } from '../page.ts'
 
 /** How long a client waits before it connects again. */
 const RETRY_MS = 2000
 
-export const paintSchema = z.object({
-  /** From the start of the navigation to the first content. */
-  ms: z.number().min(0).max(600_000),
-  device: z.enum(['phone', 'tablet', 'desk', 'wide']),
-})
-export type Paint = z.infer<typeof paintSchema>
+export type { Paint }
 
 function frame({ id, event }: Numbered) {
   return { id, data: event }

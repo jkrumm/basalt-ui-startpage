@@ -1,0 +1,231 @@
+/**
+ * The acceptance of the painting, in a real Chrome over the built files (`make browser`; it needs a
+ * Chrome on the machine, so it is no step of `make check`). A local server serves `dist` with the
+ * invented page and can answer late or be gone. It fails on the first thing that is not so.
+ */
+import { seedPage, type Snapshot } from 'basalt-ui-startpage/core'
+import assert from 'node:assert/strict'
+import { join, resolve } from 'node:path'
+
+const DIST = resolve(import.meta.dir, '../dist')
+const RUNS = 10
+const DELAY_MS = 3_000
+const PAINT_MAX_MS = 100
+const HOSTILE = '<img src=x onerror="window.pwned=1"><script>window.pwned=1</script>'
+
+/** The invented page, with one hostile label and, later, other values in the same rows. */
+function snapshotAt(change: number): Snapshot {
+  const { snapshot } = seedPage(new Date())
+  const queue = snapshot.sources['queue']
+  assert(queue?.shape === 'stat' && queue.data !== null)
+  return {
+    ...snapshot,
+    sources: {
+      ...snapshot.sources,
+      queue: {
+        ...queue,
+        data: queue.data.map((item, index) => ({
+          ...item,
+          label: index === 0 ? HOSTILE : item.label,
+          value: item.value + change,
+        })),
+      },
+    },
+  }
+}
+
+let delay = 0
+let change = 0
+const paints: unknown[] = []
+
+function serve(port: number) {
+  return Bun.serve({
+    port,
+    idleTimeout: 0,
+    async fetch(request) {
+      const { pathname } = new URL(request.url)
+      await Bun.sleep(delay)
+      if (pathname === '/api/snapshot') return Response.json(snapshotAt(change))
+      if (pathname === '/api/events') {
+        // Framed as the server does it: the retry delay, the events it holds, then comment beats.
+        let beat: ReturnType<typeof setInterval> | undefined
+        const stream = new ReadableStream({
+          start(controller) {
+            const { rev } = snapshotAt(change)
+            controller.enqueue(
+              `retry: 2000\n\nid: a-1\ndata: ${JSON.stringify({ type: 'page', rev })}\n\n`,
+            )
+            beat = setInterval(() => controller.enqueue(': heartbeat\n\n'), 5_000)
+          },
+          cancel() {
+            clearInterval(beat)
+          },
+        })
+        return new Response(stream, { headers: { 'content-type': 'text/event-stream' } })
+      }
+      if (pathname === '/api/paint') {
+        paints.push(await request.json())
+        return new Response(null, { status: 204 })
+      }
+      const file = Bun.file(join(DIST, pathname === '/' ? 'index.html' : pathname))
+      return (await file.exists())
+        ? new Response(file, { headers: { 'cache-control': 'no-cache' } })
+        : new Response('not found', { status: 404 })
+    },
+  })
+}
+
+/** Runs before the page's own scripts. The server answers late, so the first paint is the stored page. */
+const PROBE = `
+  window.boxes = () => [...document.querySelectorAll('#root :is(main, header, h1, section, h2, ul, li)')]
+    .map((el) => { const r = el.getBoundingClientRect(); return [el.tagName, r.x, r.y, r.width, r.height].join(' ') })
+  window.shifts = []
+  new PerformanceObserver((list) => { for (const e of list.getEntries()) window.shifts.push(
+    ...(e.sources ?? []).map((s) => (s.node?.parentElement?.outerHTML ?? '') + ' ' + JSON.stringify([s.previousRect.x, s.currentRect.x, s.previousRect.y, s.currentRect.y]))) })
+    .observe({ type: 'layout-shift', buffered: true })
+  // What a person sees first: measured after the first paint, not when parsing ends.
+  new PerformanceObserver((list, observer) => {
+    if (!list.getEntries().some((e) => e.name === 'first-contentful-paint')) return
+    observer.disconnect()
+    window.painted = { boxes: window.boxes(), text: document.getElementById('root').textContent }
+  }).observe({ type: 'paint', buffered: true })
+`
+
+/** Only the rows that differ, so a failure says which box moved. */
+function same(actual: string[], expected: string[], message: string): void {
+  const moved = expected.flatMap((box, index) =>
+    actual[index] === box ? [] : [`${index}: ${box} -> ${actual[index]}`],
+  )
+  assert.deepEqual([moved.slice(0, 6), actual.length], [[], expected.length], message)
+}
+
+async function until(view: Bun.WebView, expression: string, ms = 15_000): Promise<void> {
+  const end = Date.now() + ms
+  while (!(await view.evaluate<boolean>(expression))) {
+    if (Date.now() > end) {
+      const page = await view.evaluate<string>(
+        'location.href + " " + document.getElementById("root")?.textContent.slice(0, 120)',
+      )
+      throw new Error(`never true: ${expression}\nthe page: ${page}`)
+    }
+    await Bun.sleep(50)
+  }
+}
+
+const text = 'document.getElementById("root").textContent'
+const isLive = `${text}.includes("Live")`
+
+let server = serve(0)
+const url = server.url.href
+await using view = new Bun.WebView({
+  backend: 'chrome',
+  width: 1800,
+  height: 1200,
+  console: (type, ...args) =>
+    type === 'error' || type === 'warn' ? console.log('page:', ...args) : undefined,
+})
+try {
+  await view.navigate('about:blank')
+  await view.cdp('Page.enable')
+  await view.cdp('Page.addScriptToEvaluateOnNewDocument', { source: PROBE })
+
+  // The first visit: it fills the store and installs the worker.
+  await view.navigate(url)
+  await until(view, isLive)
+  await view.evaluate('navigator.serviceWorker.ready.then(() => true)')
+  await until(view, 'localStorage.getItem("basalt:startpage:last") !== null')
+  await until(view, 'navigator.serviceWorker.controller !== null')
+
+  const stored = await view.evaluate<string>(
+    'JSON.parse(localStorage.getItem("basalt:startpage:last")).value.markup',
+  )
+  assert(stored.includes('&lt;img src=x'), 'the hostile label is stored as text')
+  assert(!stored.includes('<img') && !stored.includes('<script'), 'no element from a label')
+
+  delay = DELAY_MS
+  const times: number[] = []
+  for (let run = 1; run <= RUNS; run += 1) {
+    change = run
+    await view.navigate('about:blank')
+    await view.navigate(url)
+    await until(
+      view,
+      'window.painted !== undefined && performance.getEntriesByName("first-contentful-paint").length > 0',
+    )
+    const paint = await view.evaluate<{
+      fcp: number
+      boxes: string[]
+      text: string
+      now: string[]
+    }>(
+      // The faces arrive with the first layout; shifts are counted from here, the swap to live.
+      '(window.shifts.length = 0, { fcp: performance.getEntriesByName("first-contentful-paint")[0].startTime, ...window.painted, now: window.boxes() })',
+    )
+    times.push(paint.fcp)
+    assert(paint.text.includes(HOSTILE), 'the last page is there before anything answers')
+    assert(!paint.text.includes('Live'), 'and it does not claim to be live')
+    same(paint.now, paint.boxes, 'React takes over without moving a box')
+    await until(view, isLive)
+    same(await view.evaluate('window.boxes()'), paint.boxes, 'live moves no box')
+    assert.deepEqual(await view.evaluate('window.shifts'), [], 'no layout shift')
+  }
+  assert.equal(await view.evaluate('window.pwned ?? null'), null)
+  assert.equal(
+    await view.evaluate('document.querySelectorAll("#root img, #root script").length'),
+    0,
+  )
+
+  const sorted = times.toSorted((a, b) => a - b)
+  const median = (sorted[RUNS / 2 - 1]! + sorted[RUNS / 2]!) / 2
+  console.log(
+    `first contentful paint, ms: ${sorted.map(Math.round).join(' ')}; median ${median.toFixed(0)}`,
+  )
+  assert(median < PAINT_MAX_MS, `median ${median} ms is not under ${PAINT_MAX_MS}`)
+  assert(paints.length > 0, 'the paint time was reported')
+  console.log('paint report:', JSON.stringify(paints[0]))
+
+  // A hidden tab confirms nothing; shown again it is live only once the server has answered.
+  const visibility = (state: string) =>
+    view.evaluate(
+      `(Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => '${state}' }), document.dispatchEvent(new Event('visibilitychange')), true)`,
+    )
+  await visibility('hidden')
+  await until(view, `${text}.includes("Updated")`)
+  await visibility('visible')
+  await until(view, isLive)
+
+  // The server is gone: a reload shows the page and its age, and it comes back by itself.
+  delay = 0
+  const { port } = server
+  await server.stop(true)
+  await view.navigate('about:blank')
+  await view.navigate(url)
+  await until(view, `${text}.includes("Updated")`)
+  assert(await view.evaluate(`${text}.includes("Alder")`), 'the page stays')
+  const shot = process.env['SHOT_DIR']
+  if (shot !== undefined) await Bun.write(join(shot, 'away.png'), await view.screenshot())
+
+  server = serve(port!)
+  await until(view, isLive, 60_000)
+  if (shot !== undefined) {
+    await Bun.write(join(shot, 'live.png'), await view.screenshot())
+    // A phone, in each of the system's schemes.
+    await view.cdp('Emulation.setDeviceMetricsOverride', {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 2,
+      mobile: true,
+    })
+    for (const scheme of ['light', 'dark']) {
+      await view.cdp('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-color-scheme', value: scheme }],
+      })
+      await view.navigate(url)
+      await until(view, isLive)
+      await Bun.write(join(shot, `phone-${scheme}.png`), await view.screenshot())
+    }
+  }
+  console.log('passed')
+} finally {
+  await server.stop(true)
+}

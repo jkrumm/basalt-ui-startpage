@@ -4,11 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && bun scripts/first-load.ts",
+    "browser": "bun browser/first-paint.ts",
     "preview": "vite preview",
     "typecheck": "bun check --no-script"
   },
   "dependencies": {
+    "@tanstack/react-query": "5.108.9",
     "basalt-ui": "3.73.0",
     "basalt-ui-startpage": "workspace:*",
     "lucide-react": "1.95.0",

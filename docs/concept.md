@@ -113,7 +113,7 @@ the last value of each of 24 hours, with the change against a day before. What a
 lost or broken file starts anew.
 
 - `GET /api/snapshot`: the pages, every envelope and the problems of the files, with an ETag. No setting of a source is in it.
-- `GET /api/events`: server-sent events, one per changed source, and one when the pages or problems changed.
+- `GET /api/events`: server-sent events, one per changed source, and one when the pages or problems changed. Each is an unnamed frame with an `id`, its data one `SnapshotEvent` as JSON.
 - `GET /health`: with `version`, the commit.
 - `POST /api/paint`: one paint timing per page open, `{ ms, device }` with device `phone`, `tablet`, `desk` or `wide`, into
   telemetry.
@@ -130,6 +130,8 @@ One static client, built once: the server serves it, the browser extension packs
 Goal on a Mac: first content under 100 ms after the tab opens, measured in a test. On a phone's cold start it is measured
 and written down, not promised. Data older than its `staleAfter` says its age. With the server away the page stays, says
 once how old it is, and links and search work. JavaScript before the first live value: at most 130 KB gzip.
+
+The client paints a new tab from the markup and data of the last page, which it stored, then turns live. A service worker serves the client's own files cache first, so a new tab never waits for the server. `/api` and any address with a query string go to the network. A hidden page closes its event stream, because over plain HTTP a browser allows six connections per origin. To keep the first load small, the client checks only a snapshot's structure, and the full schemas stay on the server. The build fails when first-load JavaScript exceeds 130 KB gzip. `make browser`, separate from `make check`, checks paint time in a real Chrome and that nothing moves.
 
 ## For agents
 

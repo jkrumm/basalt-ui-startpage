@@ -1,0 +1,3 @@
+# Every waived rule and every seam use in this app, one line each.
+# Written by `basalt-ui lint --stats`: commit it, never edit it by hand.
+waiver basalt/untrusted-markdown apps/web/src/paint.ts -- React's own escaped output of this client's page, written by store.ts only; no basalt-ui gap

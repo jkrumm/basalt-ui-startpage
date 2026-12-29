@@ -1,0 +1,23 @@
+/**
+ * The first thing on the screen: a classic script after `#root`, run before React and the app are
+ * loaded. It puts the stored markup of the last page in place; anything unexpected leaves the page
+ * empty. It reads the entry `persisted` writes (`basalt:<key>`, `{ v, value }`), because no library
+ * is loaded yet.
+ */
+import { STORE_KEY, STORE_VERSION } from './stored.ts'
+
+function paint(): void {
+  const root = document.getElementById('root')
+  const raw = window.localStorage.getItem(`basalt:${STORE_KEY}`)
+  if (root === null || raw === null) return
+  const entry = JSON.parse(raw) as { v?: unknown; value?: { markup?: unknown } } | null
+  const markup = entry?.value?.markup
+  // oxlint-disable-next-line basalt/untrusted-markdown -- React's own escaped output of this client's page, written by store.ts only; no basalt-ui gap
+  if (entry?.v === STORE_VERSION && typeof markup === 'string') root.innerHTML = markup
+}
+
+try {
+  paint()
+} catch {
+  // Blocked storage or a broken entry: the empty page, which React fills.
+}

@@ -6,5 +6,5 @@
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true
   },
-  "include": ["src", "tests", "vite.config.ts"]
+  "include": ["src", "tests", "build", "browser", "scripts", "vite.config.ts"]
 }

@@ -1,4 +1,5 @@
 export * from './check.ts'
+export * from './client.ts'
 export * from './config.ts'
 export { isWebLink } from './link.ts'
 export * from './seed.ts'
