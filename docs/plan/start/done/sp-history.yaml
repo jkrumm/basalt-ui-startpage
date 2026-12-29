@@ -1,6 +1,8 @@
 title: "Figures remember their last thirty days, so trends and uptime strips are real"
 needs:
   - sp-collector
+issue: 12760
+outcome: done
 facts:
   why: |-
     A bare number does not say whether it is getting worse. Glance keeps no history at all.
