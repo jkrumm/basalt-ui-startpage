@@ -2,6 +2,7 @@
 import { MIN_TOKEN_LENGTH } from 'basalt-server/elysia'
 import { parseEnv as parseVariables } from 'basalt-server/env'
 import { parseOtlpHeaders } from 'basalt-server/telemetry'
+import { DEFAULT_HOST, DEFAULT_PORT, LOOPBACK } from 'basalt-ui-startpage/node'
 import { join } from 'node:path'
 import { z } from 'zod'
 
@@ -31,8 +32,6 @@ const headers = z.string().transform((value, context) => {
   }
 })
 
-const LOOPBACK = /^(localhost|::1|127(\.\d{1,3}){3})$/
-
 const hosts = z.string().transform((value) =>
   value
     .split(',')
@@ -41,7 +40,7 @@ const hosts = z.string().transform((value) =>
 )
 
 const schema = z.object({
-  STARTPAGE_HOST: z.string().default('127.0.0.1'),
+  STARTPAGE_HOST: z.string().default(DEFAULT_HOST),
   STARTPAGE_TOKEN: z
     .string()
     .min(MIN_TOKEN_LENGTH, `must have ${MIN_TOKEN_LENGTH} characters or more`)
@@ -52,7 +51,7 @@ const schema = z.object({
   STARTPAGE_STATE_DIR: z.string().optional(),
   XDG_STATE_HOME: z.string().optional(),
   HOME: z.string().optional(),
-  PORT: z.coerce.number().int().min(0).max(65_535).default(7750),
+  PORT: z.coerce.number().int().min(0).max(65_535).default(DEFAULT_PORT),
   APP_ENV: z.enum(['prod', 'dev']).default('dev'),
   GIT_SHA: z.string().default('unknown'),
   OTEL_EXPORTER_OTLP_ENDPOINT: z.url({ protocol: /^https?$/ }).optional(),

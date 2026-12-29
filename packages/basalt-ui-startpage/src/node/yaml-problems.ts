@@ -23,10 +23,15 @@ const SYNTAX: Partial<Record<ErrorCode, string>> = {
   UNEXPECTED_TOKEN: 'unexpected character',
 }
 
-function at(source: YamlFile, offset: number, message: string, hint: string): Problem {
+function at(
+  source: YamlFile,
+  offset: number,
+  { kind, message, hint }: { kind: string; message: string; hint: string },
+): Problem {
   const { line, col } = source.lines.linePos(offset)
   // An empty file has no line start to count from.
-  return { file: source.file, line: Math.max(line, 1), column: Math.max(col, 1), message, hint }
+  const position = { line: Math.max(line, 1), column: Math.max(col, 1) }
+  return { file: source.file, kind, ...position, message, hint }
 }
 
 function syntaxProblem(source: YamlFile, error: YAMLError): Problem {
@@ -34,7 +39,7 @@ function syntaxProblem(source: YamlFile, error: YAMLError): Problem {
     source.file === CONNECTIONS_FILE
       ? (SYNTAX[error.code] ?? 'this is not valid YAML')
       : error.message
-  return at(source, error.pos[0], message, 'fix the YAML at this place')
+  return at(source, error.pos[0], { kind: 'syntax', message, hint: 'fix the YAML at this place' })
 }
 
 /** The document with its value, or the first syntax problem: the ones after it mostly follow from it. */
@@ -56,7 +61,7 @@ export function parseYaml(
     return { source, value: document.toJS() }
   } catch {
     // An alias with no anchor, or too many of them. The message would name what follows the *.
-    const problem = { file, message: 'an alias (*name) cannot be resolved' }
+    const problem = { file, kind: 'syntax', message: 'an alias (*name) cannot be resolved' }
     return { problem: { ...problem, hint: 'quote a value that starts with *' } }
   }
 }
@@ -121,5 +126,6 @@ export function findingProblem(source: YamlFile, finding: Finding): Problem {
   const { key, node, found } = locate(source, finding.path)
   const preferKey = !found || AT_KEY.has(finding.kind)
   const offset = preferKey ? (offsetOf(key) ?? offsetOf(node)) : (offsetOf(node) ?? offsetOf(key))
-  return at(source, offset ?? 0, finding.message, finding.hint ?? HINTS[finding.kind])
+  const { kind, message, hint = HINTS[kind] } = finding
+  return at(source, offset ?? 0, { kind, message, hint })
 }

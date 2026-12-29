@@ -145,6 +145,13 @@ The CLI is `startpage`. JSON on stdout with `--format json`, messages on stderr,
 | `render [--patch <patch.json>] --screens phone,tablet,desk,wide` | pictures of the page as it would be |
 | `history`, `undo [<rev>]` | every accepted version, hand edits included |
 
+The `startpage` command line behaves the same way for every verb, and checking a page needs no secret. Every verb exits
+0 when done, 1 when the page has problems, 2 on wrong usage and 3 when it could not run. `check` prints its findings on
+stdout, each with the fields of an error, while wrong usage is an error on stderr. `show` asks the server at `--url`,
+else at `STARTPAGE_HOST` and `PORT`, and a server that is away is not an error. It sends `STARTPAGE_TOKEN` only to
+loopback and to the names in `STARTPAGE_HOST` and `STARTPAGE_ALLOWED_HOSTS`. `check` and `show` read no secret of `connections.yaml`;
+`check --live` reads them.
+
 A write keeps comments and the formatting of lines it does not touch. The server reloads on a change; an invalid file keeps the
 last good page and says so on it.
 

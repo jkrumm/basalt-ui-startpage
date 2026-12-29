@@ -85,6 +85,8 @@ export type SnapshotPage = z.infer<typeof snapshotPageSchema>
 /** What is wrong with a file while the last good page stays. */
 export const problemSchema = z.object({
   file: configFileSchema,
+  /** What sort of problem, for a program that reads it: a finding kind of checkPage, syntax, file or secret. */
+  kind: z.string().optional(),
   line: z.int().positive().optional(),
   column: z.int().positive().optional(),
   message: z.string().min(1),

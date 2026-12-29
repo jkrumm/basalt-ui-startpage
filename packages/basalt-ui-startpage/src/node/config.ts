@@ -39,6 +39,8 @@ export type LoadResult =
 export interface LoadOptions {
   readonly registry: Registry
   readonly env?: Readonly<Record<string, string | undefined>>
+  /** False leaves every reference as written and reads no secret: for a check by someone who has none. */
+  readonly secrets?: boolean
 }
 
 /** The text of a file, undefined when there is none, or why it cannot be read. */
@@ -85,7 +87,8 @@ function checkFile<T>(
 ): Checked<T> {
   if (typeof text !== 'string') {
     const message = text === undefined ? `there is no ${file}` : `cannot read it: ${text.error}`
-    return { problems: [{ file, message, hint: `write ${file} into the folder of the page` }] }
+    const hint = `write ${file} into the folder of the page`
+    return { problems: [{ file, kind: 'file', message, hint }] }
   }
   const parsed = parseYaml(file, text)
   if ('problem' in parsed) return { problems: [parsed.problem] }
@@ -131,7 +134,7 @@ async function fillSecrets(
     if (secret !== undefined && secret !== '') return secret
     const finding: Finding = { kind: 'invalid-value', file: CONNECTIONS_FILE, path, message }
     const hint = 'set it where the server runs'
-    problems.push(findingProblem(source, { ...finding, hint }))
+    problems.push({ ...findingProblem(source, { ...finding, hint }), kind: 'secret' })
     return value
   }
 
@@ -190,7 +193,7 @@ const NO_CONNECTIONS: Connections = { apiVersion: API_VERSION, connections: {} }
 /** Checks one version of the two files. A page with no connections.yaml has no connections. */
 export async function parseConfig(
   texts: ConfigTexts,
-  { registry, env = process.env }: LoadOptions,
+  { registry, env = process.env, secrets: fill = true }: LoadOptions,
 ): Promise<LoadResult> {
   const dashboard = checkFile<Dashboard>(DASHBOARD_FILE, texts[DASHBOARD_FILE], dashboardSchema)
   const connections: Checked<Connections> =
@@ -200,7 +203,7 @@ export async function parseConfig(
   const problems = [...dashboard.problems, ...connections.problems]
 
   let filled = connections.data
-  if (connections.data !== undefined && connections.source !== undefined) {
+  if (fill && connections.data !== undefined && connections.source !== undefined) {
     const secrets = await fillSecrets(connections.data, connections.source, env)
     filled = secrets.connections
     problems.push(...secrets.problems)

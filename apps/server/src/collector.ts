@@ -4,7 +4,6 @@
  */
 import {
   dataSchemas,
-  parseSettings,
   sourceShape,
   sourceTiming,
   type Connection,
@@ -17,6 +16,7 @@ import {
   type SourceConfig,
   type SourceDefinition,
 } from 'basalt-ui-startpage/core'
+import { readSource } from 'basalt-ui-startpage/node'
 import type { History } from './history.ts'
 import type { Schedule } from './schedule.ts'
 
@@ -100,17 +100,6 @@ function messageOf(error: unknown): string {
   return message === '' ? 'the source failed' : message.slice(0, ERROR_MAX)
 }
 
-/** The items of an answer, or the first place where it is not one of the shape. */
-function itemsOf(shape: Shape, answer: unknown): readonly ShapeItem[] {
-  const parsed = dataSchemas[shape].safeParse(answer)
-  if (parsed.success) return parsed.data
-  const issue = parsed.error.issues[0]
-  const at = issue?.path.join('.') ?? ''
-  throw new Error(
-    `the answer does not fill the shape ${shape}: ${at === '' ? '' : `${at}: `}${issue?.message ?? ''}`,
-  )
-}
-
 export function createCollector(deps: CollectorDeps) {
   const entries = new Map<string, Entry>()
   let running = false
@@ -174,30 +163,22 @@ export function createCollector(deps: CollectorDeps) {
   async function attempt(entry: Entry): Promise<void> {
     if (entry.flying || entry.dropped || !running) return
     entry.flying = true
-    const stop = new AbortController()
-    const late = Promise.withResolvers<never>()
-    entry.abort = () => stop.abort()
-    const cancelTimeout = deps.schedule(() => {
-      stop.abort()
-      late.reject(new Error(`no answer within ${entry.timing.timeout / 1000} s`))
-    }, entry.timing.timeout)
-
-    const flight = (async () => {
-      const settings = parseSettings(entry.config, entry.definition)
-      if (!settings.success) throw new Error('the settings of this source are not valid')
-      return entry.definition.fetch({
-        signal: stop.signal,
-        http: deps.http(entry.connection, stop.signal),
-        now: deps.now(),
-        settings: settings.data,
-        shape: entry.shape,
-        connection: entry.connection,
-      })
-    })()
-
+    let flight: Promise<unknown> | undefined
     try {
-      const answer = await Promise.race([flight, late.promise])
-      entry.data = itemsOf(entry.shape, answer)
+      const { definition, config, shape, connection, timing } = entry
+      const read = readSource({
+        definition,
+        config,
+        shape,
+        connection,
+        http: deps.http,
+        now: deps.now(),
+        timeout: timing.timeout,
+        schedule: deps.schedule,
+      })
+      flight = read.flight
+      entry.abort = read.abort
+      entry.data = await read.items
       entry.at = deps.now().toISOString()
       deps.history.record(historyKey(entry), entry.shape, entry.data, deps.now())
       entry.error = null
@@ -210,7 +191,6 @@ export function createCollector(deps: CollectorDeps) {
         entry.failures += 1
       }
     }
-    cancelTimeout()
     // Also after a failure: a day without an answer moves into the strip.
     if (!entry.dropped) show(entry)
     publish(entry)
