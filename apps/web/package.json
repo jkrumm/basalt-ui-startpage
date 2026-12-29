@@ -9,7 +9,7 @@
     "typecheck": "bun check --no-script"
   },
   "dependencies": {
-    "basalt-ui": "3.69.0",
+    "basalt-ui": "3.73.0",
     "basalt-ui-startpage": "workspace:*",
     "lucide-react": "1.95.0",
     "react": "19.3.1",
