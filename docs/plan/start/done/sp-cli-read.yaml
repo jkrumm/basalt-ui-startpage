@@ -1,6 +1,8 @@
 title: "An agent can see what exists and check a page before anyone sees it"
 needs:
   - sp-config
+issue: 12762
+outcome: done
 facts:
   why: |-
     He wants the page set up by agents. They need the vocabulary and an error they can act on.
