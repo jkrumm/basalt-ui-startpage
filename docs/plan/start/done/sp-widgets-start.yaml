@@ -3,6 +3,8 @@ needs:
   - sp-client
   - sp-lib-release
   - sp-collector
+issue: 12780
+outcome: done
 facts:
   why: |-
     A new tab is opened to go somewhere. Without search and links the page is one more dashboard.
