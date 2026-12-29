@@ -190,6 +190,24 @@ once how old it is, and links and search work. JavaScript before the first live 
 
 The client paints a new tab from the markup and data of the last page, which it stored, then turns live. The stored page names no age: ages, reset times and relative times appear once the page knows the time. Two chunks are not part of the first load: the event stream, since the snapshot brings the first live value, and the small charts of figures and uptime, each in a box of fixed height. A service worker serves the client's own files cache first, so a new tab never waits for the server. `/api` and any address with a query string go to the network. A hidden page closes its event stream, because over plain HTTP a browser allows six connections per origin. To keep the first load small, the client checks only a snapshot's structure, and the full schemas stay on the server. The build fails when first-load JavaScript exceeds 130 KB gzip. `make browser`, separate from `make check`, checks paint time in a real Chrome and that nothing moves.
 
+## The browser extension
+
+Chrome takes no address for its new tab, so `apps/extension` is a Manifest V3 extension with
+`chrome_url_overrides.newtab`: the web client packed in as it is built, with a setup page beside it, and no code loaded
+from anywhere. `make extension` writes `apps/extension/dist/unpacked` and its zip.
+
+- The setup page asks for the server's address, the page a new tab opens and the host permission of that one address. It
+  is the only permission; the two settings are in the extension's own local storage.
+- The client keeps its relative `/api` requests; in the extension they are sent to that address with the server's cookie,
+  and icons and pictures take the address too. There is no service worker: the files are at hand.
+- The server answers the extension once its origin is named in `STARTPAGE_ALLOWED_ORIGINS` (whole origins, comma
+  separated).
+- The stored page paints with the server away. Under 100 ms holds while the extension's process runs; the first tab that
+  starts it costs what an empty extension page costs.
+
+Safari needs none of this: it takes the server's address as its home page for new tabs. Not built: the Web Store, a
+signed Firefox add-on and a Safari extension.
+
 ## For agents
 
 The CLI is `startpage`. JSON on stdout with `--format json`, messages on stderr, never a prompt. An error is
@@ -231,7 +249,8 @@ with problems that it replaces is set aside as `dashboard.yaml.replaced`.
   (32 characters or more: letters, digits and `. _ ~ -`), or the server refuses to start. A program sends it as a bearer
   header; a browser gives it once as `?token=` and keeps a cookie. `/health` needs none.
 - `Host` and `Origin` are checked on loopback too. A name beside the loopback ones is listed in
-  `STARTPAGE_ALLOWED_HOSTS`, comma separated, and an `Origin` has to be the host of the request.
+  `STARTPAGE_ALLOWED_HOSTS`, comma separated, and an `Origin` has to be the host of the request, or one named in
+  `STARTPAGE_ALLOWED_ORIGINS`.
 - A secret is a reference and is only sent to the origin of its connection. Redirects to another origin are refused.
 - A source reaches the network through `guardedFetch` alone: a path on its connection, or, for a source type that
   declares public origins in `dashboard.yaml` (`feed`, `probe`), a full address on one of them, which gets no auth and may not be

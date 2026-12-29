@@ -2,6 +2,7 @@ import { persisted } from 'basalt-ui'
 import type { Snapshot } from 'basalt-ui-startpage/core'
 import { isSnapshot } from './guard.ts'
 import { renderMarkup } from './markup.tsx'
+import { homePage, stillNamed } from './server.ts'
 import { STORE_KEY, STORE_VERSION, type Stored } from './stored.ts'
 
 const schema = {
@@ -28,6 +29,14 @@ export function readStored(): Stored | null {
   return last.get()
 }
 
+/** Drops the last page: it is another server's, or another page than a new tab now opens. */
+export function forgetStored(): void {
+  last.set(null)
+}
+
 export function writeStored(snapshot: Snapshot, seenAt: number): void {
-  last.set({ markup: renderMarkup(snapshot), page: snapshot.pages[0]!.id, snapshot, seenAt })
+  // A tab left open on the server named before would put its page back.
+  if (!stillNamed()) return
+  const home = snapshot.pages.find(({ id }) => id === homePage()) ?? snapshot.pages[0]!
+  last.set({ markup: renderMarkup(snapshot, home.id), page: home.id, snapshot, seenAt })
 }

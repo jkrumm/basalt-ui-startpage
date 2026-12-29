@@ -18,6 +18,8 @@ export type Env = {
   readonly token: string | undefined
   /** Host names a request may name beside the loopback ones */
   readonly allowedHosts: readonly string[]
+  /** Origins beside the server's own that may ask, such as the browser extension's */
+  readonly allowedOrigins: readonly string[]
   /** The folder of dashboard.yaml and connections.yaml */
   readonly folder: string
   /** Where the last answers of the sources are kept */
@@ -46,6 +48,15 @@ const hosts = z.string().transform((value) =>
     .filter((name) => name !== ''),
 )
 
+// An origin as a browser writes it: a scheme and a host, no path and no closing slash.
+const origins = hosts.pipe(
+  z.array(
+    z
+      .string()
+      .regex(/^[a-z][a-z0-9+.-]*:\/\/[^/\s*]+$/, 'must be an origin, such as scheme://host'),
+  ),
+)
+
 const schema = z.object({
   STARTPAGE_HOST: z.string().default(DEFAULT_HOST),
   STARTPAGE_TOKEN: z
@@ -55,6 +66,7 @@ const schema = z.object({
     .regex(/^[A-Za-z0-9._~-]+$/, 'must hold letters, digits and . _ ~ - only')
     .optional(),
   STARTPAGE_ALLOWED_HOSTS: hosts.default([]),
+  STARTPAGE_ALLOWED_ORIGINS: origins.default([]),
   PORT: z.coerce.number().int().min(0).max(65_535).default(DEFAULT_PORT),
   APP_ENV: z.enum(['prod', 'dev']).default('dev'),
   GIT_SHA: z.string().default('unknown'),
@@ -73,6 +85,7 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
     host: env.STARTPAGE_HOST,
     token: env.STARTPAGE_TOKEN,
     allowedHosts: env.STARTPAGE_ALLOWED_HOSTS,
+    allowedOrigins: env.STARTPAGE_ALLOWED_ORIGINS,
     folder: configFolder(source),
     stateFolder: stateFolder(source),
     appEnv: env.APP_ENV,

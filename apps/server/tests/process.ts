@@ -6,7 +6,10 @@ import { join } from 'node:path'
 const MAIN = join(import.meta.dir, '../src/main.ts')
 
 /** With `folder` false nothing names a folder: the server looks under a home that has none. */
-export async function startServer({ folder: named = true } = {}) {
+export async function startServer({
+  folder: named = true,
+  env = {},
+}: { folder?: boolean; env?: Record<string, string> } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'startpage-run-'))
   const folder = named ? join(root, 'config') : join(root, '.config', 'basalt-startpage')
   if (named) await mkdir(folder)
@@ -18,6 +21,7 @@ export async function startServer({ folder: named = true } = {}) {
       PORT: '0',
       STARTPAGE_STATE_DIR: join(root, 'state'),
       ...(named && { STARTPAGE_DIR: folder }),
+      ...env,
     },
     stdout: 'pipe',
     stderr: 'inherit',

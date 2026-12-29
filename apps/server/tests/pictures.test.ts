@@ -22,7 +22,7 @@ test('the app serves icons as pictures that run nothing', async () => {
   const app = createApp({
     health: createHealth('abc'),
     page: testPage([], fakeTime()),
-    access: { token: undefined, allowedHosts: [] },
+    access: { token: undefined, allowedHosts: [], allowedOrigins: [] },
     recordPaint: () => {},
     client: [],
   })

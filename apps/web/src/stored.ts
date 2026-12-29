@@ -12,7 +12,7 @@ export const STORE_VERSION = 3
 export type Stored = {
   /** `renderToStaticMarkup` of this client's own page; never anything an upstream or the DOM wrote. */
   readonly markup: string
-  /** The id of the page the markup shows, the first one: an address that names another is not painted with it. */
+  /** The id of the page the markup shows, the one a new tab opens: an address that names another is not painted with it. */
   readonly page: string
   readonly snapshot: Snapshot
   /** When the server last confirmed the snapshot, epoch ms. */

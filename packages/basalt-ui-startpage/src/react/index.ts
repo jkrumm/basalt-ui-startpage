@@ -1,4 +1,5 @@
 export { Icon, ICON_PATH } from './icons.ts'
+export { setServerOrigin } from './server.ts'
 export { StartPage, type StartPageProps } from './page.tsx'
 export { PageLink } from './page-link.tsx'
 export { sentence, type Moments } from './sentence.ts'

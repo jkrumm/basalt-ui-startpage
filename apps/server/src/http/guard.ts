@@ -1,6 +1,7 @@
 /**
  * Who may ask. Every request has to name a host this server answers to, and an Origin, where the browser sends one, has
- * to be that same host: so no other site, and no name rebound to this address, reads the page. With a token set, every
+ * to be that same host or one named in the settings (the browser extension): so no other site, and no name rebound to
+ * this address, reads the page. With a token set, every
  * request but /health needs it, as a bearer header or as the cookie a browser got for it once.
  */
 import { matchToken, parseTokens, problemResponse, type NamedToken } from 'basalt-server/elysia'
@@ -15,6 +16,8 @@ export type GuardOptions = {
   readonly token: string | undefined
   /** Host names beside the loopback ones, without a port. */
   readonly allowedHosts: readonly string[]
+  /** Whole origins, matched as written. */
+  readonly allowedOrigins: readonly string[]
 }
 
 export const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]']
@@ -73,7 +76,7 @@ function signIn(request: Request, url: URL, token: string): Response {
 /** The refusal of a request, the answer of a sign-in, or nothing: go on. */
 function checkRequest(
   request: Request,
-  { token, allowedHosts }: GuardOptions,
+  { token, allowedHosts, allowedOrigins }: GuardOptions,
   named: readonly NamedToken[],
 ): Response | undefined {
   const url = new URL(request.url)
@@ -84,7 +87,7 @@ function checkRequest(
   }
   const origin = request.headers.get('origin')
   // The host as the Origin writes it, its scheme's default port left out. "null" parses to nothing.
-  if (origin !== null) {
+  if (origin !== null && !allowedOrigins.includes(origin)) {
     const from = hostOf(origin)
     const asked = from && hostOf(`${from.protocol}//${host.host}`)
     if (from === undefined || from.host !== asked?.host) {

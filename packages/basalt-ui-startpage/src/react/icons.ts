@@ -4,6 +4,7 @@
  * is answered with a letter; an entry without a name draws the letter of its label.
  */
 import { createElement, type ReactElement } from 'react'
+import { serverUrl } from './server.ts'
 
 export const ICON_PATH = '/api/icons/'
 
@@ -15,7 +16,7 @@ export function Icon({ name, label }: { name?: string | undefined; label: string
       [...label.trim()][0]?.toUpperCase() ?? '',
     )
   }
-  const image = `url("${ICON_PATH}${encodeURIComponent(name)}")`
+  const image = `url("${serverUrl(ICON_PATH)}${encodeURIComponent(name)}")`
   return createElement('span', {
     'aria-hidden': true,
     'data-icon': name,

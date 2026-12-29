@@ -8,7 +8,7 @@ test('/health names the commit and answers 503 while draining', async () => {
   const app = createApp({
     health,
     page: testPage([], fakeTime()),
-    access: { token: undefined, allowedHosts: [] },
+    access: { token: undefined, allowedHosts: [], allowedOrigins: [] },
     recordPaint: () => {},
     client: [],
   })

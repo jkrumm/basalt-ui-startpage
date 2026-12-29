@@ -5,6 +5,7 @@ import type { ReactElement } from 'react'
 import { wellFormed } from '../../core/link.ts'
 import type { ListItem } from '../../core/shapes.ts'
 import { PageLink } from '../page-link.tsx'
+import { serverUrl } from '../server.ts'
 import { Frame, Hold, type WidgetProps } from './frame.tsx'
 
 export type FeedProps = WidgetProps<'list'> & {
@@ -16,7 +17,7 @@ export type FeedProps = WidgetProps<'list'> & {
 
 /** The page's own route to the picture of an entry. An id can hold half a character, which no address takes. */
 export function picturePath(source: string, id: string): string {
-  return `/api/images/${source}?item=${encodeURIComponent(wellFormed(id))}`
+  return serverUrl(`/api/images/${source}?item=${encodeURIComponent(wellFormed(id))}`)
 }
 
 /** One entry per row: title, source and age, with its picture where asked for. */

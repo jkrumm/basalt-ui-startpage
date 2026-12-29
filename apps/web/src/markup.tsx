@@ -8,10 +8,10 @@ import { View } from './view.tsx'
  * else that touched the live page (an extension, a hover) gets in. It has no age mark, because a
  * stored age would be wrong when it is painted.
  */
-export function renderMarkup(snapshot: Snapshot): string {
+export function renderMarkup(snapshot: Snapshot, pageId: string): string {
   const container = document.createElement('div')
   const root = createRoot(container)
-  flushSync(() => root.render(<View snapshot={snapshot} mark={null} now={0} />))
+  flushSync(() => root.render(<View snapshot={snapshot} pageId={pageId} mark={null} now={0} />))
   const markup = container.innerHTML
   root.unmount()
   return markup

@@ -1,4 +1,4 @@
-.PHONY: help install check check-fast check-unwrapped light build browser image deploy version verify logs
+.PHONY: help install check check-fast check-unwrapped light build extension browser image deploy version verify logs
 .DEFAULT_GOAL := help
 
 help: ## Show targets
@@ -14,13 +14,16 @@ slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "bas
 build: ## Build the web client. Needs make install first
 	$(call slot,build) bun run build
 
-browser: build ## The painting's acceptance in a real Chrome over the built files. Not part of check
-	$(call slot,browser) bun run --cwd apps/web browser
+extension: ## The browser extension: apps/extension/dist/unpacked and its zip. Needs make install first
+	$(call slot,extension) bun run --cwd apps/extension build
+
+browser: build extension ## The painting's and the extension's acceptance in a real Chrome. Not part of check
+	$(call slot,browser) sh -c 'bun run --cwd apps/web browser && bun run --cwd apps/extension browser'
 
 image: ## The Docker image through compose.yaml: build, start, token, restart, size. Needs Docker and a Chrome
 	$(call slot,image) bun run --cwd apps/web compose
 
-check: check-fast build ## Run all local validation: check-fast, then the web build. Non-zero on failure
+check: check-fast build extension ## Run all local validation: check-fast, then the web and extension builds. Non-zero on failure
 
 check-fast: install ## Fmt, lint, typecheck, public scan, doctors and tests, without the build
 	bun run fmt:check

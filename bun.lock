@@ -15,6 +15,17 @@
         "typescript": "7.0.2",
       },
     },
+    "apps/extension": {
+      "name": "extension",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@types/bun": "1.5.0",
+        "basalt-config": "2.1.1",
+        "basalt-ui-startpage": "workspace:*",
+        "playwright-core": "1.66.1",
+        "typescript": "7.0.2",
+      },
+    },
     "apps/server": {
       "name": "basalt-ui-startpage-server",
       "version": "0.0.0",
@@ -631,6 +642,8 @@
     "exact-mirror": ["exact-mirror@1.2.8", "", { "peerDependencies": { "typebox": ">= 1.1.0" }, "optionalPeers": ["typebox"] }, "sha512-4bEKVLTggcLb7nZHwVBUryDqsToSZvQsJ/mzxYtb4fl4agzMyLELyQgG8oFIyy+oYLQbSOIQtiS0GllAC3z11g=="],
 
     "extend": ["extend@3.0.2", "", {}, "sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g=="],
+
+    "extension": ["extension@workspace:apps/extension"],
 
     "fdir": ["fdir@6.5.0", "", { "peerDependencies": { "picomatch": "^3 || ^4" }, "optionalPeers": ["picomatch"] }, "sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg=="],
 

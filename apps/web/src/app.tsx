@@ -3,6 +3,7 @@ import { useNow } from 'basalt-ui'
 import { useConnection } from 'basalt-ui/data'
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react'
 import { snapshotQuery } from './queries/snapshot.ts'
+import { homePage } from './server.ts'
 import { reportPaint } from './report.ts'
 import { readStored, writeStored } from './store.ts'
 import { View } from './view.tsx'
@@ -39,7 +40,7 @@ export function App(): ReactElement {
     }
   }, [])
 
-  const pageId = useSyncExternalStore(onHashChange, pageInAddress)
+  const pageId = useSyncExternalStore(onHashChange, pageInAddress) || homePage()
   const { stream } = useConnection()
   const now = useNow(TICK_MS)
   const away = query.isError || stream === 'retrying' || stream === 'failed'

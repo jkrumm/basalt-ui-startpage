@@ -17,7 +17,7 @@ function serve(access: Partial<GuardOptions> = {}) {
   const app = createApp({
     health: createHealth('abc'),
     page,
-    access: { token: undefined, allowedHosts: [], ...access },
+    access: { token: undefined, allowedHosts: [], allowedOrigins: [], ...access },
     recordPaint: () => {},
     client: [],
   })
@@ -46,6 +46,22 @@ describe('the guard', () => {
     expect(await from('https://evil.example.com')).toBe(403)
     expect(await from('http://localhost:3000')).toBe(403)
     expect(await from('null')).toBe(403)
+  })
+
+  test('takes an origin named in the settings, and that one alone', async () => {
+    const extension = `chrome-extension://${'a'.repeat(32)}`
+    const get = serve({ allowedOrigins: [extension] })
+    const from = async (origin: string) => (await get({ origin, host: 'localhost:7750' })).status
+    expect(await from(extension)).toBe(200)
+    expect(await from(`chrome-extension://${'b'.repeat(32)}`)).toBe(403)
+    // Named or not, it opens no other host name.
+    expect((await get({ origin: extension, host: 'evil.example.com' })).status).toBe(403)
+    expect(parseEnv({ STARTPAGE_ALLOWED_ORIGINS: extension }).allowedOrigins).toEqual([extension])
+    for (const wrong of ['*', 'null', 'https://page.example.com/', 'page.example.com']) {
+      expect(() => parseEnv({ STARTPAGE_ALLOWED_ORIGINS: wrong })).toThrow(
+        'STARTPAGE_ALLOWED_ORIGINS',
+      )
+    }
   })
 
   test('refuses a public bind without a token', () => {

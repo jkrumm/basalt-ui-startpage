@@ -5,6 +5,7 @@ config/*
 !config/.gitkeep
 dist/
 dist-gallery/
+dist-extension/
 .DS_Store
 *.log
 .turbo/

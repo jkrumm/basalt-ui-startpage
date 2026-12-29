@@ -19,7 +19,7 @@ function serve(page: ReturnType<typeof testPage>, paints: Paint[] = []) {
   const app = createApp({
     health: createHealth('abc'),
     page,
-    access: { token: undefined, allowedHosts: [] },
+    access: { token: undefined, allowedHosts: [], allowedOrigins: [] },
     recordPaint: (paint) => paints.push(paint),
     client: [],
   })

@@ -92,7 +92,11 @@ lifecycle.onDrain('history', () => history.close())
 const app = createApp({
   health: lifecycle.health,
   page,
-  access: { token: env.token, allowedHosts: env.allowedHosts },
+  access: {
+    token: env.token,
+    allowedHosts: env.allowedHosts,
+    allowedOrigins: env.allowedOrigins,
+  },
   recordPaint: paintRecorder(),
   client: client ?? [],
 })

@@ -32,5 +32,12 @@ export function reportPaint(): void {
     ms: Math.round(entry.startTime),
     device: deviceClass(window.innerWidth, window.matchMedia('(pointer: coarse)').matches),
   }
-  navigator.sendBeacon('/api/paint', new Blob([JSON.stringify(body)], { type: 'application/json' }))
+  // Not a beacon: one cannot leave the browser extension, whose pages are not the server's. A timing that does not
+  // arrive is dropped.
+  void fetch('/api/paint', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    keepalive: true,
+  }).catch(() => undefined)
 }

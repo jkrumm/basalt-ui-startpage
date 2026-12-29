@@ -20,6 +20,8 @@ the test and build steps take their own slots. CI's `check.yml` runs `make check
 of what the client paints, stores or caches, or of how the server starts or serves it, run `make browser` (a Chrome on this machine; `SHOT_DIR=<dir>` keeps frames).
 `apps/web` takes only types from `core`: its schemas are too large for the first load. `gallery.tsx` is outside the client
 build and reads the seed.
+`apps/extension` builds the web client (`vite.extension.config.ts`) into the browser extension: `make extension`, part of
+`make check`; its browser test is part of `make browser` and uses Playwright's Chromium.
 `basalt-public-scan` is part of it and reads tracked files only.
 `make image` builds the Docker image and runs it through `compose.yaml` (`docs/install.md`); it needs Docker, which
 `image.yml` has in CI. Run it after a change of the image, or of how the server starts.

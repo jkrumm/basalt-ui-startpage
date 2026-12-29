@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Basalt Startpage",
+  "version": "0.1.0",
+  "description": "Your start page in every new tab, painted also when its server is away.",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "options_page": "setup.html",
+  "optional_host_permissions": ["http://*/*", "https://*/*"]
+}
