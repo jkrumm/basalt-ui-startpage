@@ -1,0 +1,61 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`the preset hosts pins its statement, its times and its row limit 1`] = `
+"SELECT
+  host,
+  toUnixTimestamp64Milli(max(seen)) AS at,
+  if(countIf(metric = 'system.cpu.utilization' AND seen >= fromUnixTimestamp64Milli({recent:Int64})) = 0, NULL,
+    100 * sumIf(value, metric = 'system.cpu.utilization' AND state NOT IN ('idle', 'wait') AND seen >= fromUnixTimestamp64Milli({recent:Int64}))
+      / uniqExactIf(core, metric = 'system.cpu.utilization' AND seen >= fromUnixTimestamp64Milli({recent:Int64}))) AS cpu,
+  if(countIf(metric = 'system.memory.utilization' AND state = 'used' AND seen >= fromUnixTimestamp64Milli({recent:Int64})) = 0, NULL,
+    100 * maxIf(value, metric = 'system.memory.utilization' AND state = 'used' AND seen >= fromUnixTimestamp64Milli({recent:Int64}))) AS memory,
+  if(countIf(metric = 'system.filesystem.utilization' AND seen >= fromUnixTimestamp64Milli({recent:Int64})) = 0, NULL,
+    100 * maxIf(value, metric = 'system.filesystem.utilization' AND seen >= fromUnixTimestamp64Milli({recent:Int64}))) AS disk
+FROM (
+  SELECT
+    ResourceAttributes['host.name'] AS host,
+    MetricName AS metric,
+    Attributes['state'] AS state,
+    Attributes['mountpoint'] AS mount,
+    Attributes['cpu'] AS core,
+    argMax(Value, TimeUnix) AS value,
+    max(TimeUnix) AS seen
+  FROM otel_metrics_gauge
+  WHERE TimeUnix >= fromUnixTimestamp64Milli({from:Int64})
+    AND MetricName IN ('system.cpu.utilization', 'system.memory.utilization', 'system.filesystem.utilization')
+    AND host != ''
+    AND (metric != 'system.filesystem.utilization'
+      OR (Attributes['mode'] != 'ro'
+        AND Attributes['type'] NOT IN ('tmpfs', 'devtmpfs', 'ramfs', 'overlay', 'squashfs', 'devfs', 'autofs', 'nullfs', 'iso9660')))
+  GROUP BY host, metric, state, mount, core
+)
+GROUP BY host
+ORDER BY host
+LIMIT {limit:UInt32}
+FORMAT JSON"
+`;
+
+exports[`the preset errors pins its statement and reads two windows 1`] = `
+"SELECT
+  service,
+  countIf(at >= fromUnixTimestamp64Milli({since:Int64})) AS value,
+  countIf(at < fromUnixTimestamp64Milli({since:Int64})) AS before
+FROM (
+  SELECT ServiceName AS service, toDateTime64(TimestampTime, 3) AS at
+  FROM otel_logs
+  WHERE TimestampTime >= toDateTime(fromUnixTimestamp64Milli({from:Int64}))
+    AND TimestampTime < toDateTime(fromUnixTimestamp64Milli({now:Int64}))
+    AND (SeverityNumber >= 17 OR (SeverityNumber = 0 AND lower(SeverityText) IN ('error', 'fatal', 'critical')))
+  UNION ALL
+  SELECT ServiceName AS service, toDateTime64(Timestamp, 3) AS at
+  FROM otel_traces
+  WHERE Timestamp >= fromUnixTimestamp64Milli({from:Int64})
+    AND Timestamp < fromUnixTimestamp64Milli({now:Int64})
+    AND StatusCode IN ('Error', 'STATUS_CODE_ERROR')
+)
+WHERE service != ''
+GROUP BY service
+ORDER BY value DESC, service
+LIMIT {limit:UInt32}
+FORMAT JSON"
+`;

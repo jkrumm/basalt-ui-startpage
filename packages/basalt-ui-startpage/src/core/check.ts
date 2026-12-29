@@ -171,6 +171,10 @@ function checkSource(
   } else if (!definition.shapes.includes(shape)) {
     const message = `${source.type} cannot fill the shape ${shape}`
     findings.push(finding('shape-mismatch', [...path, 'shape'], message, `it fills: ${shapes}`))
+  } else if (shape !== (definition.shapeOf?.(source) ?? shape)) {
+    const message = `these settings of ${source.type} fill another shape than ${shape}`
+    const hint = `set shape to ${definition.shapeOf?.(source)}, or leave it out`
+    findings.push(finding('shape-mismatch', [...path, 'shape'], message, hint))
   }
 
   const settings = parseSettings(source, definition)

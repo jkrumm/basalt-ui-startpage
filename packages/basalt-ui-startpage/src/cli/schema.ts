@@ -8,6 +8,7 @@ import {
   seedPage,
   SHAPES,
   SOURCE_KEYS,
+  sourceShape,
   WIDGET_KEYS,
 } from '../core/index.ts'
 import type {
@@ -68,16 +69,21 @@ function dashboard(sources: Record<string, SourceConfig>, widget?: WidgetConfig)
 }
 
 function connectionsFile(name: string, type: ConnectionType): string {
+  // ClickHouse knows users, not tokens.
+  const auth =
+    type === 'clickhouse'
+      ? { basic: { user: 'reader', password: '${env:CLICKHOUSE_PASSWORD}' } }
+      : { bearer: '${env:API_TOKEN}' }
   const connection =
     type === 'command'
       ? { type, command: ['status-report', '--json'] }
-      : { type, url: 'https://api.example.com', auth: { bearer: '${env:API_TOKEN}' } }
+      : { type, url: 'https://api.example.com', auth }
   return yaml({ apiVersion: API_VERSION, connections: { [name]: connection } })
 }
 
 function sourceFiles(definition: SourceDefinition): Files {
   const { example, connection } = definition
-  const shape = example.shape ?? definition.shapes[0]
+  const shape = sourceShape(example, definition) ?? definition.shapes[0]
   const widget = [...registry.widgets.values()].find((of) =>
     of.shapes.includes(shape as Shape),
   )?.type

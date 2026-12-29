@@ -57,6 +57,8 @@ export interface SourceDefinition<
   readonly type: string
   /** The shapes it can fill. With more than one, the file has to name one. */
   readonly shapes: readonly S[]
+  /** The shape the settings of an entry settle. An entry may then leave `shape` out, and may name no other. */
+  readonly shapeOf?: (source: SourceConfig) => S | undefined
   /** The connection types `use` may name. Left out: it takes no connection. */
   readonly connection?: { readonly types: readonly ConnectionType[]; readonly optional?: boolean }
   readonly settings: Settings
@@ -87,9 +89,10 @@ export function parseSettings<Settings extends z.ZodObject>(
 /** The shape a source fills, or undefined when the file has to name one and does not. */
 export function sourceShape(
   source: SourceConfig,
-  definition: Pick<SourceDefinition, 'shapes'>,
+  definition: Pick<SourceDefinition, 'shapes' | 'shapeOf'>,
 ): Shape | undefined {
-  if (source.shape !== undefined) return source.shape
+  const named = source.shape ?? definition.shapeOf?.(source)
+  if (named !== undefined) return named
   return definition.shapes.length === 1 ? definition.shapes[0] : undefined
 }
 

@@ -71,8 +71,9 @@ A secret file that `connections.yaml` names is read with them. A folder without 
 
 ## Sources and widgets
 
-A **source** runs on the server only: `{ type, settings, shapes, fetch(ctx) }`, `ctx` holding an abort signal, the guarded
-`http` and the time. A type that can fill several shapes has the file name one. A **widget** declares the shapes it accepts. The
+A **source** runs on the server only: `{ type, settings, shapes, shapeOf?, fetch(ctx) }`, `ctx` holding an abort signal, the
+guarded `http` and the time. A type that can fill several shapes has the file name one, unless its settings settle it
+(`shapeOf`, as a preset of `clickhouse` does). A **widget** declares the shapes it accepts. The
 checker refuses a pair that does not fit.
 
 | Shape | One item | Drawn by |
@@ -98,6 +99,16 @@ element has is such a miss; `not_null(key, '')` compares one that is only someti
 The `feed` source turns RSS or Atom feeds into one list, newest first. It takes `feeds` (their addresses), `limit` (entries in all, 30 by default) and `perFeed` (entries of one feed, 10 by default). An entry held by two feeds appears once. Text is plain, and links are only http or https. Unchanged feeds are asked conditionally, and a failing feed keeps the entries it gave last.
 
 Write a public address in full; literal private addresses and local host names are refused. To read private feeds, set `use` to an `http` connection and give each feed as a path starting with `/`, which is read from that connection.
+
+`clickhouse` takes a `preset` or a `query`. `preset: hosts` turns the OpenTelemetry host metrics
+(`system.cpu`, `system.memory` and `system.filesystem` `.utilization`) into one machine per `host.name`: CPU without idle
+and disk wait, used memory, the fullest writable disk. A host is `ok` while its newest sample is under ten minutes old and
+`unknown` after; one silent for seven days drops out unless `hosts` names it. `preset: errors` counts error logs and spans
+with an error status per service over `window` (24h), its trend the change against the window before; `services` picks them.
+A `query` is one SELECT whose columns are named after the keys of the shape, a time as ISO 8601 text; anything else is
+refused before it is sent. Every read is a GET, which ClickHouse runs read-only, and `limit` (100) is in the SQL. Its time
+limit is the source's `timeout`: a `readonly=1` user may send no setting, so the server's own limit comes from that user's
+profile. Give the connection a user with `SELECT` on the telemetry database and nothing else.
 
 `series` is a short run of past values, there only when a widget draws it: `uptime` always, `figures` with `series: true`.
 `apps` takes `pinned`, the ids a phone shows first. `search` takes `engine` and `bangs`, addresses with `{query}` in them.

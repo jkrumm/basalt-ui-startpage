@@ -179,6 +179,7 @@ describe('the source types', () => {
         connections: {
           queue: { type: 'http' as const, url: 'https://queue.example.com' },
           local: { type: 'command' as const, command: ['limits'] },
+          telemetry: { type: 'clickhouse' as const, url: 'https://db.example.com' },
         },
       }
       const dashboard = {

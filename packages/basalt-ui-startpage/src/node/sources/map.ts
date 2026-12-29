@@ -180,7 +180,7 @@ function miss(
 }
 
 /** A key the answer lacks is null in a map, and an item has no null. */
-function withoutNulls(item: unknown): unknown {
+export function withoutNulls(item: unknown): unknown {
   if (!isObject(item)) return item
   return Object.fromEntries(Object.entries(item).filter(([, value]) => value !== null))
 }
