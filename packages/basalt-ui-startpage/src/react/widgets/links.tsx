@@ -11,7 +11,11 @@ export type LinkItem = {
   readonly group?: string | undefined
 }
 
-export type LinksProps = { readonly title: string; readonly items: readonly LinkItem[] }
+export type LinksProps = {
+  readonly title: string
+  readonly link?: string | undefined
+  readonly items: readonly LinkItem[]
+}
 
 /** Entries without a group come first, under no heading; then the groups in the order they first appear. */
 function groupsOf(items: readonly LinkItem[]): [string, LinkItem[]][] {
@@ -25,10 +29,10 @@ function groupsOf(items: readonly LinkItem[]): [string, LinkItem[]][] {
 }
 
 /** Icon and name of each link, by group. */
-export function LinksWidget({ title, items }: LinksProps): ReactElement {
+export function LinksWidget({ title, link, items }: LinksProps): ReactElement {
   return (
     <Card flush>
-      <Head title={title} />
+      <Head title={title} link={link} />
       <Inset>
         <div className="@container flex flex-col gap-3">
           {groupsOf(items).map(([group, members]) => (

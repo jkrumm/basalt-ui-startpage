@@ -8,6 +8,8 @@ import { Heading, SectionGrid, SectionGridItem } from 'basalt-ui/page'
 import { Status } from 'basalt-ui/ui/status'
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react'
 import type { Shape } from '../core/shapes.ts'
+// The file, not the barrel: the barrel loads every schema into the client's first load.
+import { TOP_LINE } from '../core/top-line.ts'
 import type { Envelope, Problem, Snapshot, SnapshotPage } from '../core/snapshot.ts'
 import { Icon } from './icons.ts'
 import { sentence } from './sentence.ts'
@@ -35,9 +37,6 @@ export type StartPageProps = {
 
 type SnapshotSection = SnapshotPage['sections'][number]
 type SnapshotWidget = SnapshotSection['widgets'][number]
-
-/** The widgets that stand in the top line, wherever the file puts them. */
-const TOP = new Set(['search', 'clock'])
 
 /** Keys 1 to 9 open the pages; a tenth has its tab alone. */
 const PAGE_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
@@ -83,11 +82,12 @@ function Widget({
 }): ReactElement | null {
   const { options, source } = widget
   const limit = options['limit'] as number | undefined
+  const head = { title, link: widget.link }
   switch (widget.type) {
     case 'apps':
       return (
         <AppsWidget
-          title={title}
+          {...head}
           now={now}
           envelope={envelopeOf(widget, sources, 'status')}
           pinned={options['pinned'] as readonly string[]}
@@ -97,21 +97,17 @@ function Widget({
         />
       )
     case 'uptime':
-      return (
-        <UptimeWidget title={title} now={now} envelope={envelopeOf(widget, sources, 'status')} />
-      )
+      return <UptimeWidget {...head} now={now} envelope={envelopeOf(widget, sources, 'status')} />
     case 'machines':
       return (
-        <MachinesWidget title={title} now={now} envelope={envelopeOf(widget, sources, 'machine')} />
+        <MachinesWidget {...head} now={now} envelope={envelopeOf(widget, sources, 'machine')} />
       )
     case 'limits':
-      return (
-        <LimitsWidget title={title} now={now} envelope={envelopeOf(widget, sources, 'meter')} />
-      )
+      return <LimitsWidget {...head} now={now} envelope={envelopeOf(widget, sources, 'meter')} />
     case 'figures':
       return (
         <FiguresWidget
-          title={title}
+          {...head}
           now={now}
           envelope={envelopeOf(widget, sources, 'stat')}
           period={options['period'] as string | undefined}
@@ -120,7 +116,7 @@ function Widget({
     case 'list':
       return (
         <ListWidget
-          title={title}
+          {...head}
           now={now}
           envelope={envelopeOf(widget, sources, 'list')}
           limit={limit}
@@ -129,7 +125,7 @@ function Widget({
     case 'feed':
       return (
         <FeedWidget
-          title={title}
+          {...head}
           now={now}
           envelope={envelopeOf(widget, sources, 'list')}
           limit={limit}
@@ -141,7 +137,7 @@ function Widget({
         />
       )
     case 'links':
-      return <LinksWidget title={title} items={linksOf(widget)} />
+      return <LinksWidget {...head} items={linksOf(widget)} />
     default:
       return null
   }
@@ -158,7 +154,7 @@ function Cell({
   sources: Snapshot['sources']
   now: number
 }): ReactElement {
-  const shown = section.widgets.filter((widget) => !TOP.has(widget.type))
+  const shown = section.widgets.filter((widget) => !TOP_LINE.has(widget.type))
   return (
     // The last card takes what is left, so the cards of one row end on one line.
     <section
@@ -310,7 +306,7 @@ export function StartPage({ snapshot, pageId, now, mark }: StartPageProps): Reac
         {snapshot !== undefined && page !== undefined && (
           <SectionGrid>
             {page.sections
-              .filter((section) => section.widgets.some((widget) => !TOP.has(widget.type)))
+              .filter((section) => section.widgets.some((widget) => !TOP_LINE.has(widget.type)))
               .map((section) => (
                 <SectionGridItem key={section.id} span={section.span}>
                   <Cell section={section} sources={snapshot.sources} now={now} />

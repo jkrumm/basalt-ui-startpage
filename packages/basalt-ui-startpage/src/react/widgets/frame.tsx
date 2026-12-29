@@ -10,6 +10,8 @@ import { Head } from './head.tsx'
 
 export type WidgetProps<S extends Shape> = {
   readonly title: string
+  /** Where the title leads. */
+  readonly link?: string | undefined
   /** Left out: the source has not answered yet. */
   readonly envelope: Envelope<S> | undefined
   readonly now: number
@@ -36,6 +38,7 @@ const HELD = '\u200b'
  */
 export function Frame<S extends Shape>({
   title,
+  link,
   envelope,
   now,
   expected = 4,
@@ -65,6 +68,7 @@ export function Frame<S extends Shape>({
     <Card flush>
       <Head
         title={title}
+        link={link}
         facts={facts.filter(Boolean).join(' · ') || HELD}
         mark={
           error !== null ? (

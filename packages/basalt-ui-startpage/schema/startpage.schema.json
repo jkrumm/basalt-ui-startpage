@@ -127,7 +127,7 @@
                             "minLength": 1
                           },
                           "link": {
-                            "description": "Where the widget as a whole leads",
+                            "description": "Where the title of the card leads; search and clock have no card and take none",
                             "type": "string",
                             "pattern": "^[Hh][Tt][Tt][Pp][Ss]?:\\/\\/[^\\s/?#]+\\S*$"
                           }

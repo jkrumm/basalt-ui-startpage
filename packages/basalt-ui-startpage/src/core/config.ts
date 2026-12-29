@@ -110,7 +110,9 @@ const widgetKeys = {
   type: text.describe('The widget type'),
   source: idSchema.optional().describe('A source of this file'),
   title: text.optional().describe('The heading of the widget'),
-  link: webLinkSchema.optional().describe('Where the widget as a whole leads'),
+  link: webLinkSchema
+    .optional()
+    .describe('Where the title of the card leads; search and clock have no card and take none'),
 }
 export const WIDGET_KEYS = Object.keys(widgetKeys)
 export const widgetConfigSchema = z.looseObject(widgetKeys)

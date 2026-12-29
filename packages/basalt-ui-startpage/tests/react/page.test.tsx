@@ -64,6 +64,17 @@ describe('the sentence', () => {
 })
 
 describe('the page', () => {
+  test('a widget with a link draws its card title as that link', () => {
+    const snapshot = allUp()
+    const widgets = snapshot.pages[0]!.sections.flatMap((section) => section.widgets)
+    for (const widget of widgets) widget.link = `https://${widget.id}.example.org`
+    const markup = draw(snapshot)
+    const carded = widgets.filter((widget) => widget.type !== 'search' && widget.type !== 'clock')
+    for (const widget of carded) {
+      expect(markup).toMatch(new RegExp(`<h3[^>]*><a href="https://${widget.id}\\.example\\.org"`))
+    }
+  })
+
   test('puts search and clock in the top line and draws no card for them', () => {
     const markup = draw(seed())
     const [header, rest] = markup.split('</header>')
@@ -86,11 +97,11 @@ describe('the page', () => {
     const home = draw(snapshot)
     expect(home).toContain('href="#work"')
     expect(home).toContain('aria-keyshortcuts="2"')
-    expect(home).toContain('>Apps</h3>')
+    expect(home).toContain('>Apps</a></h3>')
     const work = draw(snapshot, 'work')
-    expect(work).not.toContain('>Apps</h3>')
+    expect(work).not.toContain('>Apps</a></h3>')
     expect(work).toContain('>Limits</h3>')
-    expect(draw(snapshot, 'nowhere')).toContain('>Apps</h3>')
+    expect(draw(snapshot, 'nowhere')).toContain('>Apps</a></h3>')
   })
 
   test('says a problem of the files in one line with its place', () => {

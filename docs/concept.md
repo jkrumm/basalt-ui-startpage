@@ -63,7 +63,8 @@ A section has an order and a span of twelve columns, never x and y. Narrower scr
 section and widget has an `id`, unique in the file among its kind, so a patch can address it.
 
 A source also takes `timeout` and `staleAfter` (three times `every` if left out), a widget `title` and `link`. The other keys are
-the settings of its type; a key the type does not know is an error. `auth` is one of `basic`, `bearer` and `header`, and its secret
+the settings of its type; a key the type does not know is an error. A widget's `link` is where the title of its card leads;
+`search` and `clock` stand in the top line with no card, so they take none. `auth` is one of `basic`, `bearer` and `header`, and its secret
 is always written `${env:NAME}` or `${file:/path}`. The schemas are in `packages/basalt-ui-startpage/src/core`.
 
 Editors get the JSON Schema of both config files from `packages/basalt-ui-startpage/schema/startpage.schema.json`, which is written from the schemas in code. The server reads both files every quarter second and takes a new version once it reads the same twice.

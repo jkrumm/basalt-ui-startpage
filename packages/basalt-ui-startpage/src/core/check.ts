@@ -3,6 +3,7 @@ import { COLUMNS, DASHBOARD_FILE, SOURCE_KEYS, WIDGET_KEYS } from './config.ts'
 import type { ConfigFile, Connections, Dashboard, SourceConfig, WidgetConfig } from './config.ts'
 import { parseSettings, sourceShape } from './source.ts'
 import type { SourceDefinition } from './source.ts'
+import { TOP_LINE } from './top-line.ts'
 import { parseOptions } from './widget.ts'
 import type { WidgetDefinition } from './widget.ts'
 
@@ -233,6 +234,10 @@ function checkWidget(
     ]
   }
   const findings = checkWidgetSource(widget, definition, path, dashboard, registry)
+  if (TOP_LINE.has(widget.type) && widget.link !== undefined) {
+    const hint = `${widget.type} stands in the top line and has no title to link; remove link`
+    findings.push(finding('unknown-key', [...path, 'link'], 'unknown key: link', hint))
+  }
   const options = parseOptions(widget, definition)
   if (!options.success)
     findings.push(

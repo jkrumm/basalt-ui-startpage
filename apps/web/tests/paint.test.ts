@@ -27,19 +27,19 @@ async function painted(entry: string | null, run: string, hash = ''): Promise<st
 }
 
 test('the stored markup is put in place', async () => {
-  const entry = JSON.stringify({ v: 2, value: { markup: '<main>last</main>', page: 'home' } })
+  const entry = JSON.stringify({ v: 3, value: { markup: '<main>last</main>', page: 'home' } })
   expect(await painted(entry, 'good')).toBe('<main>last</main>')
 })
 
 test('nothing, another version or a broken entry leaves the page empty', async () => {
   expect(await painted(null, 'none')).toBe('')
   expect(await painted(JSON.stringify({ v: 1, value: { markup: 'x' } }), 'version')).toBe('')
-  expect(await painted(JSON.stringify({ v: 2, value: { markup: 7 } }), 'type')).toBe('')
+  expect(await painted(JSON.stringify({ v: 3, value: { markup: 7 } }), 'type')).toBe('')
   expect(await painted('{"v":1,', 'broken')).toBe('')
 })
 
 test('an address that names another page than the stored one is not painted with it', async () => {
-  const entry = JSON.stringify({ v: 2, value: { markup: '<main>home</main>', page: 'home' } })
+  const entry = JSON.stringify({ v: 3, value: { markup: '<main>home</main>', page: 'home' } })
   expect(await painted(entry, 'same', '#home')).toBe('<main>home</main>')
   expect(await painted(entry, 'other', '#work')).toBe('')
 })

@@ -29,7 +29,7 @@ function hostile(): Snapshot {
 test('every section with something to list is drawn', () => {
   const markup = renderToStaticMarkup(<View snapshot={snapshot} mark={null} now={0} />)
   for (const title of ['Apps', 'Machines', 'Limits', 'Queue', 'Uptime', 'News', 'Links']) {
-    expect(markup).toContain(`>${title}</h3>`)
+    expect(markup).toMatch(new RegExp(`>${title}(</a>)?</h3>`))
   }
   expect(markup).toContain('>Alder<')
 })
