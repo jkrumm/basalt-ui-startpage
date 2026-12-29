@@ -171,6 +171,11 @@ empty page with their problems, never invented data.
   telemetry.
 - No request ever carries a URL of an upstream. The browser asks by source id.
 
+The image (`apps/server/Dockerfile`, for amd64 and arm64) is this process with the built client. It runs as a user
+without root on a read-only file system with two mounts, `/config` (read only) and `/state`, and has a health check.
+`compose.yaml` starts it with a token, since it listens on every address inside its container (docs/install.md). Goals:
+120 MB compressed, 120 MiB idle.
+
 ## Painting
 
 One static client, built once: the server serves it, the browser extension packs it, the public demo feeds it invented data.

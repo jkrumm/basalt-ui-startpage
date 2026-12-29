@@ -1,0 +1,50 @@
+# The server image, built and started through compose.yaml on amd64 and arm64 (apps/web/browser/compose.ts). The page is
+# loaded in Chrome on amd64 alone: the arm64 runner has none. Nothing is published here (docs/plan, sp-release).
+name: image
+
+on:
+  pull_request:
+    paths: &paths
+      - apps/**
+      - packages/**
+      - bun.lock
+      - bunfig.toml
+      - package.json
+      - compose.yaml
+      - .dockerignore
+      - .github/workflows/image.yml
+  push:
+    branches: [master]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  image:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, browser: "on" }
+          - { runner: ubuntu-24.04-arm, browser: "off" }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      # A hosted runner image can ship a revoked Docker Hub login that fails every anonymous pull with a 401.
+      - name: drop a stale Docker Hub login
+        run: docker logout
+      - run: make image
+        env:
+          SMOKE_BROWSER: ${{ matrix.browser }}
+          GIT_SHA: ${{ github.sha }}

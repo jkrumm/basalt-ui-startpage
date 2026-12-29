@@ -1,4 +1,4 @@
-.PHONY: help install check check-fast check-unwrapped light build browser deploy version verify logs
+.PHONY: help install check check-fast check-unwrapped light build browser image deploy version verify logs
 .DEFAULT_GOAL := help
 
 help: ## Show targets
@@ -16,6 +16,9 @@ build: ## Build the web client. Needs make install first
 
 browser: build ## The painting's acceptance in a real Chrome over the built files. Not part of check
 	$(call slot,browser) bun run --cwd apps/web browser
+
+image: ## The Docker image through compose.yaml: build, start, token, restart, size. Needs Docker and a Chrome
+	$(call slot,image) bun run --cwd apps/web compose
 
 check: check-fast build ## Run all local validation: check-fast, then the web build. Non-zero on failure
 

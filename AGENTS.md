@@ -21,6 +21,8 @@ of what the client paints, stores or caches, or of how the server starts or serv
 `apps/web` takes only types from `core`: its schemas are too large for the first load. `gallery.tsx` is outside the client
 build and reads the seed.
 `basalt-public-scan` is part of it and reads tracked files only.
+`make image` builds the Docker image and runs it through `compose.yaml` (`docs/install.md`); it needs Docker, which
+`image.yml` has in CI. Run it after a change of the image, or of how the server starts.
 Widgets are shot from `apps/web/gallery.html` (every widget from the seed, `?state=loading|stale|error|empty`): in `apps/web`,
 `bun run gallery`, then `basalt-ui shot "/gallery.html" --dist dist-gallery --out .basalt/shots/<round>`.
 

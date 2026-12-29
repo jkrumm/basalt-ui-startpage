@@ -1,4 +1,8 @@
 node_modules/
+.env
+# The page of a clone that runs with compose.yaml.
+config/*
+!config/.gitkeep
 dist/
 dist-gallery/
 .DS_Store

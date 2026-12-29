@@ -1,0 +1,10 @@
+services:
+  startpage:
+    build: { context: ., dockerfile: apps/server/Dockerfile, args: [GIT_SHA] }
+    ports: ['${STARTPAGE_PORT:-7750}:7750']
+    env_file: [{ path: .env, required: false }]
+    environment: { STARTPAGE_TOKEN: '${STARTPAGE_TOKEN:?put a token of 32 characters or more in .env}' }
+    volumes: ['${STARTPAGE_CONFIG:-./config}:/config:ro', 'state:/state']
+    read_only: true
+    restart: unless-stopped
+volumes: { state: {} }
