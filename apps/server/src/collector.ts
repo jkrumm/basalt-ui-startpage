@@ -114,8 +114,7 @@ function dated(entry: Entry, items: readonly ShapeItem[], now: Date): readonly S
   return (items as readonly Stated[]).map((item) => {
     if (item.since !== undefined || before === null) return item
     const last = before.get(item.id)
-    // A list that holds only what is in some state gains an item when its state changes.
-    if (last === undefined && !entry.filtered) return item
+    // An item that is new in a later answer begins there, as one that changed does.
     const since = last?.state === item.state ? last.since : now.toISOString()
     return since === undefined ? item : { ...item, since }
   })

@@ -9,6 +9,7 @@ const list = (label: string) => fakeSource('fake', () => Promise.resolve(items(l
 describe('the collector', () => {
   test('notes when a state began, for a source that does not say it', async () => {
     let state: 'ok' | 'down' = 'ok'
+    let added: { id: string; label: string; state: 'down' }[] = []
     const source = {
       calls: [],
       // A status source: the fakes of this file fill lists.
@@ -18,7 +19,7 @@ describe('the collector', () => {
         settings: z.object({}),
         every: '10s',
         example: { type: 'fake' },
-        fetch: () => Promise.resolve([{ id: 'a', label: 'A', state }]),
+        fetch: () => Promise.resolve([{ id: 'a', label: 'A', state }, ...added]),
       }),
     }
     const time = fakeTime()
@@ -37,6 +38,9 @@ describe('the collector', () => {
     expect(items()?.[0]?.since).toBe(began)
     await time.pass(30_000)
     expect(items()?.[0]?.since).toBe(began)
+    added = [{ id: 'b', label: 'B', state: 'down' }]
+    await time.pass(10_000)
+    expect(items()?.[1]?.since).toBe(time.now().toISOString())
     page.stop()
   })
 
