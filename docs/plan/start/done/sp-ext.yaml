@@ -2,6 +2,8 @@ title: "A browser extension opens the page in every new tab, also when the serve
 needs:
   - sp-page
   - sp-serve
+issue: 12858
+outcome: done
 facts:
   why: |-
     Chrome takes no address for its new tab, only an extension. A bundled page also paints without network.
