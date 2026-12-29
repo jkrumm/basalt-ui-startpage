@@ -37,7 +37,7 @@
     "strict": true,
     "doctor": {
       "allow": {
-        "strict:effect": "no Effect code: one process that collects on its own clock and holds no database (docs/concept.md, The server)"
+        "strict:effect": "no Effect code: one process that collects on its own clock and holds no database service, only its own SQLite history file (docs/concept.md, The server)"
       }
     }
   }

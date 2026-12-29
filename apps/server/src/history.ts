@@ -3,7 +3,8 @@
  * thirty days. Samples are written in batches, old ones prune themselves, and a lost or broken file starts anew. The
  * page works without it: a read that fails gives no history, never an invented one.
  */
-import { Database } from 'bun:sqlite'
+import { openSqlite } from 'basalt-server/sqlite'
+import type { Database } from 'bun:sqlite'
 import { chmodSync, closeSync, existsSync, mkdirSync, openSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ItemState, Shape, ShapeItem, StatItem, StatusItem } from 'basalt-ui-startpage/core'
@@ -118,7 +119,8 @@ function open(file: string): Database {
     closeSync(openSync(file, 'a', 0o600))
     chmodSync(file, 0o600)
   }
-  const db = new Database(file, { strict: true })
+  // Its statements run on the server's own thread: a lock another process holds is waited for briefly.
+  const db = openSqlite(file, { busyTimeoutMs: 1000, foreignKeys: false })
   try {
     const version = db.query<{ user_version: number }, []>('PRAGMA user_version').get()
     const check = db.query<{ quick_check: string }, []>('PRAGMA quick_check(1)').get()
@@ -127,7 +129,6 @@ function open(file: string): Database {
         code: 'SQLITE_NOTADB',
       })
     }
-    db.run('PRAGMA journal_mode = WAL')
     db.run('PRAGMA synchronous = NORMAL')
     db.run(SCHEMA)
     return db

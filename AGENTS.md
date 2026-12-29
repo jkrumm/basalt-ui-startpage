@@ -30,7 +30,7 @@ directory gets its row there and here.
 | `react` | no `node:` or `bun:`                                                                |
 | `cli`   | no `react`                                                                          |
 
-`apps/server` is Bun, Elysia and basalt-server with no Effect and no database (`docs/concept.md`, The server).
+`apps/server` is Bun, Elysia and basalt-server with no Effect and no database service: its history is one SQLite file (`docs/concept.md`, The server).
 `apps/web` is one page: no AppShell and no router, so it is on the basalt-ui profile `parts`, not `app`.
 
 A test sits in a workspace's `tests/`, never beside its source.
