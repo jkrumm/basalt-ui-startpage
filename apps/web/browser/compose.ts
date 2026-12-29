@@ -57,21 +57,14 @@ async function snapshot(): Promise<Snapshot> {
 const titlesOf = ({ pages }: Snapshot) =>
   pages.flatMap((page) => page.sections.flatMap((section) => section.title ?? []))
 
-/** What the server wrote about its state, once it has written it. */
-async function stateFile(): Promise<string> {
-  for (let tries = 0; tries < 40; tries += 1) {
-    const text = await compose(
-      'exec',
-      '-T',
-      'startpage',
-      'sh',
-      '-c',
-      'cat /state/state.json || true',
-    )
-    if (text !== '') return text
+/** Asks again until it holds, for up to ten seconds. */
+async function eventually(holds: () => Promise<boolean>, what: string): Promise<void> {
+  const end = Date.now() + 10_000
+  while (!(await holds())) {
+    if (Date.now() > end) throw new Error(`never true: ${what}`)
     await Bun.sleep(250)
   }
-  throw new Error('no /state/state.json')
+  console.log(`ok: ${what}`)
 }
 
 try {
@@ -117,34 +110,48 @@ try {
   const summary = process.env['GITHUB_STEP_SUMMARY']
   if (summary !== undefined) await Bun.write(summary, `${report} (${process.arch})\n`)
 
-  await stateFile()
+  // The same state: a second start with no files changed.
   await compose('down')
   await up()
-  const again = await snapshot()
-  check(
-    Object.keys(again.sources).join() === Object.keys(first.sources).join(),
-    'it starts again on the same state',
-  )
-  const said = await compose('logs', '--no-color')
-  check(!/state file is not readable|could not be (written|kept)/.test(said), 'the state is read')
+  check((await snapshot()).problems.length === 0, 'it starts again on the same state')
 
+  // A page of the mounted folder, with a source that reads a file of it.
+  const data = join(folder, 'data.json')
+  await writeFile(data, '{ "items": [{ "id": "a", "title": "Kept across a restart" }] }', {
+    mode: 0o644,
+  })
   await writeFile(
     join(folder, 'dashboard.yaml'),
     `apiVersion: startpage/v1
-sources: {}
+sources:
+  kept: { type: file, path: /config/data.json, shape: list, map: 'items[].{id: id, label: title}' }
 pages:
   - id: home
     sections:
-      - { id: mine, title: Mine, span: 12, widgets: [{ id: now, type: clock }] }
+      - { id: mine, title: Mine, span: 12, widgets: [{ id: kept, type: list, source: kept }] }
 `,
     { mode: 0o644 },
   )
-  let titles: string[] = []
-  for (let tries = 0; tries < 40 && titles.join() !== 'Mine'; tries += 1) {
-    await Bun.sleep(250)
-    titles = titlesOf(await snapshot())
-  }
-  check(titles.join() === 'Mine', 'the page of the mounted folder is served')
+  const kept = async () => JSON.stringify((await snapshot()).sources['kept'] ?? {})
+  await eventually(
+    async () => (await kept()).includes('Kept across a restart'),
+    'the page of the mounted folder is served',
+  )
+  await eventually(
+    async () =>
+      (
+        await compose('exec', '-T', 'startpage', 'sh', '-c', 'cat /state/state.json || true')
+      ).includes('Kept across a restart'),
+    'the state is written',
+  )
+  // With the file gone, only the saved state still holds its value.
+  await compose('down')
+  await rm(data)
+  await up()
+  await eventually(
+    async () => (await kept()).includes('Kept across a restart'),
+    'the saved state is read back',
+  )
 } catch (error) {
   console.error(await compose('logs', '--no-color').catch(() => 'no logs'))
   throw error
