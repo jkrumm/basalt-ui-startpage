@@ -15,3 +15,5 @@ a time of day or a date, never as an age, so the stored page a new tab paints sa
 verdict here (the queue may want more done and less waiting).
 
 ## Shot rounds
+
+- 2026-12-29 r8: detect 100 (P0 0, P1 0); reviewer findings (P1 0)
