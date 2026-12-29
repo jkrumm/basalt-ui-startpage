@@ -17,6 +17,7 @@ import {
   type SourceConfig,
   type SourceDefinition,
 } from 'basalt-ui-startpage/core'
+import type { History } from './history.ts'
 import type { Schedule } from './schedule.ts'
 
 /** A failing source is asked less and less often, but at least this often, or every `every` where that is longer. */
@@ -40,6 +41,8 @@ export type CollectorDeps = {
   readonly restored: ReadonlyMap<string, Saved>
   readonly now: () => Date
   readonly schedule: Schedule
+  /** Where each answer is noted, and where the page's short series come from. */
+  readonly history: History
   /** A source's envelope is not what it was. */
   readonly onChange: (id: string, envelope: Envelope) => void
 }
@@ -55,6 +58,10 @@ type Entry = {
   connection: Connection | undefined
   timing: Timing
   data: readonly ShapeItem[] | null
+  /** The data as the page shows it, with what the history adds. */
+  shown: readonly ShapeItem[] | null
+  /** How many past points of each item a widget draws; 0 for none. */
+  points: number
   at: string | null
   error: string | null
   failures: number
@@ -108,8 +115,19 @@ export function createCollector(deps: CollectorDeps) {
   const entries = new Map<string, Entry>()
   let running = false
 
+  /**
+   * What decides which past belongs to a source: its id, type and shape. A changed address or map keeps the history of
+   * the items that keep their id.
+   */
+  const historyKey = ({ id, config, shape }: Entry) => JSON.stringify([id, config.type, shape])
+
+  function show(entry: Entry): void {
+    const { shape, data, points } = entry
+    entry.shown = data === null ? null : deps.history.show(historyKey(entry), shape, data, points)
+  }
+
   function envelopeOf(entry: Entry): Envelope {
-    const { shape, data, at, error, timing } = entry
+    const { shape, shown: data, at, error, timing } = entry
     const common = { shape, staleAfter: timing.staleAfter }
     const age = at === null ? 0 : deps.now().getTime() - Date.parse(at)
     let envelope: unknown
@@ -181,6 +199,7 @@ export function createCollector(deps: CollectorDeps) {
       const answer = await Promise.race([flight, late.promise])
       entry.data = itemsOf(entry.shape, answer)
       entry.at = deps.now().toISOString()
+      deps.history.record(historyKey(entry), entry.shape, entry.data, deps.now())
       entry.error = null
       entry.failures = 0
       watchAge(entry)
@@ -192,6 +211,8 @@ export function createCollector(deps: CollectorDeps) {
       }
     }
     cancelTimeout()
+    // Also after a failure: a day without an answer moves into the strip.
+    if (!entry.dropped) show(entry)
     publish(entry)
     // One flight: a source that does not heed its signal is not asked again until it has ended.
     await Promise.allSettled([flight])
@@ -236,6 +257,8 @@ export function createCollector(deps: CollectorDeps) {
       connection,
       timing: sourceTiming(config, definition),
       data: null,
+      shown: null,
+      points: 0,
       at: null,
       error: null,
       failures: 0,
@@ -259,7 +282,11 @@ export function createCollector(deps: CollectorDeps) {
 
   return {
     /** Takes a checked page (checkPage found nothing). A source that did not change keeps its data and its clock. */
-    configure({ sources }: Dashboard, { connections }: Connections): void {
+    configure(
+      { sources }: Dashboard,
+      { connections }: Connections,
+      points: ReadonlyMap<string, number>,
+    ): void {
       for (const [id, entry] of entries) {
         if (Object.hasOwn(sources, id)) continue
         drop(entry)
@@ -277,7 +304,14 @@ export function createCollector(deps: CollectorDeps) {
           const moved = stable([timing, connection]) !== stable([before.timing, before.connection])
           before.timing = timing
           before.connection = connection
-          if (!moved) continue
+          const wanted = points.get(id) ?? 0
+          const redrawn = wanted !== before.points
+          before.points = wanted
+          if (redrawn) show(before)
+          if (!moved) {
+            if (redrawn) publish(before)
+            continue
+          }
           before.failures = 0
           publish(before)
           watchAge(before)
@@ -287,6 +321,8 @@ export function createCollector(deps: CollectorDeps) {
         if (before !== undefined) drop(before)
         const entry = create(id, config, definition, connection)
         entries.set(id, entry)
+        entry.points = points.get(id) ?? 0
+        show(entry)
         publish(entry)
         begin(entry)
       }

@@ -106,6 +106,12 @@ own clock: `every`, a timeout (5 s), one flight per source, backoff on errors. A
 state is on disk, in `state.json` in `STARTPAGE_STATE_DIR` (default `~/.local/state/basalt-startpage/`), so a restart or a
 changed file loses nothing.
 
+The server remembers thirty days of figures and states, and the page's short series come from that memory.
+`history.sqlite` beside `state.json` holds every state and number per item for a day, then one row per hour for thirty
+days. A status item's series is each day's worst state over thirty days, with the uptime of those days; a figure's is
+the last value of each of 24 hours, with the change against a day before. What a source says about its own past wins. A
+lost or broken file starts anew.
+
 - `GET /api/snapshot`: the pages, every envelope and the problems of the files, with an ETag. No setting of a source is in it.
 - `GET /api/events`: server-sent events, one per changed source, and one when the pages or problems changed.
 - `GET /health`: with `version`, the commit.

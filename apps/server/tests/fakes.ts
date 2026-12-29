@@ -8,6 +8,7 @@ import {
 } from 'basalt-ui-startpage/core'
 import { manualClock } from 'basalt-server/test'
 import { z } from 'zod'
+import { createHistory, type History } from '../src/history.ts'
 import type { LoadedPage } from '../src/page.ts'
 import { createPage } from '../src/page.ts'
 import type { Saved } from '../src/collector.ts'
@@ -86,6 +87,7 @@ export function testPage(
   options: {
     restored?: ReadonlyMap<string, Saved>
     save?: (sources: () => Record<string, Saved>) => void
+    history?: History
   } = {},
 ) {
   const registry = createRegistry({
@@ -100,5 +102,8 @@ export function testPage(
     now: time.now,
     schedule: time.schedule,
     save: options.save ?? (() => {}),
+    history:
+      options.history ??
+      createHistory({ schedule: time.schedule, now: time.now, report: () => {} }),
   })
 }

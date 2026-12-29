@@ -5,6 +5,7 @@
 import { createFeed } from 'basalt-server/elysia'
 import {
   API_VERSION,
+  parseOptions,
   snapshotPages,
   type Connections,
   type Dashboard,
@@ -24,6 +25,20 @@ export type LoadedPage = {
 }
 
 export type Numbered = { readonly id: string; readonly event: SnapshotEvent }
+
+/** The most past points any widget of the file draws, by source id. */
+function seriesPoints(dashboard: Dashboard, widgets: Registry['widgets']): Map<string, number> {
+  const points = new Map<string, number>()
+  for (const widget of dashboard.pages.flatMap((p) => p.sections.flatMap((s) => s.widgets))) {
+    const definition = widgets.get(widget.type)
+    if (widget.source === undefined || definition?.seriesPoints === undefined) continue
+    const options = parseOptions(widget, definition)
+    if (!options.success) continue
+    const wanted = definition.seriesPoints(options.data)
+    points.set(widget.source, Math.max(wanted, points.get(widget.source) ?? 0))
+  }
+  return points
+}
 
 export function createPage(
   deps: Omit<CollectorDeps, 'onChange'> & {
@@ -64,7 +79,7 @@ export function createPage(
       const pages = snapshotPages(dashboard, { widgets: deps.widgets })
       const before = loaded && JSON.stringify([loaded.rev, loaded.pages, loaded.problems])
       loaded = { rev, pages, problems: [...problems] }
-      collector.configure(dashboard, connections)
+      collector.configure(dashboard, connections, seriesPoints(dashboard, deps.widgets))
       deps.save(() => collector.saved())
       if (before === JSON.stringify([rev, pages, loaded.problems])) return
       count += 1

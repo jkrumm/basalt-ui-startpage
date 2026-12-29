@@ -8,6 +8,7 @@ import { createLifecycle, drainListener } from 'basalt-server/lifecycle'
 import { createLog } from 'basalt-server/telemetry'
 import { createRegistry, widgets } from 'basalt-ui-startpage/core'
 import { parseEnv } from './core/env.ts'
+import { createHistory } from './history.ts'
 import { createApp } from './http/app.ts'
 import { inventedPage, inventedSource } from './invented.ts'
 import { createPage } from './page.ts'
@@ -28,6 +29,14 @@ const store = createStateStore({
   report: (message, error) => log.error(message, { error }),
 })
 
+// Opens on first use, so a file that cannot be opened never stops the server.
+const history = createHistory({
+  folder: env.stateFolder,
+  schedule,
+  now: () => new Date(),
+  report: (message, error) => log.error(message, { error }),
+})
+
 const page = await lifecycle.boot('page', async () => {
   const registry = createRegistry({ sources: [inventedSource], widgets })
   const built = createPage({
@@ -39,6 +48,7 @@ const page = await lifecycle.boot('page', async () => {
     now: () => new Date(),
     schedule,
     save: store.save,
+    history,
   })
   built.load(inventedPage(new Date()))
   return built
@@ -50,6 +60,7 @@ lifecycle.onDrain('events', () => page.close())
 lifecycle.onDrain('listener', () => stopListener?.())
 lifecycle.onDrain('sources', () => page.stop())
 lifecycle.onDrain('state', () => store.flush())
+lifecycle.onDrain('history', () => history.close())
 
 const app = createApp({
   health: lifecycle.health,
