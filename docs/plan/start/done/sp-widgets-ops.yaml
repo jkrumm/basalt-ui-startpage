@@ -2,6 +2,8 @@ title: "Machines, limits, app states and queue figures each read at a glance"
 needs:
   - sp-client
   - sp-lib-release
+issue: 12779
+outcome: done
 facts:
   why: |-
     His words: "view: Machines, Subscriptions, Apps (UptimeKuma, Otel, more data like factory queue etc.)".
