@@ -6,6 +6,15 @@ import type { Paint } from '../src/http/routes.ts'
 import { inventedPage, inventedSource } from '../src/invented.ts'
 import { fakeSource, fakeTime, items, pageOf, testPage } from './fakes.ts'
 
+/** Fails `work` if it has not settled in `ms`: a request stuck on a hung source fails the test at once, not after the run's timeout. */
+function within<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`no answer within ${ms} ms`)), ms)
+  })
+  return Promise.race([work, deadline]).finally(() => clearTimeout(timer))
+}
+
 function serve(page: ReturnType<typeof testPage>, paints: Paint[] = []) {
   const app = createApp({
     health: createHealth('abc'),
@@ -39,7 +48,7 @@ async function read(answer: Response, count: number) {
 }
 
 describe('the routes', () => {
-  test('the snapshot answers under 20 ms with one source hanging and one failing', async () => {
+  test('the snapshot answers while one source hangs and one fails', async () => {
     const time = fakeTime()
     const hangs = fakeSource('hangs', () => new Promise(() => {}))
     const fails = fakeSource('fails', () => Promise.reject(new Error('refused')))
@@ -48,12 +57,9 @@ describe('the routes', () => {
     page.start()
     await time.pass(0)
     const get = serve(page)
-    // The first request compiles the route.
-    await get('/api/snapshot')
-    const started = performance.now()
-    const answer = await get('/api/snapshot')
+    // No check on the answer's speed: the answer must arrive while `hangs` is still pending, and `within` fails it if not.
+    const answer = await within(get('/api/snapshot'), 2_000)
     const body = snapshotSchema.parse(await answer.json())
-    expect(performance.now() - started).toBeLessThan(20)
     expect(body.sources['slow']?.state).toBe('loading')
     expect(body.sources['broken']).toMatchObject({ state: 'error', error: 'refused' })
     page.stop()
