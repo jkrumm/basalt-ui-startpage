@@ -1,7 +1,7 @@
 {
   "format": 1,
   "profile": "parts",
-  "version": "3.69.0",
+  "version": "3.73.0",
   "roots": {
     "apps/web/src": "parts",
     "packages/basalt-ui-startpage/src/react": "parts"
@@ -10,7 +10,7 @@
   "managed": {
     ".claude/agents/basalt-design-reviewer.md": "15c371719df646c241e1cde44c55cd7be85d75b2d51bfe9c9055ce87c4a4ff52",
     ".claude/rules/basalt-charts.md": "a7f74b64280fea5330eb3d6eb8e9983d2b9c8315f01cc7d775c70ad6f47ab5a2",
-    ".claude/rules/basalt-page.md": "ef7e48db1c5086f1cccad99f7831270ef20f535ce057f4e539a5bf7ceeea87e0",
+    ".claude/rules/basalt-page.md": "5fa34e8b9f0c19d4aab68b59559ec1d79b4a5d1916f63d325d8de0eaa1ec3516",
     ".claude/rules/basalt-state.md": "976f44a97eabeb11808f73fdba5bd9a9656b214634a50c6b587f58bc2d8c7f6c",
     ".claude/rules/basalt-tokens.md": "9be88d0d2701bf37cf75920ca8842ac30204c6eabf32a6532c833a7c06edb67b",
     ".claude/rules/basalt-ui.md": "7bf65cf1b2621fe6a873cf0ee324504621bc2ae4743c10c6c9ea253c4f3223e3",
@@ -25,7 +25,7 @@
     ".claude/skills/basalt-charts/references/advanced.md": "fab0a9217c1a5637a3c66ce85b94a5837c1ae75799173aa92276254a7c47b8c7",
     ".claude/skills/basalt-charts/references/custom-marks.md": "1d5edf5025dfe3f61dc33835574766a9de8031e3606b4cd2b718811b254fa9ba",
     ".claude/skills/basalt-charts/references/linked-parts.md": "f76815746fbe344c43e6bb368a1475008e39cf22ac05ffe96467d4028a377178",
-    ".claude/skills/basalt-charts/SKILL.md": "1a3a642da243adac43c85ad4e688ff314097bb6935f4ca50d989f97ce88f9a38",
+    ".claude/skills/basalt-charts/SKILL.md": "0a3d1a19bf6759bfc34b7510756a23261401e59ae1f03ad0509b6cd03c1ebcc1",
     ".claude/skills/basalt-design/references/ai.md": "671f9983ed8e013fb85434f4471fd07208209e9682308169eeced28e35a60645",
     ".claude/skills/basalt-design/references/anti-defaults.md": "72d418ced36ba06ef4a89b9d21696a3381c7c428ca3ce95143e8328ff9d1338f",
     ".claude/skills/basalt-design/references/cards.md": "dded0d644f90bfbdae182d773d7ccd811ab4c2356892f394945842a89489f501",
@@ -43,11 +43,11 @@
     ".claude/skills/basalt-design/references/gaps.md": "87df5899525c79ac62ace5beef8b7b6c60254dce2245fb3bbb5ca97a0283917f",
     ".claude/skills/basalt-design/references/ladder.md": "7a8d97ec82cee067589bb9efd3acf6144bdbc376fe31cc0ca1e7f769933cfa55",
     ".claude/skills/basalt-design/references/motion.md": "78e99f7c2f512d38df85b04ab19790125db6fdb614d78e312924f6c6312f17bf",
-    ".claude/skills/basalt-design/references/parts.md": "f1a35f7278a908206355d7d3f971aff99278c21789ba004ba54d7fd123407b76",
+    ".claude/skills/basalt-design/references/parts.md": "9ef5fcdb10304b4027491a161cbf6c3e015e8005e06347742dfaf13aaa7f2fb1",
     ".claude/skills/basalt-design/references/phone.md": "3cd2a2dc403dbf20759217c6cbf987e55f341bc36087ec45a7b9f3144e487ed6",
     ".claude/skills/basalt-design/references/state.md": "80dfdaa627667b209f81658556ecc44c42e7c0c3932b4520133e5d5a291fe778",
     ".claude/skills/basalt-design/references/states.md": "d6a406366cf882820dcf711a73ad051affb808de4324567e6700a2dc15a9ee3a",
-    ".claude/skills/basalt-design/references/table.md": "3f3288de3d1c061ea5bf3f944ac61e313d0d5cc3963bbff0da58c816277e56c1",
+    ".claude/skills/basalt-design/references/table.md": "921511d35e28402858408a272a653917df61db42b9d73a7831a5c17d15414871",
     ".claude/skills/basalt-design/SKILL.md": "2416904cf6aa98b61680507f11e3899bd5cee34b1cae84d1f745fd585c3f71d9"
   },
   "deepRender": [],

@@ -35,7 +35,7 @@ directory gets its row there and here.
 
 A test sits in a workspace's `tests/`, never beside its source.
 
-<!-- basalt:begin 3.69.0 -->
+<!-- basalt:begin 3.73.0 -->
 
 ## basalt-ui (managed — do not hand-edit)
 
