@@ -1,6 +1,8 @@
 title: "A new tab shows the last page at once and then turns live without a jump"
 needs:
   - sp-contract
+issue: 12672
+outcome: done
 facts:
   why: |-
     His words: "work as a startpage for new tabs very fast rendered then more data eventually loaded in the background".
