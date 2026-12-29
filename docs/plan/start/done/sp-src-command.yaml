@@ -2,6 +2,8 @@ title: "The output of a local command can fill a widget, once the server allows 
 needs:
   - sp-src-http
   - sp-collector
+issue: 12766
+outcome: done
 facts:
   why: |-
     Some of his figures, such as account limits, exist only as the JSON output of a local tool.
