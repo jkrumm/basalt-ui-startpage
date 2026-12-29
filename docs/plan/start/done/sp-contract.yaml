@@ -1,8 +1,10 @@
 title: "One contract describes the page, its sources and its data, with an invented page that uses all of it"
 prio: 100
-seat: {"tier":"opus","why":"Every source, widget, the CLI and the client build on these shapes; a wrong one is changed in twenty places.","effort":"medium"}
+seat: { "tier": "opus", "why": "Every source, widget, the CLI and the client build on these shapes; a wrong one is changed in twenty places.", "effort": "medium" }
 needs:
   - sp-ground
+issue: 12657
+outcome: done
 facts:
   why: |-
     Sources, widgets, the CLI and the client are built side by side; they can only meet on one contract.
