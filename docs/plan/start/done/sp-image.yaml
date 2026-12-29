@@ -3,6 +3,8 @@ needs:
   - sp-page
   - sp-src-monitor
   - sp-serve
+issue: 12859
+outcome: done
 facts:
   why: |-
     People who run Glance or Homarr run containers.
