@@ -174,7 +174,10 @@ describe('the source types', () => {
     for (const { type, example } of sources) {
       const connections = {
         apiVersion: 'startpage/v1' as const,
-        connections: { queue: { type: 'http' as const, url: 'https://queue.example.com' } },
+        connections: {
+          queue: { type: 'http' as const, url: 'https://queue.example.com' },
+          local: { type: 'command' as const, command: ['limits'] },
+        },
       }
       const dashboard = {
         apiVersion: 'startpage/v1' as const,

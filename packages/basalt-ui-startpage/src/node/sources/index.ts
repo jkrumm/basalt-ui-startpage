@@ -1,6 +1,17 @@
 /** The source types of a server. A new type adds its line here. */
 import type { SourceDefinition } from '../../core/index.ts'
+import { commandSource } from './command.ts'
 import { fileSource } from './file.ts'
 import { httpSource } from './http.ts'
 
-export const sources: readonly SourceDefinition[] = [httpSource, fileSource]
+/** The types a server runs. A command runs only where the server allows commands (--allow-commands). */
+export function sourcesOf({
+  commands,
+}: {
+  readonly commands: boolean
+}): readonly SourceDefinition[] {
+  return [httpSource, fileSource, commandSource(commands)]
+}
+
+/** The types with commands off: how the files are checked and listed. */
+export const sources = sourcesOf({ commands: false })

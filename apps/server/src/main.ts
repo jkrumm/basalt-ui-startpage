@@ -7,7 +7,7 @@
 import { createLifecycle, drainListener } from 'basalt-server/lifecycle'
 import { createLog } from 'basalt-server/telemetry'
 import { createRegistry, widgets } from 'basalt-ui-startpage/core'
-import { guardedFetch, sources } from 'basalt-ui-startpage/node'
+import { guardedFetch, sourcesOf } from 'basalt-ui-startpage/node'
 import { join } from 'node:path'
 import { parseEnv } from './core/env.ts'
 import { followFiles } from './files.ts'
@@ -41,9 +41,12 @@ const history = createHistory({
   report: (message, error) => log.error(message, { error }),
 })
 
+// A command source runs a program of connections.yaml only when the server starts with --allow-commands.
+const allowCommands = process.argv.includes('--allow-commands')
 // The files name the real source types alone; the invented one is the server's own.
-const fileRegistry = createRegistry({ sources, widgets })
-const serverRegistry = createRegistry({ sources: [...sources, inventedSource], widgets })
+const types = sourcesOf({ commands: allowCommands })
+const fileRegistry = createRegistry({ sources: types, widgets })
+const serverRegistry = createRegistry({ sources: [...types, inventedSource], widgets })
 
 const page = await lifecycle.boot('page', async () =>
   createPage({
@@ -101,4 +104,5 @@ const server = await lifecycle.boot('listen', () => {
 })
 page.start()
 
+if (allowCommands) log.warn('commands are on: a command source runs its program')
 log.info(`listening on ${server.url.origin} (${env.appEnv}, ${env.version})`)

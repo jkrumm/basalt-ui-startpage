@@ -3,7 +3,7 @@ export type { Config, ConfigTexts, FileText, LoadOptions, LoadResult } from './c
 export { configFolder } from './folder.ts'
 export { guardedFetch } from './guarded-fetch.ts'
 export type { GuardOptions } from './guarded-fetch.ts'
-export { sources } from './sources/index.ts'
+export { sources, sourcesOf } from './sources/index.ts'
 export { DEFAULT_HOST, DEFAULT_PORT, LOOPBACK } from './listen.ts'
 export { readSource } from './read-source.ts'
 export type { SourceRead } from './read-source.ts'
