@@ -1,6 +1,8 @@
 title: "News, releases and videos arrive as one feed"
 needs:
   - sp-src-http
+issue: 12767
+outcome: done
 facts:
   why: |-
     Feeds lead the public Glance configurations, and he has several in his own.
