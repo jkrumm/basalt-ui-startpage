@@ -3,6 +3,8 @@ needs:
   - sp-page
   - sp-cli-write
   - sp-typed
+issue: 12889
+outcome: done
 facts:
   why: |-
     This is what none of the others has on a file: check, look, apply, undo.
