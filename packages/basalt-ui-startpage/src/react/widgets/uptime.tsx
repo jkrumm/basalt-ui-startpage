@@ -77,7 +77,8 @@ export function UptimeWidget({ expected = 20, ...frame }: UptimeProps): ReactEle
       {(items, loading) => (
         <ul
           aria-label={frame.title}
-          className="grid gap-x-8 gap-y-1 @regular:grid-cols-2 @wide:grid-cols-3"
+          data-startpage="uptime"
+          className="grid gap-x-8 gap-y-1 @regular:grid-cols-2"
         >
           {items.map((item, index) => (
             <li key={item?.id ?? index} className={ROW}>

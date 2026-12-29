@@ -6,6 +6,8 @@ config/*
 dist/
 dist-gallery/
 dist-extension/
+
+dist-demo/
 .DS_Store
 *.log
 .turbo/

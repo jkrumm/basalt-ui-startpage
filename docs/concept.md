@@ -208,6 +208,19 @@ from anywhere. `make extension` writes `apps/extension/dist/unpacked` and its zi
 Safari needs none of this: it takes the server's address as its home page for new tabs. Not built: the Web Store, a
 signed Firefox add-on and a Safari extension.
 
+## The demo
+
+`https://start.basalt-ui.com` is the client's page over the invented data, as static files on a Cloudflare Worker: no
+server, no account, nothing collected. A few values move; no state changes and nothing changes its place. One line above
+the page says the data is invented and opens the YAML behind it, beside the page where it is wide enough and in its place
+where not. A static site has no route for the pictures of a feed, so the demo's page and its YAML ask for none.
+
+`bun run demo` in `apps/web` builds it into `dist-demo`. The build fails when a built file names a host outside the
+seed (beside the few a library carries), a home folder, a mail address or anything the public scan knows; a plain word it
+cannot judge, so the demo's data comes from the seed alone. It is part of
+`make check`. CI deploys it through Alchemy (`infra/`) on every push to master; `make verify-demo` proves it serves
+origin/master. The hostname is attached to the Worker once by hand, not by the stack.
+
 ## For agents
 
 The CLI is `startpage`. JSON on stdout with `--format json`, messages on stderr, never a prompt. An error is

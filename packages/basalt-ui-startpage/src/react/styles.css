@@ -1,2 +1,9 @@
 /* An app that mounts these parts imports this once: it makes Tailwind read their classes. */
 @source './';
+
+/* A row of the uptime strips needs about 19 rem, so the third column waits for a card that holds three. */
+@container (width >= 64rem) {
+  [data-startpage='uptime'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

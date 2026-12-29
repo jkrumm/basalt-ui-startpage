@@ -1,0 +1,4 @@
+project: basalt-ui-startpage
+kind: Fixed
+body: The uptime strips no longer run into their percentages on a card too narrow for three columns.
+time: 2026-12-29T19:00:00Z

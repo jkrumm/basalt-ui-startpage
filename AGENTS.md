@@ -16,7 +16,8 @@ the first screen. A change that departs from it changes that page in the same co
 
 Run `make check` (everything) or `make check-fast` (no web build) bare, never under a `factory slot run` of your own:
 the test and build steps take their own slots. CI's `check.yml` runs `make check`. No step of it starts a browser.
-`make build` fails when the client's first load is over its byte bar (`apps/web/scripts/first-load.ts`). After a change
+`make build` fails when the client's first load is over its byte bar (`apps/web/scripts/first-load.ts`) or when the
+demo names something outside the invented page (`apps/web/scripts/demo-names.ts`). After a change
 of what the client paints, stores or caches, or of how the server starts or serves it, run `make browser` (a Chrome on this machine; `SHOT_DIR=<dir>` keeps frames).
 `apps/web` takes only types from `core`: its schemas are too large for the first load. `gallery.tsx` is outside the client
 build and reads the seed.
@@ -34,6 +35,10 @@ Widgets are shot from `apps/web/gallery.html` (every widget from the seed, `?sta
 `make verify` proves it, `make version` reads the live commit, `make logs` the server's words. Its page and its
 `env.tpl` (secret references and settings such as `STARTPAGE_ALLOWED_HOSTS`, read at each start) live in the
 configuration folder on the host, never here. The service and its memory budget are in `mini-services.yaml`.
+
+The demo at `start.basalt-ui.com` (`docs/concept.md`, The demo) is not on the mini: CI deploys it on every push to
+master (`.github/workflows/deploy-web.yml`), `make verify-demo` proves it. `apps/web/src/demo` is outside the client
+build and reads the seed, as `gallery.tsx` does.
 
 ## What each area may import
 

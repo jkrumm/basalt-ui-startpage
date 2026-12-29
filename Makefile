@@ -1,4 +1,4 @@
-.PHONY: help install check check-fast check-unwrapped light build extension browser image deploy version verify logs
+.PHONY: help install check check-fast check-unwrapped light build extension browser image deploy version verify verify-demo logs
 .DEFAULT_GOAL := help
 
 help: ## Show targets
@@ -11,8 +11,9 @@ install: check-unwrapped ## Install from the lockfile
 # run these targets bare: a slot run around them would swallow their step names.
 slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "basalt-ui-startpage $(1)" --,)
 
-build: ## Build the web client. Needs make install first
+build: ## Build the web client and the demo with its gate on names. Needs make install first
 	$(call slot,build) bun run build
+	$(call slot,demo) bun run --cwd apps/web demo
 
 extension: ## The browser extension: apps/extension/dist/unpacked and its zip. Needs make install first
 	$(call slot,extension) bun run --cwd apps/extension build
@@ -42,6 +43,9 @@ version: ## Print the commit the live server runs
 
 verify: ## Prove the live server runs the last deploy and serves the page
 	@zsh scripts/verify.sh
+
+verify-demo: ## Prove the public demo serves origin/master (CI deploys it on every push)
+	@bash scripts/verify-demo.sh https://start.basalt-ui.com
 
 logs: ## Last 100 lines of the server's two logs
 	@tail -n 100 $(HOME)/Library/Logs/startpage.out.log $(HOME)/Library/Logs/startpage.err.log

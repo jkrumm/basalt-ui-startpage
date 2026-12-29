@@ -13,7 +13,7 @@ RUN chmod -R a+rX .
 # The manifests alone, so a source change reuses the installs below.
 FROM base AS manifests
 COPY --from=source /app ./
-RUN mkdir /manifests && tar -cf - package.json bun.lock bunfig.toml */*/package.json | tar -xf - -C /manifests
+RUN mkdir /manifests && tar -cf - package.json bun.lock bunfig.toml */package.json */*/package.json | tar -xf - -C /manifests
 
 # The client is the same on every architecture, so it is built on the builder's own.
 FROM --platform=$BUILDPLATFORM oven/bun:1.5.0-alpine AS build

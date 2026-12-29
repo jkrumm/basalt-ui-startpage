@@ -1,0 +1,58 @@
+import { expect, test } from 'bun:test'
+import { join } from 'node:path'
+import { parse } from 'yaml'
+import { demoYaml, iconNames } from '../scripts/demo-files.ts'
+import { strangers } from '../scripts/demo-names.ts'
+import { moveSnapshot } from '../src/demo/move.ts'
+import { demoPage } from '../src/demo/page.ts'
+
+const NOW = new Date('2030-01-01T12:00:00Z')
+
+test('the gate passes the invented page and refuses every other name', () => {
+  const page = JSON.stringify(demoPage(NOW))
+  expect(strangers('page.js', page)).toEqual([])
+  expect(strangers('a.js', 'fetch("https://status.real-host.dev/x")')).toEqual([
+    'status.real-host.dev',
+  ])
+  expect(strangers('a.yaml', 'url: kuma.real-host.de')).toEqual(['kuma.real-host.de'])
+  expect(strangers('a.yaml', '  - kuma.real-host.de')).toEqual(['kuma.real-host.de'])
+  expect(strangers('a.yaml', 'url: status.real-host.ch')).toEqual(['status.real-host.ch'])
+  expect(strangers('a.yaml', 'url:     kuma.real-host.shop')).toEqual(['kuma.real-host.shop'])
+  expect(strangers('a.yaml', 'feeds: [a.example.com,kuma.real-host.shop]')).toContain(
+    'kuma.real-host.shop',
+  )
+  const local = ['kuma', 'home', 'local'].join('.')
+  expect(strangers('a.yaml', `url: ${local}`)).toEqual([local])
+  expect(strangers('a.yaml', 'url: kuma.real-host.de:3001')).toEqual(['kuma.real-host.de'])
+  const internal = ['kuma', 'real-host', 'lan'].join('.')
+  expect(strangers('a.js', `const host = "${internal}:3001"`)).not.toEqual([])
+  expect(strangers('a.js', 'const at = "/Users/somebody/page"')).toEqual(['/Users/somebody'])
+  expect(strangers('a.js', `const to = '${['someone', 'real-host.io'].join('@')}'`)).not.toEqual([])
+})
+
+test('the YAML beside the demo is the page it draws', async () => {
+  const sample = await Bun.file(
+    join(import.meta.dir, '../../../packages/basalt-ui-startpage/examples/dashboard.yaml'),
+  ).text()
+  expect(parse(demoYaml(sample))).toEqual(JSON.parse(JSON.stringify(demoPage(NOW).dashboard)))
+})
+
+test('every icon the demo draws gets a file', () => {
+  const names = iconNames(demoPage(NOW))
+  expect(names).toContain('image')
+  expect(names).toContain('cloud-sun')
+})
+
+test('values move and nothing else does', () => {
+  const { snapshot } = demoPage(NOW)
+  const highest = moveSnapshot(snapshot, NOW.getTime() + 3_000, () => 1)
+  const states = (moved: typeof snapshot) =>
+    Object.values(moved.sources).map((envelope) =>
+      (envelope.data ?? []).map((item) => [item.id, 'state' in item ? item.state : null]),
+    )
+  expect(states(highest)).toEqual(states(snapshot))
+  expect(highest.sources['machines']).not.toEqual(snapshot.sources['machines'])
+  const queue = highest.sources['queue']
+  if (queue?.shape !== 'stat' || queue.data === null) throw new Error('the demo has a queue')
+  for (const item of queue.data) expect(item.series?.at(-1)).toBe(item.value)
+})

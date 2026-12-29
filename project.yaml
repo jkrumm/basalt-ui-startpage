@@ -6,6 +6,7 @@ deploy:
   mode: make # `make deploy` releases origin/master on the mini and goes back if it is not healthy
   targets:
     - { name: mini, host: mini, verify: make verify }
+    - { name: demo, verify: make verify-demo } # start.basalt-ui.com, deployed by CI on the push
   hold: 0m
 ship:
   - { via: push } # as its siblings: a release is `make release`, never a merge

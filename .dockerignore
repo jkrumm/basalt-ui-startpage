@@ -3,6 +3,7 @@
 **/node_modules
 **/dist
 **/dist-gallery
+**/dist-demo
 **/*.log
 **/.env*
 **/.DS_Store
