@@ -2,6 +2,8 @@ title: "An agent changes the page in one step, keeps your comments, and can take
 needs:
   - sp-cli-read
   - sp-collector
+issue: 12776
+outcome: done
 facts:
   why: |-
     An agent that rewrites a file loses comments and hand edits. That is why people stop letting it.
