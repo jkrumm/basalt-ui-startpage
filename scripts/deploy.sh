@@ -91,6 +91,9 @@ if ! start "$release"; then
     log "booting the previous release again: ${previous:t}"
     start "$previous" || print -u2 "[deploy] the previous release did not come back healthy either"
     rm -rf "$release"
+  elif [[ "$previous" == "$release" ]]; then
+    log "it is the release that ran before: leaving it loaded for launchd to retry"
+    start "$release" || print -u2 "[deploy] still not healthy"
   else
     rm -f "$PLIST"
   fi
