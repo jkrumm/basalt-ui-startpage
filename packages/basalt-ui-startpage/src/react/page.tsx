@@ -294,6 +294,8 @@ export function StartPage({ snapshot, pageId, now, mark }: StartPageProps): Reac
               />
             </div>
           )}
+          {/* A fixed box read from its start, so the word changes and nothing moves. */}
+          <div className="flex h-6 w-36 items-center">{mark}</div>
           {clock !== undefined && (
             <div className="@max-regular:hidden">
               <ClockWidget now={now} zones={clock.options['zones'] as readonly Zone[]} />
@@ -302,8 +304,6 @@ export function StartPage({ snapshot, pageId, now, mark }: StartPageProps): Reac
           {snapshot !== undefined && page !== undefined && (
             <Tabs pages={snapshot.pages} current={page.id} />
           )}
-          {/* A fixed box at the edge: the word changes and nothing else moves. */}
-          <div className="ml-auto flex h-6 w-36 items-center justify-end">{mark}</div>
         </header>
         <Sentence snapshot={snapshot} />
         {snapshot !== undefined && <ProblemLine problems={snapshot.problems} />}

@@ -1,11 +1,45 @@
-import type { ListItem } from 'basalt-ui-startpage/core'
+import { defineSource, type ListItem } from 'basalt-ui-startpage/core'
 import { describe, expect, test } from 'bun:test'
+import { z } from 'zod'
 import { BACKOFF_CAP_MS } from '../src/collector.ts'
 import { fakeSource, fakeTime, items, pageOf, settle, START, testPage } from './fakes.ts'
 
 const list = (label: string) => fakeSource('fake', () => Promise.resolve(items(label)))
 
 describe('the collector', () => {
+  test('notes when a state began, for a source that does not say it', async () => {
+    let state: 'ok' | 'down' = 'ok'
+    const source = {
+      calls: [],
+      // A status source: the fakes of this file fill lists.
+      definition: defineSource({
+        type: 'fake',
+        shapes: ['status'],
+        settings: z.object({}),
+        every: '10s',
+        example: { type: 'fake' },
+        fetch: () => Promise.resolve([{ id: 'a', label: 'A', state }]),
+      }),
+    }
+    const time = fakeTime()
+    const page = testPage([source as unknown as ReturnType<typeof list>], time)
+    page.load(pageOf({ apps: { type: 'fake' } }))
+    page.start()
+    await time.pass(0)
+    const items = () => {
+      const apps = page.snapshot().sources['apps']
+      return apps?.shape === 'status' ? apps.data : null
+    }
+    expect(items()?.[0]?.since).toBeUndefined()
+    state = 'down'
+    await time.pass(10_000)
+    const began = time.now().toISOString()
+    expect(items()?.[0]?.since).toBe(began)
+    await time.pass(30_000)
+    expect(items()?.[0]?.since).toBe(began)
+    page.stop()
+  })
+
   test('reads on its own clock and turns stale without a further answer', async () => {
     let fail = false
     const source = fakeSource('fake', () =>

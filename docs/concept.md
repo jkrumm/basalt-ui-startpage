@@ -133,6 +133,8 @@ own clock: `every`, a timeout (5 s), one flight per source, backoff on errors. A
 state is on disk, in `state.json` in `STARTPAGE_STATE_DIR` (default `~/.local/state/basalt-startpage/`), so a restart or a
 changed file loses nothing.
 
+Where a source does not say when a state began (`since`), the server notes it at the read that first finds the new state; a state already there at the first read has no beginning, and the sentence names none.
+
 The server remembers thirty days of figures and states, and the page's short series come from that memory.
 `history.sqlite` beside `state.json` holds every state and number per item for a day, then one row per hour for thirty
 days. A status item's series is each day's worst state over thirty days, with the uptime of those days; a figure's is
@@ -222,7 +224,7 @@ explaining sentences, nothing that moves under the pointer.
 
 At 1800 by 1200, twelve columns, 24 px at the edge:
 
-1. 48 px: search, clock and date, one mark for live or its age.
+1. 48 px: search, one mark for live or its age, clock and date.
 2. 40 px: one sentence made from the states: "All well", or what is off since when.
 3. About 460 px: apps on 8 columns, grouped tiles six across with icon, name and state, a figure only when something is off;
    machines on 4, each with name and three meters.

@@ -13,6 +13,7 @@ const schema = {
       const entry = value as Partial<Stored>
       return isSnapshot(entry.snapshot) &&
         typeof entry.markup === 'string' &&
+        typeof entry.page === 'string' &&
         typeof entry.seenAt === 'number'
         ? { value: entry as Stored }
         : { issues: [{ message: 'not a stored page' }] }
@@ -28,5 +29,5 @@ export function readStored(): Stored | null {
 }
 
 export function writeStored(snapshot: Snapshot, seenAt: number): void {
-  last.set({ markup: renderMarkup(snapshot), snapshot, seenAt })
+  last.set({ markup: renderMarkup(snapshot), page: snapshot.pages[0]!.id, snapshot, seenAt })
 }

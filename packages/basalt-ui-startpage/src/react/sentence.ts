@@ -49,8 +49,8 @@ export function sentence(snapshot: Snapshot | undefined, moments: Moments): stri
     for (const item of envelope.data ?? []) {
       const rank = RANK[item.state]
       if (rank === undefined) continue
-      const began = item.since ?? ('at' in item ? item.at : undefined)
-      const at = began === undefined ? undefined : Date.parse(began)
+      // The last sample of a machine is not when its state began, so only `since` names a time.
+      const at = item.since === undefined ? undefined : Date.parse(item.since)
       const word = STATE_WORD[item.state].toLowerCase()
       off.push({ rank, text: `${item.label} ${word}${since(at)}`, since: at })
     }

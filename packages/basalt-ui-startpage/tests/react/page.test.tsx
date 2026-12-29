@@ -43,7 +43,7 @@ describe('the sentence', () => {
       id: item.id,
       label: item.label,
       state: index === 0 ? ('unknown' as const) : ('warn' as const),
-      at: '2029-12-28T09:00:00Z',
+      since: '2029-12-28T09:00:00Z',
     }))
     expect(sentence(snapshot, moments)).toBe(
       'Recipes down since 11:18, Birch warning since 2029-12-28, Cedar warning since 2029-12-28 and 2 more',

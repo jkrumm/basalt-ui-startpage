@@ -160,6 +160,8 @@ try {
     same(paint.now, paint.boxes, 'React takes over without moving a box')
     await until(view, isLive)
     same(await view.evaluate('window.boxes()'), paint.boxes, 'live moves no box')
+    // The observer reports after the frame: read at once, a shift of the last frame is missed.
+    await Bun.sleep(200)
     assert.deepEqual(await view.evaluate('window.shifts'), [], 'no layout shift')
   }
   assert.equal(await view.evaluate('window.pwned ?? null'), null)

@@ -49,6 +49,8 @@ export type CollectorDeps = {
 
 type Timing = ReturnType<typeof sourceTiming>
 
+type Stated = ShapeItem<'status'> | ShapeItem<'machine'>
+
 type Entry = {
   readonly id: string
   readonly fingerprint: string
@@ -100,6 +102,23 @@ function fingerprintOf(source: SourceConfig, connection: Connection | undefined)
 function messageOf(error: unknown): string {
   const message = error instanceof Error ? error.message : ''
   return message === '' ? 'the source failed' : message.slice(0, ERROR_MAX)
+}
+
+/**
+ * The items with the moment their state began, where the source does not say it itself: the read that first found the
+ * new state. A state that was already there at the first read has no known beginning and gets none.
+ */
+function dated(entry: Entry, items: readonly ShapeItem[], now: Date): readonly ShapeItem[] {
+  if (entry.shape !== 'status' && entry.shape !== 'machine') return items
+  const before = entry.data && new Map(entry.data.map((item) => [item.id, item as Stated]))
+  return (items as readonly Stated[]).map((item) => {
+    if (item.since !== undefined || before === null) return item
+    const last = before.get(item.id)
+    // A list that holds only what is in some state gains an item when its state changes.
+    if (last === undefined && !entry.filtered) return item
+    const since = last?.state === item.state ? last.since : now.toISOString()
+    return since === undefined ? item : { ...item, since }
+  })
 }
 
 export function createCollector(deps: CollectorDeps) {
@@ -181,7 +200,8 @@ export function createCollector(deps: CollectorDeps) {
       })
       flight = read.flight
       entry.abort = read.abort
-      entry.data = await read.items
+      const items = await read.items
+      entry.data = dated(entry, items, deps.now())
       entry.at = deps.now().toISOString()
       if (!entry.filtered) {
         deps.history.record(historyKey(entry), entry.shape, entry.data, deps.now())

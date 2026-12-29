@@ -1,13 +1,14 @@
 import { expect, test } from 'bun:test'
 
 /** Runs `paint.ts` once against a fake root and one storage entry, and returns what it put there. */
-async function painted(entry: string | null, run: string): Promise<string> {
+async function painted(entry: string | null, run: string, hash = ''): Promise<string> {
   const root = { innerHTML: '' }
   const keys: string[] = []
   const before = { document: globalThis.document, window: globalThis.window }
   Object.assign(globalThis, {
     document: { getElementById: () => root },
     window: {
+      location: { hash },
       localStorage: {
         getItem(key: string) {
           keys.push(key)
@@ -26,13 +27,19 @@ async function painted(entry: string | null, run: string): Promise<string> {
 }
 
 test('the stored markup is put in place', async () => {
-  const entry = JSON.stringify({ v: 1, value: { markup: '<main>last</main>' } })
+  const entry = JSON.stringify({ v: 2, value: { markup: '<main>last</main>', page: 'home' } })
   expect(await painted(entry, 'good')).toBe('<main>last</main>')
 })
 
 test('nothing, another version or a broken entry leaves the page empty', async () => {
   expect(await painted(null, 'none')).toBe('')
-  expect(await painted(JSON.stringify({ v: 2, value: { markup: 'x' } }), 'version')).toBe('')
-  expect(await painted(JSON.stringify({ v: 1, value: { markup: 7 } }), 'type')).toBe('')
+  expect(await painted(JSON.stringify({ v: 1, value: { markup: 'x' } }), 'version')).toBe('')
+  expect(await painted(JSON.stringify({ v: 2, value: { markup: 7 } }), 'type')).toBe('')
   expect(await painted('{"v":1,', 'broken')).toBe('')
+})
+
+test('an address that names another page than the stored one is not painted with it', async () => {
+  const entry = JSON.stringify({ v: 2, value: { markup: '<main>home</main>', page: 'home' } })
+  expect(await painted(entry, 'same', '#home')).toBe('<main>home</main>')
+  expect(await painted(entry, 'other', '#work')).toBe('')
 })

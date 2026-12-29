@@ -7,11 +7,13 @@ import type { Snapshot } from 'basalt-ui-startpage/core'
 
 export const STORE_KEY = 'startpage:last'
 /** Bump on any change of the shape below or of the markup `paint.ts` may put on the screen. */
-export const STORE_VERSION = 1
+export const STORE_VERSION = 2
 
 export type Stored = {
   /** `renderToStaticMarkup` of this client's own page; never anything an upstream or the DOM wrote. */
   readonly markup: string
+  /** The id of the page the markup shows, the first one: an address that names another is not painted with it. */
+  readonly page: string
   readonly snapshot: Snapshot
   /** When the server last confirmed the snapshot, epoch ms. */
   readonly seenAt: number

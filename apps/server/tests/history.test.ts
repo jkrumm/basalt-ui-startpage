@@ -246,7 +246,9 @@ test('a status page filtered to what is not up gets no uptime from the history',
   await time.pass(60 * MINUTE)
   status = 0
   await time.pass(MINUTE)
-  expect(page.snapshot().sources['apps']?.data).toEqual([{ id: '1', label: 'Wiki', state: 'down' }])
+  // No series and no uptime; only the moment it came into the list.
+  const listed = page.snapshot().sources['apps']?.data
+  expect(listed).toEqual([{ id: '1', label: 'Wiki', state: 'down', since: expect.any(String) }])
   // Listed whole again, a minute later: nothing of the filtered time counts against it.
   await time.pass(MINUTE)
   status = 1
