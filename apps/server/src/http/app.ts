@@ -5,12 +5,15 @@ import { Elysia } from 'elysia'
 import type { Page } from '../page.ts'
 import { guard, type GuardOptions } from './guard.ts'
 import { pageRoutes, type Paint } from './routes.ts'
+import { staticRoutes, type ClientFile } from './static.ts'
 
 export function createApp(deps: {
   readonly health: Health
   readonly page: Page
   readonly access: GuardOptions
   readonly recordPaint: (paint: Paint) => void
+  /** The built client; empty serves the API alone. */
+  readonly client: readonly ClientFile[]
 }) {
   return (
     new Elysia()
@@ -20,5 +23,6 @@ export function createApp(deps: {
       .use(guard(deps.access))
       .use(healthRoutes(deps.health))
       .use(pageRoutes(deps))
+      .use(staticRoutes(deps.client))
   )
 }

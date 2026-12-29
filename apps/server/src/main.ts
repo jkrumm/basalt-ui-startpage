@@ -7,10 +7,14 @@
 import { createLifecycle, drainListener } from 'basalt-server/lifecycle'
 import { createLog } from 'basalt-server/telemetry'
 import { createRegistry, widgets } from 'basalt-ui-startpage/core'
+import { guardedFetch, sources } from 'basalt-ui-startpage/node'
+import { join } from 'node:path'
 import { parseEnv } from './core/env.ts'
+import { followFiles } from './files.ts'
 import { createHistory } from './history.ts'
 import { createApp } from './http/app.ts'
-import { inventedPage, inventedSource } from './invented.ts'
+import { readClient } from './http/static.ts'
+import { inventedSource } from './invented.ts'
 import { createPage } from './page.ts'
 import { schedule } from './schedule.ts'
 import { createStateStore } from './state.ts'
@@ -37,27 +41,42 @@ const history = createHistory({
   report: (message, error) => log.error(message, { error }),
 })
 
-const page = await lifecycle.boot('page', async () => {
-  const registry = createRegistry({ sources: [inventedSource], widgets })
-  const built = createPage({
-    definitions: registry.sources,
-    widgets: registry.widgets,
-    // The invented page reads nothing.
-    http: () => () => Promise.reject(new Error('no source type that uses the network is loaded')),
+// The files name the real source types alone; the invented one is the server's own.
+const fileRegistry = createRegistry({ sources, widgets })
+const serverRegistry = createRegistry({ sources: [...sources, inventedSource], widgets })
+
+const page = await lifecycle.boot('page', async () =>
+  createPage({
+    definitions: serverRegistry.sources,
+    widgets: serverRegistry.widgets,
+    http: (connection, signal) => guardedFetch({ connection, signal }),
     restored: await store.load(),
     now: () => new Date(),
     schedule,
     save: store.save,
     history,
-  })
-  built.load(inventedPage(new Date()))
-  return built
-})
+  }),
+)
+const files = await lifecycle.boot('files', () =>
+  followFiles({
+    folder: env.folder,
+    registry: fileRegistry,
+    env: process.env,
+    now: () => new Date(),
+    load: page.load,
+    report: ({ file, line, message }) => log.warn(`${file}${line ? `:${line}` : ''}: ${message}`),
+  }),
+)
+
+const dist = join(import.meta.dir, '../../web/dist')
+const client = await lifecycle.boot('client', () => readClient(dist))
+if (client === undefined) log.error(`no built client in ${dist}, serving the API alone: make build`)
 
 let stopListener: (() => Promise<void>) | undefined
 // An open event stream would hold the listener until the deadline.
 lifecycle.onDrain('events', () => page.close())
 lifecycle.onDrain('listener', () => stopListener?.())
+lifecycle.onDrain('files', () => files.close())
 lifecycle.onDrain('sources', () => page.stop())
 lifecycle.onDrain('state', () => store.flush())
 lifecycle.onDrain('history', () => history.close())
@@ -67,6 +86,7 @@ const app = createApp({
   page,
   access: { token: env.token, allowedHosts: env.allowedHosts },
   recordPaint: paintRecorder(),
+  client: client ?? [],
 })
 const server = await lifecycle.boot('listen', () => {
   // The one body it takes is a paint timing.

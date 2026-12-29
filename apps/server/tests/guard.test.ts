@@ -19,6 +19,7 @@ function serve(access: Partial<GuardOptions> = {}) {
     page,
     access: { token: undefined, allowedHosts: [], ...access },
     recordPaint: () => {},
+    client: [],
   })
   return (headers: Record<string, string> = {}, path = '/api/snapshot') =>
     app.handle(new Request(`http://localhost:7750${path}`, { headers }))

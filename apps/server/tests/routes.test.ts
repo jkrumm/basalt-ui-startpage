@@ -21,6 +21,7 @@ function serve(page: ReturnType<typeof testPage>, paints: Paint[] = []) {
     page,
     access: { token: undefined, allowedHosts: [] },
     recordPaint: (paint) => paints.push(paint),
+    client: [],
   })
   return (path: string, init?: RequestInit) =>
     app.handle(new Request(`http://localhost${path}`, init))

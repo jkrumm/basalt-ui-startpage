@@ -17,7 +17,7 @@ the first screen. A change that departs from it changes that page in the same co
 Run `make check` (everything) or `make check-fast` (no web build) bare, never under a `factory slot run` of your own:
 the test and build steps take their own slots. CI's `check.yml` runs `make check`. No step of it starts a browser.
 `make build` fails when the client's first load is over its byte bar (`apps/web/scripts/first-load.ts`). After a change
-of what the client paints, stores or caches, run `make browser` (a Chrome on this machine; `SHOT_DIR=<dir>` keeps frames).
+of what the client paints, stores or caches, or of how the server starts or serves it, run `make browser` (a Chrome on this machine; `SHOT_DIR=<dir>` keeps frames).
 `apps/web` takes only types from `core`: its schemas are too large for the first load.
 `basalt-public-scan` is part of it and reads tracked files only.
 

@@ -8,6 +8,8 @@ export interface ConfigState {
   readonly config: Config | undefined
   /** What is wrong with the files as they are now. */
   readonly problems: readonly Problem[]
+  /** Neither file is there: a folder nobody has written to yet. */
+  readonly empty: boolean
 }
 
 export interface ConfigWatch {
@@ -30,7 +32,7 @@ export async function watchConfig(
     ...options
   }: LoadOptions & { onChange?: (state: ConfigState) => void; interval?: number },
 ): Promise<ConfigWatch> {
-  let state: ConfigState = { config: undefined, problems: [] }
+  let state: ConfigState = { config: undefined, problems: [], empty: false }
   let loaded = ''
   let seen = ''
   let closed = false
@@ -45,13 +47,14 @@ export async function watchConfig(
     seen = version
     if (version === loaded || !stable) return false
     loaded = version
+    const empty = Object.values(texts).every((text) => text === undefined)
     try {
       const { config, problems } = await parseConfig(texts, options)
-      state = { config: config ?? state.config, problems }
+      state = { config: config ?? state.config, problems, empty }
     } catch {
       // The error may quote a file, so none of it is kept.
       const problem = { file: DASHBOARD_FILE, message: 'the files could not be loaded' } as const
-      state = { config: state.config, problems: [problem] }
+      state = { config: state.config, problems: [problem], empty }
     }
     return true
   }

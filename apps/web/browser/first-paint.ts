@@ -6,6 +6,7 @@
 import { seedPage, type Snapshot } from 'basalt-ui-startpage/core'
 import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
+import { until } from './until.ts'
 
 const DIST = resolve(import.meta.dir, '../dist')
 const RUNS = 10
@@ -97,19 +98,6 @@ function same(actual: string[], expected: string[], message: string): void {
     actual[index] === box ? [] : [`${index}: ${box} -> ${actual[index]}`],
   )
   assert.deepEqual([moved.slice(0, 6), actual.length], [[], expected.length], message)
-}
-
-async function until(view: Bun.WebView, expression: string, ms = 15_000): Promise<void> {
-  const end = Date.now() + ms
-  while (!(await view.evaluate<boolean>(expression))) {
-    if (Date.now() > end) {
-      const page = await view.evaluate<string>(
-        'location.href + " " + document.getElementById("root")?.textContent.slice(0, 120)',
-      )
-      throw new Error(`never true: ${expression}\nthe page: ${page}`)
-    }
-    await Bun.sleep(50)
-  }
 }
 
 const text = 'document.getElementById("root").textContent'

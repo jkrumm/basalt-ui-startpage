@@ -112,6 +112,10 @@ days. A status item's series is each day's worst state over thirty days, with th
 the last value of each of 24 hours, with the change against a day before. What a source says about its own past wins. A
 lost or broken file starts anew.
 
+The server serves the built client too, one route per file it has at its start: `index.html` and `sw.js` are never cached,
+files under `assets/` for good. A folder with neither file shows the invented page. Files that never were good show an
+empty page with their problems, never invented data.
+
 - `GET /api/snapshot`: the pages, every envelope and the problems of the files, with an ETag. No setting of a source is in it.
 - `GET /api/events`: server-sent events, one per changed source, and one when the pages or problems changed. Each is an unnamed frame with an `id`, its data one `SnapshotEvent` as JSON.
 - `GET /health`: with `version`, the commit.

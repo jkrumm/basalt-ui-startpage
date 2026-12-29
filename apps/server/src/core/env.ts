@@ -2,7 +2,7 @@
 import { MIN_TOKEN_LENGTH } from 'basalt-server/elysia'
 import { parseEnv as parseVariables } from 'basalt-server/env'
 import { parseOtlpHeaders } from 'basalt-server/telemetry'
-import { DEFAULT_HOST, DEFAULT_PORT, LOOPBACK } from 'basalt-ui-startpage/node'
+import { configFolder, DEFAULT_HOST, DEFAULT_PORT, LOOPBACK } from 'basalt-ui-startpage/node'
 import { join } from 'node:path'
 import { z } from 'zod'
 
@@ -13,6 +13,8 @@ export type Env = {
   readonly token: string | undefined
   /** Host names a request may name beside the loopback ones */
   readonly allowedHosts: readonly string[]
+  /** The folder of dashboard.yaml and connections.yaml */
+  readonly folder: string
   /** Where the last answers of the sources are kept */
   readonly stateFolder: string
   readonly appEnv: 'prod' | 'dev'
@@ -70,6 +72,7 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
     host: env.STARTPAGE_HOST,
     token: env.STARTPAGE_TOKEN,
     allowedHosts: env.STARTPAGE_ALLOWED_HOSTS,
+    folder: configFolder(source),
     stateFolder: env.STARTPAGE_STATE_DIR ?? join(states, 'basalt-startpage'),
     appEnv: env.APP_ENV,
     version: env.GIT_SHA,

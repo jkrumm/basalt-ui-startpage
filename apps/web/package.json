@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build && bun scripts/first-load.ts",
-    "browser": "bun browser/first-paint.ts",
+    "browser": "bun browser/first-paint.ts && bun browser/serve.ts",
     "preview": "vite preview",
     "typecheck": "bun check --no-script"
   },

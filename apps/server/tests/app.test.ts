@@ -10,6 +10,7 @@ test('/health names the commit and answers 503 while draining', async () => {
     page: testPage([], fakeTime()),
     access: { token: undefined, allowedHosts: [] },
     recordPaint: () => {},
+    client: [],
   })
   const call = () => app.handle(new Request('http://localhost/health'))
 
