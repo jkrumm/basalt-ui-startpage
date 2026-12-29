@@ -1,0 +1,22 @@
+title: "A second page shows his work: his tickets, his pull requests and the factory"
+name: "Work page"
+seat: {"role":"lead","moveUp":true}
+needs:
+  - sp-own
+facts:
+  why: |-
+    The owner (2026-12-29): "a second version with Google Chrome where we then inject my stuff [...] for work [...] like my tickets in the Jira board. Or pull requests I maybe have open, or software factory stuff".
+  what: |-
+    A page `work` in his configuration on the mini, outside this repo, with its command connections. In this repo only what a widget or a source is missing for it.
+  change: |-
+    His tickets of the active sprint by status, then his other open ones with recent movement; a plain search for everything assigned to him gives more than fifty, some untouched for years. His open pull requests with check state and review state, and those that wait for his review. The factory's running, waiting and needs-him figures as one small strip, from the source row sp-own made. Links to the board and the repos. The data comes from the read-only work CLI on the mini (rules/clis.md names it) as command sources, on a slow clock with a fair timeout.
+  acceptance: |-
+    - Each ticket and pull request on the page agrees with its source at that minute, and opens there on a press.
+    - Shots at 390x844, 1200x800 and 1800x1200 in both schemes have no P1.
+    - No ticket, repo, employer, host or colleague's name is in this repo, a commit, an Issue or a ship note; a picture goes into the Report only.
+    - An expired login shows as one line with what to do, and the last data stays with its age.
+  decided: |-
+    The work CLI instead of the Atlassian MCP server: a page needs no agent session and no second sign-in, and the same tickets come out. This plan's (2026-12-29).
+    One server with two pages, not a second install. This plan's (2026-12-29).
+  not: |-
+    Writing to tickets or pull requests. Mail, chat and calendar of work.

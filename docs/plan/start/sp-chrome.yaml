@@ -1,0 +1,18 @@
+title: "A new tab in Google Chrome on his MacBook opens his work page"
+name: "Work page in Chrome"
+needs:
+  - sp-ext
+  - sp-work
+facts:
+  why: |-
+    The owner (2026-12-29) wants "a second version with Google Chrome" for work. Chrome takes no address for its new tab, only an extension.
+  what: |-
+    The built folder of apps/extension on his MacBook, set to the page `work`; docs of the extension where a step was missing.
+  change: |-
+    Build the extension, place it in a lasting folder on the MacBook over ssh, with address and page already filled in, so that nothing is left to type. Loading an unpacked extension in his Chrome needs his hands: one Errand with the folder and the presses, asked once everything else is proven in a Chrome of the mini.
+  acceptance: |-
+    - In a fresh Chrome profile on the mini the same folder opens the work page in a new tab with live data, and the second one paints under 100 ms.
+    - After the Errand a new tab in his Chrome shows the work page.
+    - No address or name of his is in this repo.
+  not: |-
+    The Web Store. Ardia: row sp-ardia.

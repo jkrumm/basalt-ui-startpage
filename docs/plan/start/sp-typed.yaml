@@ -1,0 +1,24 @@
+title: "Agents write the page in TypeScript, and a wrong name or shape fails before anything runs"
+name: "The page is written in TypeScript"
+seat: {"role":"lead","moveUp":true}
+needs:
+  - sp-cli-write
+  - sp-config
+facts:
+  why: |-
+    The owner (2026-12-29): "Maybe something more type safe would also make sense. The agents write it now, so maybe even some TypeScript". In YAML a misspelled source or a widget that cannot draw its source shows only when the checker runs; a type says it while the agent writes.
+  what: |-
+    packages/basalt-ui-startpage: package.json (a new export for the config), src/core (the types), src/cli (build, apply, undo), src/node/history.ts, tests; docs/concept.md.
+  change: |-
+    A folder may hold dashboard.ts: the default export of defineDashboard({...}). Its types come from the zod schemas, never written twice: the settings of each source type, spans, links, and a widget takes only the name of a source that exists and whose shape it draws. `startpage build` type-checks the file, evaluates it, runs the same check as for YAML and writes dashboard.yaml through the same lock, revision and history. The server keeps reading dashboard.yaml and never runs code. The written file names its origin in the first line; `apply` refuses to patch such a file and names dashboard.ts; undo brings back both files. YAML alone stays a full way to write a page.
+  acceptance: |-
+    - Type tests: an unknown source name, a widget on a shape it does not draw, a span of 13 and an unknown setting are each a compile error at that line.
+    - The seed page written in TypeScript builds to the same page as its YAML.
+    - `startpage build` works in a folder outside any checkout, with the types found and nothing installed by hand.
+    - A file with a type error writes nothing and exits 1 with file, line and a hint; undo after two builds restores both files.
+    - The client's first load does not grow.
+  decided: |-
+    TypeScript in front of the same checked file, instead of a stricter YAML or a server that runs code. This plan's (2026-12-29).
+    connections.yaml stays YAML and written by hand. This plan's (2026-12-29).
+  not: |-
+    Own React widgets in the configuration folder: a missing widget is built in this repo. The skill text: row sp-render.

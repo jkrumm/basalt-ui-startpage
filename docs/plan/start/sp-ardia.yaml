@@ -1,0 +1,18 @@
+title: "A new tab in Ardia on his MacBook opens his start page"
+name: "Start page in Ardia"
+repo: dotfiles
+needs:
+  - sp-own
+facts:
+  why: |-
+    The owner (2026-12-29): "If you can, you can maybe configure it in my RDA browser [...] on my MacBook". Ardia is the browser he means; it is installed there.
+  what: |-
+    The setting newTabUrl of Ardia on the MacBook, and the place in dotfiles where the MacBook's app settings are kept (Brewfile installs the cask).
+  change: |-
+    Set newTabUrl to the tailnet door `start` (`ardia call settings.set`, over ssh to the MacBook; read settings.schema first) and keep it in the repo the way other app settings are, so a new machine gets it. Note the old value, which was empty. No extension is needed in Ardia.
+  acceptance: |-
+    - A new tab opened in Ardia shows his page with live data; the second one paints from its own store. Close only the tabs the check opened.
+    - With the tailnet away the last page stands and says its age.
+    - `make check` passes.
+  not: |-
+    Google Chrome: row sp-chrome. His default browser and every other Ardia setting.

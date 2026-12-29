@@ -11,7 +11,7 @@ facts:
   what: |-
     README.md, docs/configuration.md, docs/recipes/*.yaml, docs/agents.md.
   change: |-
-    README: the idea and a picture first, then start, first page, agents, new tab. configuration.md is written from the schema. A dozen recipes, each a tested YAML snippet: weather, markets, Hacker News, releases, videos, GitHub, Beszel, Docker behind a proxy, Prometheus node, Uptime Kuma. An honest table against Glance, Homarr and Homepage with what they do better. Use the skill prose.
+    README: the idea and a picture first, then start, first page, agents, new tab. configuration.md is written from the schema and shows the TypeScript form beside the YAML one. A dozen recipes, each a tested YAML snippet: weather, markets, Hacker News, releases, videos, GitHub, Beszel, Docker behind a proxy, Prometheus node, Uptime Kuma. An honest table against Glance, Homarr and Homepage with what they do better. Use the skill prose.
   acceptance: |-
     - A test runs `startpage check` on every snippet in README and recipes.
     - A fresh subagent follows the README alone to a running page with its own app on it; where it stumbled is fixed.

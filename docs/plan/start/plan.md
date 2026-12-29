@@ -14,6 +14,12 @@ decided:
     words: "work as a startpage for new tabs very fast rendered than ore data eventualy loaded in the background. Open flexible agnostic BasaltUI dogfooded back and forth"
   - date: 2026-12-28
     words: "Public repo full factory integration optimal CI and lens the competitors and pland and queue everythign in best decisions and for my needs while remaining open and flexible for everybody else"
+  - date: 2026-12-29
+    words: "we can definitely shut down the old glance page and this cloud for the tunnel stuff and everything for that and the authorization [...] let it be plainly in my Tail scale and yeah, we don't need any authorization user accounts, MCP or by mouse"
+  - date: 2026-12-29
+    words: "I think YAML is a good idea. Maybe something more type safe would also make sense. The agents write it now, so maybe even some TypeScript or some stricter format for YAML."
+  - date: 2026-12-29
+    words: "Maybe we even want a second version with Google Chrome where we then inject my stuff for the for work [...] like my tickets in the Jira board. Or pull requests I maybe have open, or software factory stuff"
 ---
 
 Seven studies read Glance, Homarr, the rest of the field, the owner's data, the sibling repos, the look and the ways to

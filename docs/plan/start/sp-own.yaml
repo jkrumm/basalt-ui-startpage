@@ -9,17 +9,18 @@ needs:
   - sp-src-command
   - sp-history
   - sp-render
+  - sp-typed
 facts:
   why: |-
     His words: "for my needs while remaining open and flexible for everybody else".
   what: |-
-    Two files on the mini in the service's configuration folder, outside this repo. In this repo only what is missing for them.
+    dashboard.ts and connections.yaml on the mini in the service's configuration folder, outside this repo. In this repo only what is missing for them.
   change: |-
-    Build his page with the CLI and the shipped skill alone. Machines: the OpenTelemetry preset. Limits: weekly and five-hour use of his AI accounts from `claude-account usage --json` as a command source, with --allow-commands added in scripts/launch.sh. Apps: Uptime Kuma grouped, and the services with a door from the status address of the apps page. Queue: running, waiting, what needs him, from GET /v1/pulse and /v1/needs of the factory with its read token (that token is refused on /v1/now). Feeds, weather, markets and search as in the page he has today (config/glance.yml in the repo homelab). Links to his other pages. Secrets by reference.
+    Build his page with the CLI and the shipped skill alone. Machines: the OpenTelemetry preset. Limits: weekly and five-hour use of his AI accounts from `claude-account usage --json` as a command source, with --allow-commands added in scripts/launch.sh. Apps: Uptime Kuma grouped, and the services with a door from the status address of the apps page. Queue: running, waiting, what needs him, from GET /v1/pulse and /v1/needs of the factory with its read token (that token is refused on /v1/now). Feeds, weather, markets and search as in the page he has today (config/glance.yml in the repo homelab; row sp-glance removes it, so read its last version in the git history). Links to his other pages. Secrets by reference.
   acceptance: |-
     - Every widget is fresh over his door, and each figure agrees with its source at that minute.
     - A new tab in Chrome paints under 100 ms the second time (median of ten).
-    - Everything his present page shows is there or named as left out with a reason.
+    - Everything his old Glance page showed is there or named as left out with a reason.
     - No name, host or figure of his is in this repo, the commit or the ship note; a picture goes into the Report only.
   decided: |-
     "Subscriptions" means the limits of his AI accounts, as his other pages use the word. No mail, calendar or money here: Argo keeps those. This plan's (2026-12-28).

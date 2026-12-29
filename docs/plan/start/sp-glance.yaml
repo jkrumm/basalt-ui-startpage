@@ -1,17 +1,20 @@
-title: "The old Glance page is switched off once the new one stands"
+title: "The old Glance page is off, with its public address and its sign-in"
+name: "Old Glance page switched off"
 repo: homelab
-needs:
-  - sp-pick
-gates: [{"owner":"Should your old Glance page be switched off now that the new start page runs?","answers":[{"answer":"switch it off","does":"the container and its address go; the file stays in the history of the repo"},{"answer":"keep it","does":"both pages run on, and this row closes"}],"default":"keep it","by":"2027-02-15"}]
 facts:
   why: |-
-    Two start pages show the same things, and one of them would go stale.
+    The owner (2026-12-29): "we can definitely shut down the old glance page and this cloud for the tunnel stuff and everything for that and the authorization and everything". The new page answers in the tailnet alone.
   what: |-
-    docker-compose.yml (the glance service only), Caddyfile, config/glance.yml, uptime-kuma/monitors.yaml, README.md and docs that name it.
+    docker-compose.yml (the glance service, and the depends_on of cloudflared that names it), Caddyfile, config/glance.yml, uptime-kuma/monitors.yaml, Makefile (check reads config/glance.yml), README.md and the docs that name it. At Cloudflare: the tunnel's remote ingress entry, the DNS record and the Access application of this one address.
   change: |-
-    Remove the container, its public address, its monitor and its file, as the repo removes a service. First compare its widgets with the new page once more and name what would be lost. Other services carry `glance.*` labels: leave them, since a changed label recreates the container. AGENTS.md says how an orphaned monitor is deleted.
+    In this order, because the sign-in is what keeps the page closed: first the container and the public address (ingress entry, DNS record of its own if it has one), then the Access application. The tunnel is managed remotely, so config/cloudflared/config.yml changes nothing by itself: read the ingress, take out the one entry, write it back (skill cloudflare). Then the monitors, as AGENTS.md says for an orphan, and the disk-probe folders only if nothing else mounts them. Other services carry `glance.*` labels: leave them, since a changed label recreates the container.
   acceptance: |-
-    - `make verify` passes and no monitor reports the removed service.
+    - The old address answers with neither the page nor a sign-in, asked from outside the tailnet.
+    - The status page and every other address of the tunnel answer as before.
+    - `make check` and `make verify` pass and no monitor reports the removed service.
     - `git grep -i glance` finds only labels of other services, history or other meanings of the word.
+  decided: |-
+    Off now, not after his pick of an arrangement: the owner's word (2026-12-29). The file stays in the git history, and row sp-own reads it there.
+    The tunnel itself stays, because the status page uses it. This plan's (2026-12-29).
   not: |-
-    Any other service.
+    The tunnel, the status page, any other service. If no token may delete the Access application, leave it without an address and file one Errand for that alone.

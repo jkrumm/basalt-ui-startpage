@@ -8,7 +8,7 @@ facts:
   what: |-
     apps/extension: manifest.json, setup page, build script, README part and tests.
   change: |-
-    Manifest V3 with chrome_url_overrides.newtab, the same client packed in, no remote code. The setup page asks for the address of the server and for the host permission of that one origin. The server's guard accepts the extension's origin once it is named in its settings. The build gives a folder to load and a zip.
+    Manifest V3 with chrome_url_overrides.newtab, the same client packed in, no remote code. The setup page asks for the address of the server, which of its pages a new tab opens, and for the host permission of that one origin. The server's guard accepts the extension's origin once it is named in its settings. The build gives a folder to load and a zip.
   acceptance: |-
     - A browser test loads the unpacked extension, opens a new tab twice and finds the last page under 100 ms with the server stopped.
     - The manifest asks for no permission but storage and the optional host.
