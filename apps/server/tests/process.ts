@@ -37,7 +37,7 @@ export async function startServer({ folder: named = true } = {}) {
       void (async () => {
         while (!(await output.read()).done);
       })()
-      return { url, folder, stop }
+      return { url, folder, state: join(root, 'state'), stop }
     }
     const { value, done } = await output.read()
     if (done) {

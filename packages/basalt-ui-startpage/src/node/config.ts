@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
@@ -20,6 +19,7 @@ import type {
   Problem,
   Registry,
 } from '../core/index.ts'
+import { revisionOf } from './history.ts'
 import { findingProblem, parseYaml } from './yaml-problems.ts'
 import type { YamlFile } from './yaml-problems.ts'
 
@@ -27,6 +27,8 @@ import type { YamlFile } from './yaml-problems.ts'
 export interface Config {
   /** The revision of dashboard.yaml. */
   readonly rev: string
+  /** dashboard.yaml as it was read. */
+  readonly text: string
   readonly dashboard: Dashboard
   /** With the secrets filled in: never log it, send it or put it into a message. */
   readonly connections: Connections
@@ -218,8 +220,10 @@ export async function parseConfig(
   if (problems.length > 0 || !dashboard.data || !filled || typeof text !== 'string') {
     return { config: undefined, problems }
   }
-  const rev = createHash('sha256').update(text).digest('hex').slice(0, 12)
-  return { config: { rev, dashboard: dashboard.data, connections: filled }, problems: [] }
+  return {
+    config: { rev: revisionOf(text), text, dashboard: dashboard.data, connections: filled },
+    problems: [],
+  }
 }
 
 export async function loadConfig(folder: string, options: LoadOptions): Promise<LoadResult> {

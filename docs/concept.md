@@ -185,8 +185,17 @@ else at `STARTPAGE_HOST` and `PORT`, and a server that is away is not an error. 
 loopback and to the names in `STARTPAGE_HOST` and `STARTPAGE_ALLOWED_HOSTS`. `check` and `show` read no secret of `connections.yaml`;
 `check --live` reads them.
 
-A write keeps comments and the formatting of lines it does not touch. The server reloads on a change; an invalid file keeps the
-last good page and says so on it.
+A patch changes the page safely and reversibly: it is a JSON list of `add`, `set`, `move`, `remove` on a `source`,
+`page`, `section` or `widget` by id (`startpage apply --help` shows each). It splices the text, keeping comments and
+formatting of untouched lines; comments directly above a list entry move or leave with it. A splice that would mean
+anything else, or a result with a problem, is refused. The write is an atomic rename, one writer at a time, and
+`connections.yaml` is never written. The server reloads on a change; an invalid file keeps the last good page and says so
+on it.
+
+Every accepted version of `dashboard.yaml` is kept under `history/` in the state folder, one history per page folder, 200
+at most, never in anybody's git. `apply` and `undo` keep what they write and what they found, and a running server keeps
+the edits made by hand. `undo` writes an earlier version as a new one, and running it again goes one further back. A file
+with problems that it replaces is set aside as `dashboard.yaml.replaced`.
 
 ## Security
 

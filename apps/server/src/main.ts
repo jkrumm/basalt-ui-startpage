@@ -7,7 +7,7 @@
 import { createLifecycle, drainListener } from 'basalt-server/lifecycle'
 import { createLog } from 'basalt-server/telemetry'
 import { createRegistry, widgets } from 'basalt-ui-startpage/core'
-import { guardedFetch, sourcesOf } from 'basalt-ui-startpage/node'
+import { guardedFetch, keepHandEdit, sourcesOf } from 'basalt-ui-startpage/node'
 import { join } from 'node:path'
 import { parseEnv } from './core/env.ts'
 import { followFiles } from './files.ts'
@@ -68,6 +68,10 @@ const files = await lifecycle.boot('files', () =>
     env: process.env,
     now: () => new Date(),
     load: page.load,
+    keep: (text) =>
+      void keepHandEdit(env.folder, env.stateFolder, text).catch((error: unknown) =>
+        log.error('the version could not be kept', { error }),
+      ),
     report: ({ file, line, message }) => log.warn(`${file}${line ? `:${line}` : ''}: ${message}`),
   }),
 )

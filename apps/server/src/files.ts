@@ -26,6 +26,8 @@ export async function followFiles(options: {
   readonly env: Readonly<Record<string, string | undefined>>
   readonly now: () => Date
   readonly load: (page: LoadedPage) => void
+  /** Each accepted text of dashboard.yaml, so an edit by hand can be taken back. */
+  readonly keep: (text: string) => void
   /** Each problem of a version that was loaded; none holds a secret. */
   readonly report: (problem: Problem) => void
 }): Promise<ConfigWatch> {
@@ -33,6 +35,7 @@ export async function followFiles(options: {
   function apply(state: ConfigState): void {
     if (!state.empty) state.problems.forEach(options.report)
     options.load(pageOf(state, now()))
+    if (state.config !== undefined && state.problems.length === 0) options.keep(state.config.text)
   }
   const watch = await watchConfig(folder, { registry, env, onChange: apply })
   apply(watch.state())

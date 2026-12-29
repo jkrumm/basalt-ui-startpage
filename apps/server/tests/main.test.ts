@@ -45,6 +45,21 @@ test('a folder is read, its source fetched and a change of the file taken', asyn
   expect(broken).toContain('"file":"dashboard.yaml"')
 })
 
+test('an edit by hand is kept as a version', async () => {
+  const server = await startServer()
+  stops.push(server.stop)
+  const kept = async () => {
+    const found = new Bun.Glob('history/*/*-hand.yaml').scan({ cwd: server.state, absolute: true })
+    const paths = await Array.fromAsync(found).catch(() => [])
+    return Promise.all(paths.toSorted().map((path) => Bun.file(path).text()))
+  }
+  await writeDashboard(server.folder, upstream.url.href, 'Work')
+  await until(kept, (texts) => texts.some((text) => text.includes('title: Work')))
+  await writeDashboard(server.folder, upstream.url.href, 'Chores')
+  const texts = await until(kept, (all) => all.length === 2)
+  expect(texts.map((text) => /title: (\w+)/.exec(text)?.[1])).toEqual(['Work', 'Chores'])
+})
+
 test('without a folder the invented page is served', async () => {
   const server = await startServer({ folder: false })
   stops.push(server.stop)

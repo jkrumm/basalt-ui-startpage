@@ -2,8 +2,13 @@
 import { MIN_TOKEN_LENGTH } from 'basalt-server/elysia'
 import { parseEnv as parseVariables } from 'basalt-server/env'
 import { parseOtlpHeaders } from 'basalt-server/telemetry'
-import { configFolder, DEFAULT_HOST, DEFAULT_PORT, LOOPBACK } from 'basalt-ui-startpage/node'
-import { join } from 'node:path'
+import {
+  configFolder,
+  DEFAULT_HOST,
+  DEFAULT_PORT,
+  LOOPBACK,
+  stateFolder,
+} from 'basalt-ui-startpage/node'
 import { z } from 'zod'
 
 export type Env = {
@@ -50,9 +55,6 @@ const schema = z.object({
     .regex(/^[A-Za-z0-9._~-]+$/, 'must hold letters, digits and . _ ~ - only')
     .optional(),
   STARTPAGE_ALLOWED_HOSTS: hosts.default([]),
-  STARTPAGE_STATE_DIR: z.string().optional(),
-  XDG_STATE_HOME: z.string().optional(),
-  HOME: z.string().optional(),
   PORT: z.coerce.number().int().min(0).max(65_535).default(DEFAULT_PORT),
   APP_ENV: z.enum(['prod', 'dev']).default('dev'),
   GIT_SHA: z.string().default('unknown'),
@@ -66,14 +68,13 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
   if (env.STARTPAGE_TOKEN === undefined && !LOOPBACK.test(env.STARTPAGE_HOST)) {
     throw new Error('STARTPAGE_TOKEN: needed when STARTPAGE_HOST is not a loopback address')
   }
-  const states = env.XDG_STATE_HOME ?? join(env.HOME ?? '.', '.local', 'state')
   return {
     port: env.PORT,
     host: env.STARTPAGE_HOST,
     token: env.STARTPAGE_TOKEN,
     allowedHosts: env.STARTPAGE_ALLOWED_HOSTS,
     folder: configFolder(source),
-    stateFolder: env.STARTPAGE_STATE_DIR ?? join(states, 'basalt-startpage'),
+    stateFolder: stateFolder(source),
     appEnv: env.APP_ENV,
     version: env.GIT_SHA,
     otlpEndpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT,

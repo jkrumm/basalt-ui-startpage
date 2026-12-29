@@ -3,7 +3,7 @@ import { folder, removeFolders, startpage } from './bin.ts'
 
 afterAll(removeFolders)
 
-const VERBS = ['schema', 'list', 'show', 'check']
+const VERBS = ['schema', 'list', 'show', 'check', 'apply', 'history', 'undo']
 
 test('help on stdout, under 2 KB for each verb', async () => {
   for (const args of [['--help'], ...VERBS.map((verb) => [verb, '--help'])]) {
@@ -35,7 +35,8 @@ test('wrong usage is exit 2 with a JSON error on stderr and nothing on stdout', 
 })
 
 describe('every verb answers --format json with one JSON document', () => {
-  test.each(VERBS)('%s', async (verb) => {
+  // apply and undo need something to change: apply.test.ts has them.
+  test.each(['schema', 'list', 'show', 'check', 'history'])('%s', async (verb) => {
     const env = { STARTPAGE_DIR: await folder(), PORT: '1' }
     const { stdout, stderr } = await startpage([verb, '--format', 'json'], env)
     expect(stderr).toBe('')
