@@ -1,6 +1,8 @@
 title: "The server collects on its own clock and answers at once, also after a restart"
 needs:
   - sp-contract
+issue: 12673
+outcome: done
 facts:
   why: |-
     Glance lets a new tab wait for its slowest source. Here no request may wait for an upstream.
