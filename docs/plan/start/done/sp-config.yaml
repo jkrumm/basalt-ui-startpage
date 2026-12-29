@@ -1,6 +1,8 @@
 title: "A changed file is live in a second, and a broken one never takes the page down"
 needs:
   - sp-contract
+issue: 12674
+outcome: done
 facts:
   why: |-
     Agents and he edit the file by hand; a typo must cost a message, not the page.
