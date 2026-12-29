@@ -1,0 +1,523 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Basalt Startpage: dashboard.yaml and connections.yaml",
+  "anyOf": [
+    {
+      "title": "dashboard.yaml",
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "type": "string",
+          "const": "startpage/v1",
+          "description": "The version of the file format"
+        },
+        "sources": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The source type"
+              },
+              "use": {
+                "description": "A connection of connections.yaml",
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]*$"
+              },
+              "every": {
+                "description": "How often it is read",
+                "type": "string",
+                "pattern": "^[1-9]\\d{0,5}[smhd]$"
+              },
+              "timeout": {
+                "description": "How long one read may take, 5s if left out",
+                "type": "string",
+                "pattern": "^[1-9]\\d{0,5}[smhd]$"
+              },
+              "staleAfter": {
+                "description": "The age from which the page says how old the data is, three times every if left out",
+                "type": "string",
+                "pattern": "^[1-9]\\d{0,5}[smhd]$"
+              },
+              "shape": {
+                "description": "Needed when the type can fill several shapes",
+                "type": "string",
+                "enum": [
+                  "status",
+                  "machine",
+                  "meter",
+                  "stat",
+                  "list"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": {}
+          },
+          "description": "What the server reads, by id"
+        },
+        "pages": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                "description": "Unique in the file among pages"
+              },
+              "title": {
+                "description": "The name of the page",
+                "type": "string",
+                "minLength": 1
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                      "description": "Unique in the file among sections"
+                    },
+                    "title": {
+                      "description": "The heading of the section",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "span": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 12,
+                      "description": "Columns of twelve"
+                    },
+                    "widgets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                            "description": "Unique in the file among widgets"
+                          },
+                          "type": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The widget type"
+                          },
+                          "source": {
+                            "description": "A source of this file",
+                            "type": "string",
+                            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+                          },
+                          "title": {
+                            "description": "The heading of the widget",
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "link": {
+                            "description": "Where the widget as a whole leads",
+                            "type": "string",
+                            "pattern": "^[Hh][Tt][Tt][Pp][Ss]?:\\/\\/[^\\s/?#]+\\S*$"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type"
+                        ],
+                        "additionalProperties": {},
+                        "allOf": [
+                          {
+                            "if": {
+                              "properties": {
+                                "type": {
+                                  "const": "apps"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "pinned": {
+                                  "default": [],
+                                  "description": "Item ids a phone shows first, in this order",
+                                  "maxItems": 8,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "type": {
+                                  "const": "figures"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "series": {
+                                  "default": false,
+                                  "description": "Draw the last values beside each figure",
+                                  "type": "boolean"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "type": {
+                                  "const": "list"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "limit": {
+                                  "description": "The most items drawn",
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "type": {
+                                  "const": "feed"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "limit": {
+                                  "description": "The most items drawn",
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "images": {
+                                  "default": false,
+                                  "description": "Draw the picture of an entry",
+                                  "type": "boolean"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "type": {
+                                  "const": "search"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "engine": {
+                                  "default": "https://duckduckgo.com/?q={query}",
+                                  "description": "Where a search goes that matches nothing on the page",
+                                  "type": "string",
+                                  "pattern": "^https?:\\/\\/[^\\s/?#{}]+[/?#]\\S*\\{query\\}\\S*$"
+                                },
+                                "bangs": {
+                                  "default": {},
+                                  "description": "Short word to address: with docs here, \"!docs grid\" searches there",
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string",
+                                    "pattern": "^[^\\s!]+$"
+                                  },
+                                  "additionalProperties": {
+                                    "type": "string",
+                                    "pattern": "^https?:\\/\\/[^\\s/?#{}]+[/?#]\\S*\\{query\\}\\S*$"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "type": {
+                                  "const": "links"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "items": {
+                                  "minItems": 1,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "link": {
+                                        "type": "string",
+                                        "pattern": "^[Hh][Tt][Tt][Pp][Ss]?:\\/\\/[^\\s/?#]+\\S*$"
+                                      },
+                                      "icon": {
+                                        "type": "string",
+                                        "pattern": "^[a-z0-9][a-z0-9-]*$"
+                                      },
+                                      "group": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "label",
+                                      "link"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "type": {
+                                  "const": "clock"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "zones": {
+                                  "default": [],
+                                  "description": "Further time zones",
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "zone": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "label",
+                                      "zone"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "description": "In reading order"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "span",
+                    "widgets"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "In reading order"
+              }
+            },
+            "required": [
+              "id",
+              "sections"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The first one opens"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "sources",
+        "pages"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "title": "connections.yaml",
+      "type": "object",
+      "properties": {
+        "apiVersion": {
+          "type": "string",
+          "const": "startpage/v1",
+          "description": "The version of the file format"
+        },
+        "connections": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "http",
+                      "uptime-kuma",
+                      "prometheus",
+                      "clickhouse"
+                    ],
+                    "description": "What answers at url"
+                  },
+                  "url": {
+                    "type": "string",
+                    "pattern": "^https?:\\/\\/[^\\s/?#@]+([/?#]\\S*)?$",
+                    "description": "The address every path of a source is joined to"
+                  },
+                  "auth": {
+                    "type": "object",
+                    "properties": {
+                      "basic": {
+                        "type": "object",
+                        "properties": {
+                          "user": {
+                            "type": "string"
+                          },
+                          "password": {
+                            "type": "string",
+                            "pattern": "^\\$\\{(env:[A-Za-z_][A-Za-z0-9_]*|file:\\/[^}]+)\\}$",
+                            "description": "A secret by reference: ${env:NAME} or ${file:/path}"
+                          }
+                        },
+                        "required": [
+                          "user",
+                          "password"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "bearer": {
+                        "type": "string",
+                        "pattern": "^\\$\\{(env:[A-Za-z_][A-Za-z0-9_]*|file:\\/[^}]+)\\}$",
+                        "description": "A secret by reference: ${env:NAME} or ${file:/path}"
+                      },
+                      "header": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "value": {
+                            "type": "string",
+                            "pattern": "^\\$\\{(env:[A-Za-z_][A-Za-z0-9_]*|file:\\/[^}]+)\\}$",
+                            "description": "A secret by reference: ${env:NAME} or ${file:/path}"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Sent to the origin of url and nowhere else"
+                  }
+                },
+                "required": [
+                  "type",
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "const": "command",
+                    "description": "A program the server runs"
+                  },
+                  "command": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Program and arguments; no shell reads them"
+                  },
+                  "env": {
+                    "description": "A value may be a secret by reference",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "command"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "description": "By name, which a source gives in use"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "connections"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

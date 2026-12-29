@@ -15,7 +15,7 @@ export const idSchema = z
   .string()
   .regex(/^[a-z0-9][a-z0-9_-]*$/, 'must be lower case letters, digits, - and _')
 
-const apiVersion = z.literal(API_VERSION)
+const apiVersion = z.literal(API_VERSION).describe('The version of the file format')
 const text = z.string().min(1)
 
 // --- connections.yaml
@@ -41,7 +41,7 @@ const authSchema = z
   .describe('Sent to the origin of url and nowhere else')
 
 const originConnectionSchema = z.strictObject({
-  type: z.enum(['http', 'uptime-kuma', 'prometheus', 'clickhouse']),
+  type: z.enum(['http', 'uptime-kuma', 'prometheus', 'clickhouse']).describe('What answers at url'),
   url: z
     .string()
     .regex(
@@ -53,7 +53,7 @@ const originConnectionSchema = z.strictObject({
 })
 
 const commandConnectionSchema = z.strictObject({
-  type: z.literal('command'),
+  type: z.literal('command').describe('A program the server runs'),
   command: z.array(z.string()).min(1).describe('Program and arguments; no shell reads them'),
   env: z.record(z.string(), z.string()).optional().describe('A value may be a secret by reference'),
 })
@@ -67,7 +67,9 @@ export type ConnectionType = Connection['type']
 
 export const connectionsSchema = z.strictObject({
   apiVersion,
-  connections: z.record(idSchema, connectionSchema),
+  connections: z
+    .record(idSchema, connectionSchema)
+    .describe('By name, which a source gives in use'),
 })
 export type Connections = z.infer<typeof connectionsSchema>
 
@@ -104,10 +106,10 @@ export const sourceConfigSchema = z.looseObject(sourceKeys)
 export type SourceConfig = z.infer<typeof sourceConfigSchema>
 
 const widgetKeys = {
-  id: idSchema,
+  id: idSchema.describe('Unique in the file among widgets'),
   type: text.describe('The widget type'),
   source: idSchema.optional().describe('A source of this file'),
-  title: text.optional(),
+  title: text.optional().describe('The heading of the widget'),
   link: webLinkSchema.optional().describe('Where the widget as a whole leads'),
 }
 export const WIDGET_KEYS = Object.keys(widgetKeys)
@@ -115,25 +117,25 @@ export const widgetConfigSchema = z.looseObject(widgetKeys)
 export type WidgetConfig = z.infer<typeof widgetConfigSchema>
 
 export const sectionSchema = z.strictObject({
-  id: idSchema,
-  title: text.optional(),
+  id: idSchema.describe('Unique in the file among sections'),
+  title: text.optional().describe('The heading of the section'),
   // checkPage reports a span over twelve, with its hint; the maximum here is for the editor.
   span: z.int().positive().meta({ maximum: COLUMNS }).describe('Columns of twelve'),
-  widgets: z.array(widgetConfigSchema),
+  widgets: z.array(widgetConfigSchema).describe('In reading order'),
 })
 export type Section = z.infer<typeof sectionSchema>
 
 export const pageSchema = z.strictObject({
-  id: idSchema,
-  title: text.optional(),
+  id: idSchema.describe('Unique in the file among pages'),
+  title: text.optional().describe('The name of the page'),
   sections: z.array(sectionSchema).describe('In reading order'),
 })
 export type Page = z.infer<typeof pageSchema>
 
 export const dashboardSchema = z.strictObject({
   apiVersion,
-  sources: z.record(idSchema, sourceConfigSchema),
-  pages: z.array(pageSchema).min(1),
+  sources: z.record(idSchema, sourceConfigSchema).describe('What the server reads, by id'),
+  pages: z.array(pageSchema).min(1).describe('The first one opens'),
 })
 export type Dashboard = z.infer<typeof dashboardSchema>
 

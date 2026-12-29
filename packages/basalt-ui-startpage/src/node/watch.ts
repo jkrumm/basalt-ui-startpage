@@ -1,0 +1,77 @@
+import { DASHBOARD_FILE } from '../core/index.ts'
+import type { Problem } from '../core/index.ts'
+import { parseConfig, readConfigTexts } from './config.ts'
+import type { Config, LoadOptions } from './config.ts'
+
+export interface ConfigState {
+  /** The last version without a problem; undefined while there never was one. */
+  readonly config: Config | undefined
+  /** What is wrong with the files as they are now. */
+  readonly problems: readonly Problem[]
+}
+
+export interface ConfigWatch {
+  state(): ConfigState
+  close(): void
+}
+
+/** Half of the second a change may take: a new text is loaded when it reads the same twice. */
+const INTERVAL_MS = 250
+
+/**
+ * Loads the folder and keeps it loaded. It reads the two files on a timer and listens to no file events: an atomic
+ * rename, a linked file and a folder made later all look the same to a read.
+ */
+export async function watchConfig(
+  folder: string,
+  {
+    onChange,
+    interval = INTERVAL_MS,
+    ...options
+  }: LoadOptions & { onChange?: (state: ConfigState) => void; interval?: number },
+): Promise<ConfigWatch> {
+  let state: ConfigState = { config: undefined, problems: [] }
+  let loaded = ''
+  let seen = ''
+  let closed = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  async function read(settled: boolean): Promise<boolean> {
+    const texts = await readConfigTexts(folder)
+    const version = JSON.stringify(Object.entries(texts))
+    const stable = settled || version === seen
+    seen = version
+    if (version === loaded || !stable) return false
+    loaded = version
+    try {
+      const { config, problems } = await parseConfig(texts, options)
+      state = { config: config ?? state.config, problems }
+    } catch {
+      // The error may quote a file, so none of it is kept.
+      const problem = { file: DASHBOARD_FILE, message: 'the files could not be loaded' } as const
+      state = { config: state.config, problems: [problem] }
+    }
+    return true
+  }
+
+  function schedule(): void {
+    if (closed) return
+    timer = setTimeout(() => void tick(), interval)
+  }
+
+  async function tick(): Promise<void> {
+    const changed = await read(false)
+    schedule()
+    if (changed && !closed) onChange?.(state)
+  }
+
+  await read(true)
+  schedule()
+  return {
+    state: () => state,
+    close() {
+      closed = true
+      clearTimeout(timer)
+    },
+  }
+}

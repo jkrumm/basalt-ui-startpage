@@ -125,6 +125,18 @@ const CASES: Record<
       ['pages', 0, 'sections', 1, 'widgets', 0, 'id'],
     ],
   ],
+  'invalid-key': [
+    [
+      'a bang with a space',
+      (d) =>
+        (d.pages[0]!.sections[0]!.widgets[0] = {
+          id: 'search',
+          type: 'search',
+          bangs: { 'a b': 'https://example.com/{query}' },
+        }),
+      [...firstWidget, 'bangs', 'a b'],
+    ],
+  ],
   'invalid-value': [
     ['a source setting', (d) => (d.sources['jobs']!['path'] = 5), ['sources', 'jobs', 'path']],
     [

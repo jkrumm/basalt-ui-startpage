@@ -35,7 +35,7 @@ connections:
 
 ```yaml
 # dashboard.yaml
-# yaml-language-server: $schema=./schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jkrumm/basalt-ui-startpage/master/packages/basalt-ui-startpage/schema/startpage.schema.json
 apiVersion: startpage/v1
 sources:
   apps: { type: uptime-kuma, use: kuma, every: 60s }
@@ -65,6 +65,8 @@ section and widget has an `id`, unique in the file among its kind, so a patch ca
 A source also takes `timeout` and `staleAfter` (three times `every` if left out), a widget `title` and `link`. The other keys are
 the settings of its type; a key the type does not know is an error. `auth` is one of `basic`, `bearer` and `header`, and its secret
 is always written `${env:NAME}` or `${file:/path}`. The schemas are in `packages/basalt-ui-startpage/src/core`.
+
+Editors get the JSON Schema of both config files from `packages/basalt-ui-startpage/schema/startpage.schema.json`, which is written from the schemas in code. The server reads both files every quarter second and takes a new version once it reads the same twice. A folder without `connections.yaml` has no connections.
 
 ## Sources and widgets
 

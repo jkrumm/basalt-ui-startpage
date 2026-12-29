@@ -18,12 +18,15 @@
     "./core": "./src/core/index.ts",
     "./node": "./src/node/index.ts",
     "./react": "./src/react/index.ts",
-    "./styles.css": "./src/react/styles.css"
+    "./styles.css": "./src/react/styles.css",
+    "./schema.json": "./schema/startpage.schema.json"
   },
   "scripts": {
+    "schema": "bun scripts/generate-schema.ts",
     "typecheck": "bun check --no-script && bun check --no-script -p tsconfig.core.json"
   },
   "dependencies": {
+    "yaml": "2.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

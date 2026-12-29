@@ -1,1 +1,6 @@
+export { loadConfig, parseConfig, readConfigTexts } from './config.ts'
+export type { Config, ConfigTexts, FileText, LoadOptions, LoadResult } from './config.ts'
 export { configFolder } from './folder.ts'
+export { configJsonSchema } from './json-schema.ts'
+export { watchConfig } from './watch.ts'
+export type { ConfigState, ConfigWatch } from './watch.ts'

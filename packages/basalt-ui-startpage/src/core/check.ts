@@ -39,6 +39,7 @@ function byType<D extends { readonly type: string }>(
 
 export type FindingKind =
   | 'invalid-value'
+  | 'invalid-key'
   | 'unknown-key'
   | 'missing-key'
   | 'unknown-type'
@@ -79,6 +80,10 @@ export function schemaFindings(
         path: [...path, key],
         message: `unknown key: ${key}`,
       }))
+    }
+    if (issue.code === 'invalid_key') {
+      const message = `invalid key: ${issue.issues[0]?.message ?? issue.message}`
+      return [{ kind: 'invalid-key', file, path, message }]
     }
     if (holds(input, keys)) return [{ kind: 'invalid-value', file, path, message: issue.message }]
     const message = `missing key: ${keys.at(-1)}`

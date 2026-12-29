@@ -11,6 +11,7 @@
     "apps/web/src/tokens.css",
     "apps/web/src/basalt.tokens.css",
     ".oxlintrc.basalt.json",
-    ".stylelintrc.basalt.json"
+    ".stylelintrc.basalt.json",
+    "packages/basalt-ui-startpage/schema/**"
   ]
 }
