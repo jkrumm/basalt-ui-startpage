@@ -76,6 +76,7 @@
         "startpage": "./src/cli/main.ts",
       },
       "dependencies": {
+        "@jmespath-community/jmespath": "1.6.0",
         "yaml": "2.9.1",
         "zod": "4.6.7",
       },
@@ -143,6 +144,8 @@
     "@floating-ui/utils": ["@floating-ui/utils@0.2.13", "", {}, "sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg=="],
 
     "@headless-tree/core": ["@headless-tree/core@1.8.1", "", {}, "sha512-SdHt9wuKpdenb4HT3d07alT3lor/8qStUNnCx1uw9z4ATghfnpC6JkpBeziWWtB7r/d0DC04oVcrVS/aq17h2Q=="],
+
+    "@jmespath-community/jmespath": ["@jmespath-community/jmespath@1.6.0", "", { "bin": { "jp": "dist/cli.mjs" } }, "sha512-SJr6Iy2nErKvR5s8evC9APNU0fjaMvBHZubRVjHka29fdxW+9L+mPdWWW2jQTWxF6Yd/hJPYFtt/EsjWobdS9g=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 

@@ -87,6 +87,11 @@ Source types: `http` (JSON, mapped with JMESPath), `file`, `feed` (RSS and Atom)
 `prometheus`, `clickhouse` (OpenTelemetry tables) and `command` (off unless the server starts with `--allow-commands`;
 an argument list, no shell, defined in `connections.yaml`). Widgets with no source: `search`, `links`, `clock`.
 
+`http` takes `path`, `query`, `method` (`GET` or `POST`), `body` and `map`; `file` takes `path` (absolute or `~/…`) and `map`,
+and reads only a file that holds an object or a list. A `map` gives the list of items, a key that comes out `null` is left
+out, and a map that misses names the keys the answer has at that place, never a value. The types are listed in
+`packages/basalt-ui-startpage/src/node/sources/index.ts`.
+
 `series` is a short run of past values, there only when a widget draws it: `uptime` always, `figures` with `series: true`.
 `apps` takes `pinned`, the ids a phone shows first. `search` takes `engine` and `bangs`, addresses with `{query}` in them.
 
@@ -144,7 +149,10 @@ last good page and says so on it.
 - `Host` and `Origin` are checked on loopback too. A name beside the loopback ones is listed in
   `STARTPAGE_ALLOWED_HOSTS`, comma separated, and an `Origin` has to be the host of the request.
 - A secret is a reference and is only sent to the origin of its connection. Redirects to another origin are refused.
-- Private addresses are normal targets; link-local and cloud metadata addresses are refused. A body is at most 10 MB.
+- A source reaches the network through `guardedFetch` alone: a path on its connection, or a full address on a public
+  origin it declares in `dashboard.yaml`, which gets no auth and may not be private.
+- Private addresses are normal targets of a connection; link-local and cloud metadata addresses are refused. The request
+  connects to an address that was checked. A body is at most 10 MB unpacked, and a request ends after 60 s at the latest.
 - Text from upstreams is drawn as text. A link is http or https. No HTML, no scripts in the configuration.
 
 ## The first screen
