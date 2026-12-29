@@ -1,6 +1,8 @@
 title: "Any JSON address or file fills a widget by a mapping, and a secret never leaves its origin"
 needs:
   - sp-contract
+issue: 12675
+outcome: done
 facts:
   why: |-
     One general source replaces most integrations: in public Glance files its counterpart is used seven times more than extensions.
