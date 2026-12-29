@@ -1,1 +1,8 @@
 export { PageLink } from './page-link.tsx'
+export { AppsWidget, type AppsProps } from './widgets/apps.tsx'
+export { FiguresWidget, type FiguresProps } from './widgets/figures.tsx'
+export type { WidgetProps } from './widgets/frame.tsx'
+export { LimitsWidget, tightestFirst, type LimitsProps } from './widgets/limits.tsx'
+export { ListWidget, type ListProps } from './widgets/list.tsx'
+export { MachinesWidget, type MachinesProps } from './widgets/machines.tsx'
+export { UptimeWidget, type UptimeProps } from './widgets/uptime.tsx'

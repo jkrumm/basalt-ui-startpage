@@ -18,8 +18,11 @@ Run `make check` (everything) or `make check-fast` (no web build) bare, never un
 the test and build steps take their own slots. CI's `check.yml` runs `make check`. No step of it starts a browser.
 `make build` fails when the client's first load is over its byte bar (`apps/web/scripts/first-load.ts`). After a change
 of what the client paints, stores or caches, or of how the server starts or serves it, run `make browser` (a Chrome on this machine; `SHOT_DIR=<dir>` keeps frames).
-`apps/web` takes only types from `core`: its schemas are too large for the first load.
+`apps/web` takes only types from `core`: its schemas are too large for the first load. `gallery.tsx` is outside the client
+build and reads the seed.
 `basalt-public-scan` is part of it and reads tracked files only.
+Widgets are shot from `apps/web/gallery.html` (every widget from the seed, `?state=loading|stale|error|empty`): in `apps/web`,
+`bun run gallery`, then `basalt-ui shot "/gallery.html" --dist dist-gallery --out .basalt/shots/<round>`.
 
 ## Deploy
 

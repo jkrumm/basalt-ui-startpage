@@ -3,10 +3,19 @@ import type { ReactElement, ReactNode } from 'react'
 import { isWebLink } from '../core/link.ts'
 
 /** A link from the configuration or an upstream: anything but http and https stays text. */
-export function PageLink({ href, children }: { href: string; children: ReactNode }): ReactElement {
-  if (!isWebLink(href)) return <span>{children}</span>
+export function PageLink({
+  href,
+  className,
+  children,
+}: {
+  href: string
+  /** Truncation goes on the link itself: a box around it would cut its focus ring. */
+  className?: string
+  children: ReactNode
+}): ReactElement {
+  if (!isWebLink(href)) return <span className={className}>{children}</span>
   return (
-    <a href={href} rel="noreferrer">
+    <a href={href} rel="noreferrer" className={className}>
       {children}
     </a>
   )
