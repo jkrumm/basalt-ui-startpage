@@ -1,6 +1,8 @@
 title: "The start page runs on the mini and every ship reaches it"
 needs:
   - sp-serve
+issue: 12784
+outcome: done
 facts:
   why: |-
     He uses it from his own machine first; what is not deployed is not finished.
