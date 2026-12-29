@@ -1,6 +1,8 @@
 title: "Machines and error counts come from OpenTelemetry data in ClickHouse"
 needs:
   - sp-src-http
+issue: 12769
+outcome: done
 facts:
   why: |-
     His machines already report through OpenTelemetry into ClickStack, so no further agent is needed.
