@@ -1,9 +1,11 @@
 title: "The whole page stands at every width as the concept draws it"
-seat: {"role":"lead","moveUp":true}
+seat: { "role": "lead", "moveUp": true }
 needs:
   - sp-widgets-ops
   - sp-widgets-start
   - sp-collector
+issue: 12814
+outcome: done
 facts:
   why: |-
     His words: "amazing compact and beautiful overview". He rejects a page that is crowded, wastes a wide screen, or puts frames in frames.
