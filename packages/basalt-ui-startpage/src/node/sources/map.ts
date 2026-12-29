@@ -4,26 +4,12 @@
  */
 import { compile, TreeInterpreter } from '@jmespath-community/jmespath'
 import type { ExpressionNode, JSONValue } from '@jmespath-community/jmespath'
-import { z } from 'zod'
 import { dataSchemas } from '../../core/index.ts'
 import type { Shape, ShapeItem } from '../../core/index.ts'
 
 const LIMITS = { timeoutMs: 2000, maxOutputSize: 100_000 }
 const KEYS_SHOWN = 20
 const KEY_LENGTH = 40
-
-/** A `map` setting: an expression that can be read. */
-export const mapSchema = z
-  .string()
-  .min(1)
-  .superRefine((expression, context) => {
-    try {
-      compile(expression)
-    } catch {
-      context.addIssue({ code: 'custom', message: 'is not a JMESPath expression' })
-    }
-  })
-  .describe('A JMESPath expression from the JSON to the list of items')
 
 function run(node: ExpressionNode, value: unknown): unknown {
   return TreeInterpreter.search(node, value as JSONValue, LIMITS)

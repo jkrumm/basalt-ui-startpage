@@ -15,6 +15,7 @@
   },
   "type": "module",
   "exports": {
+    "./config": "./src/core/define.ts",
     "./core": "./src/core/index.ts",
     "./node": "./src/node/index.ts",
     "./react": "./src/react/index.ts",

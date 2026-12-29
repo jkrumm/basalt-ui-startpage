@@ -1,56 +1,15 @@
 /** Whether declared addresses answer, and how fast: for a page without a monitor. */
-import { z } from 'zod'
-import {
-  defineSource,
-  durationMs,
-  durationSchema,
-  iconSchema,
-  idSchema,
-  isWebLink,
-  webLinkSchema,
-} from '../../core/index.ts'
+import type { z } from 'zod'
+import { defineSource, durationMs } from '../../core/index.ts'
 import type { GuardedHttp, StatusItem } from '../../core/index.ts'
 import { Refused } from '../guarded-fetch.ts'
-
-const target = z.strictObject({
-  id: idSchema.describe('Unique in this source'),
-  label: z.string().min(1).optional().describe('The id if left out'),
-  url: z
-    .string()
-    .refine(
-      (url) => url.startsWith('/') || (isWebLink(url) && URL.canParse(url)),
-      'must be a path on the connection or a full http or https address',
-    )
-    .describe('A path on the connection of use, or a full public address'),
-  expect: z
-    .int()
-    .min(100)
-    .max(599)
-    .optional()
-    .describe('The one status that is up; left out, any below 400 is'),
-  link: webLinkSchema.optional().describe('Where the item leads, url if that is a full address'),
-  group: z.string().min(1).optional(),
-  icon: iconSchema.optional(),
-})
-
-const settings = z.object({
-  targets: z
-    .array(target)
-    .min(1)
-    .max(50)
-    .refine((targets) => new Set(targets.map(({ id }) => id)).size === targets.length, {
-      message: 'two targets have one id',
-    }),
-  within: durationSchema
-    .default('4s')
-    .describe('An address that takes longer is down; keep it under the timeout of the source'),
-})
+import { probeSettings, probeTarget, sourceSpecs } from '../../core/sources.ts'
 
 const isFull = (url: string) => !url.startsWith('/')
 
 async function probe(
   http: GuardedHttp,
-  { id, label, url, expect, link, group, icon }: z.output<typeof target>,
+  { id, label, url, expect, link, group, icon }: z.output<typeof probeTarget>,
   within: number,
 ): Promise<StatusItem & { refused?: Refused }> {
   const to = link ?? (isFull(url) ? url : undefined)
@@ -79,9 +38,9 @@ async function probe(
 
 export const probeSource = defineSource({
   type: 'probe',
-  shapes: ['status'],
+  shapes: sourceSpecs.probe.shapes,
   connection: { types: ['http'], optional: true },
-  settings,
+  settings: probeSettings,
   every: '60s',
   origins: ({ targets }) =>
     targets.filter(({ url }) => isFull(url)).map(({ url }) => new URL(url).origin),

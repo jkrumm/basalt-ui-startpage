@@ -9,9 +9,8 @@ import { z } from 'zod'
 import { defineSource, isWebLink } from '../../core/index.ts'
 import type { GuardedHttp, ListItem } from '../../core/index.ts'
 import { addressRefusal, onConnection } from '../guarded-fetch.ts'
+import { feedSettings, PER_FEED_MAX, sourceSpecs } from '../../core/sources.ts'
 
-const FEEDS_MAX = 50
-const PER_FEED_MAX = 100
 const TEXT_MAX = 300
 /** What of a text is looked at at all. */
 const RAW_MAX = 10_000
@@ -47,20 +46,7 @@ const addressSchema = z
     if (message !== undefined) context.addIssue({ code: 'custom', message })
   })
 
-const settings = z.object({
-  feeds: z
-    .array(addressSchema)
-    .min(1)
-    .max(FEEDS_MAX)
-    .describe('Public RSS or Atom addresses; with use, a path on that connection'),
-  limit: z.int().positive().max(500).default(30).describe('The most entries in all'),
-  perFeed: z
-    .int()
-    .positive()
-    .max(PER_FEED_MAX)
-    .default(10)
-    .describe('The most entries of one feed'),
-})
+const settings = feedSettings(addressSchema)
 
 // --- reading a document
 
@@ -278,7 +264,7 @@ export function createFeedSource() {
 
   return defineSource({
     type: 'feed',
-    shapes: ['list'],
+    shapes: sourceSpecs.feed.shapes,
     connection: { types: ['http'], optional: true },
     settings,
     every: '15m',

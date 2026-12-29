@@ -6,6 +6,8 @@ export const COLUMNS = 12
 
 export const DASHBOARD_FILE = 'dashboard.yaml'
 export const CONNECTIONS_FILE = 'connections.yaml'
+/** The typed way to write dashboard.yaml (define.ts). Only `startpage build` reads it. */
+export const SOURCE_FILE = 'dashboard.ts'
 export const configFileSchema = z.enum([DASHBOARD_FILE, CONNECTIONS_FILE])
 export type ConfigFile = z.infer<typeof configFileSchema>
 

@@ -1,10 +1,12 @@
 /** `apply`: a patch by id, written into dashboard.yaml only when the result has no problem. */
 import { readFile } from 'node:fs/promises'
-import { DASHBOARD_FILE } from '../core/index.ts'
+import { join } from 'node:path'
+import { DASHBOARD_FILE, SOURCE_FILE } from '../core/index.ts'
 import {
   configFolder,
   dashboardOf,
   diffText,
+  isBuilt,
   keepVersion,
   parseConfig,
   PatchError,
@@ -66,6 +68,11 @@ export async function apply(
         fix: 'startpage show --format json',
       })
     if (current !== rev) return stale(current)
+    if (isBuilt(text)) {
+      const message = `${DASHBOARD_FILE} is built from ${SOURCE_FILE}: change ${join(folder, SOURCE_FILE)} and build it`
+      const hint = `to write the page in YAML from now on, take the first line of ${DASHBOARD_FILE} out`
+      return failure(EXIT.usage, { kind: 'built', message, hint, fix: 'startpage build' })
+    }
 
     let next: string
     try {

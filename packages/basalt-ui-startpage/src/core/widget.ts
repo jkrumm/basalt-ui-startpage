@@ -20,9 +20,13 @@ export interface WidgetDefinition<
 
 export type WidgetOptions<D extends WidgetDefinition> = z.output<D['options']>
 
-export function defineWidget<const S extends Shape, Options extends z.ZodObject>(
-  definition: WidgetDefinition<S, Options>,
-): WidgetDefinition<S, Options> {
+export function defineWidget<
+  const T extends string,
+  const S extends Shape,
+  Options extends z.ZodObject,
+>(
+  definition: WidgetDefinition<S, Options> & { readonly type: T },
+): WidgetDefinition<S, Options> & { readonly type: T } {
   return definition
 }
 
@@ -184,8 +188,8 @@ export const clockWidget = defineWidget({
   example: { id: 'clock', type: 'clock', zones: [{ label: 'Tokyo', zone: 'Asia/Tokyo' }] },
 })
 
-/** Every widget type of the page. */
-export const widgets: readonly WidgetDefinition[] = [
+/** Every widget type of the page, each with its own type: dashboard.ts is typed from this list (define.ts). */
+export const widgetTypes = [
   appsWidget,
   uptimeWidget,
   machinesWidget,
@@ -196,4 +200,7 @@ export const widgets: readonly WidgetDefinition[] = [
   searchWidget,
   linksWidget,
   clockWidget,
-]
+] as const
+
+/** Every widget type of the page. */
+export const widgets: readonly WidgetDefinition[] = widgetTypes

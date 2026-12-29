@@ -13,7 +13,7 @@ import {
 } from '../../src/core/index.ts'
 import { guardedFetch, readSource, sources } from '../../src/node/index.ts'
 import { ERRORS_SQL, HOSTS_SQL } from '../../src/node/sources/clickhouse-presets.ts'
-import { selectRefusal } from '../../src/node/sources/clickhouse.ts'
+import { selectRefusal } from '../../src/core/sources.ts'
 import { serve, type TestServer } from './servers.ts'
 
 const registry = createRegistry({ sources, widgets })

@@ -6,39 +6,13 @@ import { z } from 'zod'
 import { defineSource, isWebLink } from '../../core/index.ts'
 import type { GuardedHttp, ItemState, StatusItem } from '../../core/index.ts'
 import { samplesOf } from './exposition.ts'
+import { sourceSpecs, uptimeKumaSettings } from '../../core/sources.ts'
 
 /** Kuma's own numbers: 2 is a check that failed and is being tried again. */
 const STATES: Record<number, ItemState> = { 0: 'down', 1: 'ok', 2: 'warn', 3: 'paused' }
 
 /** A monitor of this type only sums up others. */
 const GROUP_MONITOR = 'group'
-
-const pattern = z
-  .string()
-  .min(1)
-  .refine((value) => {
-    try {
-      new RegExp(value)
-      return true
-    } catch {
-      return false
-    }
-  }, 'is not a regular expression')
-
-const settings = z.object({
-  page: z
-    .string()
-    .regex(/^[a-z0-9-]+$/, 'must be the slug of a status page')
-    .optional()
-    .describe('A public status page: it gives the groups, and without auth the monitors too'),
-  groupBy: z
-    .union([z.strictObject({ tag: z.string().min(1) }), z.strictObject({ name: pattern })])
-    .optional()
-    .describe('A tag whose value is the group, or a pattern whose first capture of the name is'),
-  groups: z.array(z.string().min(1)).min(1).optional().describe('Only monitors of these groups'),
-  name: pattern.optional().describe('Only monitors whose name matches'),
-  notUp: z.boolean().default(false).describe('Only monitors that are not up'),
-})
 
 /** A monitor before the filters. The name is what a pattern reads. */
 interface Monitor extends StatusItem {
@@ -178,9 +152,9 @@ async function fromMetrics(http: GuardedHttp, page: string | undefined): Promise
 
 export const uptimeKumaSource = defineSource({
   type: 'uptime-kuma',
-  shapes: ['status'],
+  shapes: sourceSpecs['uptime-kuma'].shapes,
   connection: { types: ['uptime-kuma'] },
-  settings,
+  settings: uptimeKumaSettings,
   every: '60s',
   example: { type: 'uptime-kuma', use: 'kuma', page: 'home', notUp: false },
   filtersByState: ({ notUp }) => notUp,

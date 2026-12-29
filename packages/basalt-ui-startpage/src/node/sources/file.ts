@@ -3,10 +3,10 @@ import { constants } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { z } from 'zod'
 import { defineSource, SHAPES } from '../../core/index.ts'
 import { MAX_BYTES } from '../guarded-fetch.ts'
-import { mapAnswer, mapSchema } from './map.ts'
+import { mapAnswer } from './map.ts'
+import { fileSettings } from '../../core/sources.ts'
 
 /** The text of a regular file. No message names the path: a setting stays on the server. */
 async function readRegular(path: string, signal: AbortSignal): Promise<string> {
@@ -31,13 +31,7 @@ async function readRegular(path: string, signal: AbortSignal): Promise<string> {
 export const fileSource = defineSource({
   type: 'file',
   shapes: SHAPES,
-  settings: z.object({
-    path: z
-      .string()
-      .regex(/^~?\//, 'must be an absolute path or start with ~/')
-      .describe('The JSON file, on the machine of the server'),
-    map: mapSchema,
-  }),
+  settings: fileSettings,
   every: '60s',
   example: {
     type: 'file',

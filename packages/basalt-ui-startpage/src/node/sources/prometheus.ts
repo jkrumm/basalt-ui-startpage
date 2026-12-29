@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { defineSource } from '../../core/index.ts'
 import type { GuardedHttp, ItemState, MachineItem, StatItem, StatusItem } from '../../core/index.ts'
+import { prometheusSettings, QUERY_NAMES, sourceSpecs } from '../../core/sources.ts'
 
 /** The query names a shape reads; the first of `needs` has to be there. */
 const QUERIES = {
@@ -9,23 +10,6 @@ const QUERIES = {
   status: { needs: 'state', takes: ['state', 'latency'] },
   stat: { needs: 'value', takes: ['value', 'trend'] },
 } as const
-
-const NAMES = ['state', 'cpu', 'memory', 'disk', 'latency', 'value', 'trend'] as const
-
-const label = z.string().regex(/^[a-zA-Z_][a-zA-Z0-9_]*$/, 'must be the name of a label')
-
-const settings = z.object({
-  queries: z
-    .partialRecord(z.enum(NAMES), z.string().min(1))
-    .refine((queries) => Object.keys(queries).length > 0, 'needs a query')
-    .describe(
-      'PromQL by name. machine: state (1 up, 0 down), cpu, memory, disk in percent; status: state, latency in ms; stat: value, trend',
-    ),
-  by: label.default('instance').describe('The label that joins the queries: one item per value'),
-  label: label.optional().describe('The label an item is named by, the one of `by` if left out'),
-  group: label.optional().describe('status: the label that groups the items'),
-  unit: z.string().min(1).optional().describe('stat: the unit of every value'),
-})
 
 const answerSchema = z.object({
   status: z.literal('success'),
@@ -66,11 +50,11 @@ async function query(http: GuardedHttp, name: string, expression: string): Promi
 interface Joined {
   readonly id: string
   readonly labels: Record<string, string>
-  readonly values: Partial<Record<(typeof NAMES)[number], number>>
+  readonly values: Partial<Record<(typeof QUERY_NAMES)[number], number>>
 }
 
 function join(
-  answers: readonly (readonly [(typeof NAMES)[number], readonly Series[]])[],
+  answers: readonly (readonly [(typeof QUERY_NAMES)[number], readonly Series[]])[],
   by: string,
 ): Joined[] {
   const items = new Map<string, Joined>()
@@ -108,9 +92,9 @@ const percent = (value: number) => Math.min(100, Math.max(0, value))
 
 export const prometheusSource = defineSource({
   type: 'prometheus',
-  shapes: ['machine', 'status', 'stat'],
+  shapes: sourceSpecs.prometheus.shapes,
   connection: { types: ['prometheus'] },
-  settings,
+  settings: prometheusSettings,
   every: '60s',
   example: {
     type: 'prometheus',
@@ -124,7 +108,7 @@ export const prometheusSource = defineSource({
   },
   async fetch({ http, shape, settings: { queries, by, label: labelKey, group, unit } }) {
     const { needs, takes } = QUERIES[shape]
-    const names = NAMES.filter((name) => queries[name] !== undefined)
+    const names = QUERY_NAMES.filter((name) => queries[name] !== undefined)
     const foreign = names.find((name) => !(takes as readonly string[]).includes(name))
     if (foreign !== undefined) {
       throw new Error(`the shape ${shape} has no query ${foreign}: it takes ${takes.join(', ')}`)

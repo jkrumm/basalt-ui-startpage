@@ -22,7 +22,7 @@ result before it is live, and an undo.
 
 Folder `$STARTPAGE_DIR`, default `~/.config/basalt-startpage/`.
 
-- `dashboard.yaml`: sources and pages. Agents and tools write it.
+- `dashboard.yaml`: sources and pages. Agents and tools write it, or `startpage build` does from `dashboard.ts`.
 - `connections.yaml`: origins, secrets by reference, commands. Written by hand only; no tool of this repo writes it.
 
 ```yaml
@@ -69,6 +69,21 @@ is always written `${env:NAME}` or `${file:/path}`. The schemas are in `packages
 
 Editors get the JSON Schema of both config files from `packages/basalt-ui-startpage/schema/startpage.schema.json`, which is written from the schemas in code. The server reads both files every quarter second and takes a new version once it reads the same twice.
 A secret file that `connections.yaml` names is read with them. A folder without `connections.yaml` has no connections.
+
+## A page in TypeScript
+
+A page can be written in TypeScript as `dashboard.ts`, so a wrong name or shape fails while you write it. The file
+default-exports `defineDashboard({ sources, pages })` from `basalt-ui-startpage/config`, takes the keys of
+`dashboard.yaml` without `apiVersion`, and imports nothing else (see
+`packages/basalt-ui-startpage/examples/dashboard.ts`). Its types come from the same schemas as the check: source settings,
+spans of 1 to 12 and http or https links. A widget takes only an existing source whose shape it draws.
+
+`startpage build` type-checks the file with the checker inside Bun, so there is nothing to install. It runs the file in
+its own process with only `PATH` in the environment, checks the result like YAML and writes `dashboard.yaml` under the
+same lock and history. With any problem, nothing is written. The written file names its origin in line one, and `apply`
+refuses to patch it; removing that line makes it a YAML page again. `undo` brings back both files. The server only reads
+YAML and never runs code. `connections.yaml` stays YAML written by hand, and YAML alone remains a full way to write a
+page.
 
 ## Sources and widgets
 
@@ -182,6 +197,7 @@ The CLI is `startpage`. JSON on stdout with `--format json`, messages on stderr,
 | `check [--live]` | parse, references, shapes; live also calls each source and prints the keys a map missed |
 | `apply <patch.json> [--dry-run] --rev <rev>` | add, set, move or remove by id; a stale revision is refused |
 | `render [--patch <patch.json>] --screens phone,tablet,desk,wide` | pictures of the page as it would be |
+| `build` | `dashboard.yaml` from `dashboard.ts`, types checked |
 | `history`, `undo [<rev>]` | every accepted version, hand edits included |
 
 The `startpage` command line behaves the same way for every verb, and checking a page needs no secret. Every verb exits
@@ -199,7 +215,8 @@ anything else, or a result with a problem, is refused. The write is an atomic re
 on it.
 
 Every accepted version of `dashboard.yaml` is kept under `history/` in the state folder, one history per page folder, 200
-at most, never in anybody's git. `apply` and `undo` keep what they write and what they found, and a running server keeps
+at most, never in anybody's git. A built version keeps the `dashboard.ts` it came from beside it, and `undo` sets
+unbuilt edits of that file aside as `dashboard.ts.replaced`. `apply` and `undo` keep what they write and what they found, and a running server keeps
 the edits made by hand. `undo` writes an earlier version as a new one, and running it again goes one further back. A file
 with problems that it replaces is set aside as `dashboard.yaml.replaced`.
 
@@ -216,7 +233,8 @@ with problems that it replaces is set aside as `dashboard.yaml.replaced`.
   private.
 - Private addresses are normal targets of a connection; link-local and cloud metadata addresses are refused. The request
   connects to an address that was checked. A body is at most 10 MB unpacked, and a request ends after 60 s at the latest.
-- Text from upstreams is drawn as text. A link is http or https. No HTML, no scripts in the configuration.
+- Text from upstreams is drawn as text. A link is http or https. No HTML and no scripts in what the server reads.
+  `dashboard.ts` is code, run by `startpage build` alone, for whoever can already write the folder.
 
 ## The first screen
 

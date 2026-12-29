@@ -25,7 +25,7 @@ export function revisionOf(text: string): string {
   return createHash('sha256').update(text).digest('hex').slice(0, 12)
 }
 
-export type WrittenBy = 'hand' | 'apply' | 'undo'
+export type WrittenBy = 'hand' | 'apply' | 'build' | 'undo'
 
 export interface Version {
   readonly seq: number
@@ -36,8 +36,11 @@ export interface Version {
   readonly path: string
 }
 
-const NAME = /^(\d{8})-([0-9a-f]{12})-(hand|apply|undo)(?:-(\d{8}))?\.yaml$/
+const NAME = /^(\d{8})-([0-9a-f]{12})-(hand|apply|build|undo)(?:-(\d{8}))?\.yaml$/
 const pad = (seq: number) => String(seq).padStart(8, '0')
+
+/** Beside a version that `startpage build` wrote: the dashboard.ts it came from. */
+const sourcePath = (path: string) => path.replace(/yaml$/, 'ts')
 
 /** A lock older than this was left by a writer that died. */
 const STALE_MS = 10_000
@@ -140,6 +143,10 @@ export async function versionsOf({ versions }: Dashboard): Promise<Version[]> {
 
 export const textOf = ({ path }: Version) => readFile(path, 'utf8')
 
+/** The dashboard.ts of a version, undefined for one that was not built. */
+export const sourceOf = ({ path }: Version): Promise<string | undefined> =>
+  readFile(sourcePath(path), 'utf8').catch(unlessMissing)
+
 /** Writes a whole file in one step. */
 async function replaceFile(path: string, text: string, mode: number): Promise<void> {
   const temporary = join(dirname(path), `.${basename(path)}.${process.pid}.tmp`)
@@ -151,38 +158,61 @@ async function replaceFile(path: string, text: string, mode: number): Promise<vo
   }
 }
 
-/** Notes a version, unless it is the newest one already. Call it under the lock. */
+interface Origin {
+  /** The version an undo brought back. */
+  readonly of?: number | undefined
+  /** The dashboard.ts the text was built from. */
+  readonly source?: string | undefined
+}
+
+/**
+ * Notes a version, unless it is the newest one already; that one then takes the new source, whose page it still is. Call
+ * it under the lock.
+ */
 export async function keepVersion(
   dashboard: Dashboard,
   text: string,
   by: WrittenBy,
-  of?: number,
+  { of, source }: Origin = {},
 ): Promise<void> {
   const known = await versionsOf(dashboard)
   const newest = known.at(-1)
   const rev = revisionOf(text)
-  if (newest?.rev === rev) return
+  if (newest?.rev === rev) {
+    if (source !== undefined) await replaceFile(sourcePath(newest.path), source, 0o600)
+    return
+  }
   await mkdir(dashboard.versions, { recursive: true, mode: 0o700 })
   const seq = (newest?.seq ?? 0) + 1
   const from = of === undefined ? '' : `-${pad(of)}`
-  await replaceFile(join(dashboard.versions, `${pad(seq)}-${rev}-${by}${from}.yaml`), text, 0o600)
+  const path = join(dashboard.versions, `${pad(seq)}-${rev}-${by}${from}.yaml`)
+  // The source first: a version that is there is there whole.
+  if (source !== undefined) await replaceFile(sourcePath(path), source, 0o600)
+  await replaceFile(path, text, 0o600)
   const old = known.slice(0, Math.max(known.length + 1 - HISTORY_LIMIT, 0))
-  await Promise.all(old.map(({ path }) => rm(path, { force: true })))
+  const files = old.flatMap(({ path }) => [path, sourcePath(path)])
+  await Promise.all(files.map((file) => rm(file, { force: true })))
+}
+
+/** Puts a new text into a file a person or an agent writes, keeping its mode; a link stays one. */
+export async function writeText(path: string, text: string): Promise<void> {
+  const file = await realFile(path)
+  const mode = await stat(file).then(
+    (found) => found.mode & 0o777,
+    () => 0o644,
+  )
+  await replaceFile(file, text, mode)
 }
 
 /** Puts a new text into dashboard.yaml and keeps it as a version. Call it under the lock. */
 export async function writeDashboard(
   dashboard: Dashboard,
   text: string,
-  by: 'apply' | 'undo',
-  of?: number,
+  by: 'apply' | 'build' | 'undo',
+  origin?: Origin,
 ): Promise<void> {
-  const mode = await stat(dashboard.file).then(
-    (found) => found.mode & 0o777,
-    () => 0o644,
-  )
-  await replaceFile(dashboard.file, text, mode)
-  await keepVersion(dashboard, text, by, of)
+  await writeText(dashboard.file, text)
+  await keepVersion(dashboard, text, by, origin)
 }
 
 /** Keeps a version someone wrote by hand, if the file still holds it. */

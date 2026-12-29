@@ -1,7 +1,7 @@
 /** `undo`: an earlier version written as a new one. */
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { DASHBOARD_FILE } from '../core/index.ts'
+import { DASHBOARD_FILE, SOURCE_FILE } from '../core/index.ts'
 import {
   configFolder,
   dashboardOf,
@@ -9,12 +9,15 @@ import {
   keepVersion,
   parseConfig,
   readConfigTexts,
+  readText,
   revisionOf,
+  sourceOf,
   stateFolder,
   textOf,
   versionsOf,
   withLock,
   writeDashboard,
+  writeText,
 } from '../node/index.ts'
 import type { Env } from './check.ts'
 import { EXIT, failure, findingOf, findingText, printable, report } from './output.ts'
@@ -71,18 +74,51 @@ export async function undo(format: Format, env: Env, wanted?: string): Promise<O
       return report(format, data, plain, EXIT.problems)
     }
 
+    // A built version is two files: what it was built from goes back with it.
+    const source = await sourceOf(target)
+    const sourceFile = join(folder, SOURCE_FILE)
+    const held = await readText(sourceFile)
+    if (source !== undefined && typeof held === 'object') {
+      const message = `cannot read ${sourceFile}: ${held.error}`
+      return failure(EXIT.failed, { kind: 'file', message, fix: 'startpage history' })
+    }
+    // An edit that was never built is in no version, so it is set aside.
+    let sourceAside: string | undefined
+    if (source !== undefined && typeof held === 'string' && held !== source) {
+      const built = newest?.rev === current ? await sourceOf(newest) : undefined
+      if (held !== built) {
+        sourceAside = `${sourceFile}.replaced`
+        await writeFile(sourceAside, held)
+      }
+    }
     // A text with problems is kept nowhere else, so it is set aside.
     let aside: string | undefined
     if (typeof found === 'string' && !accepted) {
       aside = join(folder, `${DASHBOARD_FILE}.replaced`)
       await writeFile(aside, text)
     }
-    await writeDashboard(dashboard, next, 'undo', target.of ?? target.seq)
+    if (source !== undefined) await writeText(sourceFile, source)
+    await writeDashboard(dashboard, next, 'undo', { of: target.of ?? target.seq, source })
 
     const diff = diffText(text, next)
-    const data = { ok: true, previous: current, rev: target.rev, diff, ...(aside && { aside }) }
+    const left = source === undefined && typeof held === 'string'
+    const data = {
+      ok: true,
+      previous: current,
+      rev: target.rev,
+      diff,
+      ...(aside && { aside }),
+      ...(sourceAside && { sourceAside }),
+    }
     const plain = () => {
-      const note = aside ? `the file had problems and is now in ${aside}\n` : ''
+      const note = [
+        aside && `the file had problems and is now in ${aside}\n`,
+        source !== undefined && `${SOURCE_FILE} went back with it\n`,
+        sourceAside && `its edits were never built and are now in ${sourceAside}\n`,
+        left && `${SOURCE_FILE} is as it was: this version was not built from it\n`,
+      ]
+        .filter(Boolean)
+        .join('')
       const lines = diff.split('\n').map(printable).join('\n')
       return `${lines}${note}written, revision ${target.rev} (was ${current})\n`
     }

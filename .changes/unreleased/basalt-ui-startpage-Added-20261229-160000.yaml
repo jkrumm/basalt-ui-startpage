@@ -1,0 +1,4 @@
+project: basalt-ui-startpage
+kind: Added
+body: A page can be written in TypeScript as dashboard.ts. `startpage build` type-checks it, so an unknown source, a widget that cannot draw its source, a span over twelve or a misspelled setting is an error at its line, and writes dashboard.yaml.
+time: 2026-12-29T16:00:00Z

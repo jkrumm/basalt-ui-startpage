@@ -5,10 +5,10 @@
  */
 import { spawn } from 'node:child_process'
 import type { ChildProcess } from 'node:child_process'
-import { z } from 'zod'
 import { defineSource, SHAPES } from '../../core/index.ts'
 import type { Connection } from '../../core/index.ts'
-import { mapAnswer, mapSchema } from './map.ts'
+import { mapAnswer } from './map.ts'
+import { commandSettings } from '../../core/sources.ts'
 
 /** The most bytes of output a command may print. */
 export const MAX_OUTPUT_BYTES = 10 * 1024 * 1024
@@ -18,8 +18,6 @@ const STOPPED = 'the command was stopped before it answered'
 type CommandConnection = Extract<Connection, { type: 'command' }>
 
 // A dashboard names a connection and a map, never an argument: those are the connection's.
-const settings = z.object({ map: mapSchema })
-
 /** Ends the command and every child it started: it leads its own process group. */
 function killGroup(child: ChildProcess): void {
   if (child.pid === undefined) return
@@ -94,7 +92,7 @@ export function commandSource(allowed: boolean) {
     type: 'command',
     shapes: SHAPES,
     connection: { types: ['command'] },
-    settings,
+    settings: commandSettings,
     every: '60s',
     example: {
       type: 'command',

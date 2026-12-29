@@ -1,4 +1,6 @@
-export { loadConfig, parseConfig, readConfigTexts } from './config.ts'
+export { BUILT_MARK, buildDashboard, isBuilt } from './build.ts'
+export type { BuildProblem, Built } from './build.ts'
+export { loadConfig, parseConfig, readConfigTexts, readText } from './config.ts'
 export type { Config, ConfigTexts, FileText, LoadOptions, LoadResult } from './config.ts'
 export { configFolder, stateFolder } from './folder.ts'
 export { diffText } from './diff.ts'
@@ -10,10 +12,12 @@ export {
   keepHandEdit,
   keepVersion,
   revisionOf,
+  sourceOf,
   textOf,
   versionsOf,
   withLock,
   writeDashboard,
+  writeText,
 } from './history.ts'
 export type { Dashboard as DashboardFiles, Version, WrittenBy } from './history.ts'
 export { guardedFetch } from './guarded-fetch.ts'

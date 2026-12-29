@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util'
 import manifest from '../../package.json' with { type: 'json' }
 import { apply } from './apply.ts'
+import { build } from './build.ts'
 import { check } from './check.ts'
 import type { Env } from './check.ts'
 import { history } from './history.ts'
@@ -22,6 +23,7 @@ const HELP = {
   list     what can be written: sources, widgets and shapes, with examples
   show     the page as it is, with ids and the state of each source
   check    find what is wrong before anyone sees it
+  build    write dashboard.yaml from dashboard.ts, its types checked
   apply    change the page by id, keeping every other line as it is
   history  the accepted versions, edits by hand included
   undo     bring an earlier version back
@@ -43,6 +45,14 @@ ${FOLDER}${COMMON}`,
 Parses both files and checks references and shapes. No secret is read.
   --live  also reads the secrets and calls each source once
 ${FOLDER}${COMMON}`,
+  build: `usage: startpage build
+Type-checks dashboard.ts, runs it, checks the page as check does and writes
+dashboard.yaml. With any problem nothing is written. The file is
+  import { defineDashboard } from 'basalt-ui-startpage/config'
+  export default defineDashboard({ sources: {...}, pages: [...] })
+with the keys of dashboard.yaml without apiVersion. It imports nothing else.
+apply refuses a built dashboard.yaml; undo brings back both files.
+${FOLDER}${COMMON}`,
   apply: `usage: startpage apply <patch.json> --rev <revision> [--dry-run]
 Changes dashboard.yaml by id. Lines it does not touch stay as they are. The
 result is checked first and written only without problems. --rev is the
@@ -59,7 +69,7 @@ in names the page of a section or the section of a widget. set changes the keys
 it names and null takes one out. Without before or after an entry goes last.
 ${FOLDER}${COMMON}`,
   history: `usage: startpage history
-Revision, time and writer (hand, apply or undo) of each kept version, newest
+Revision, time and writer (hand, apply, build or undo) of each kept version, newest
 first. 200 are kept in STARTPAGE_STATE_DIR, else the state folder of the server;
 a running server notes edits by hand.
 ${FOLDER}${COMMON}`,
@@ -77,6 +87,7 @@ const OPTIONS: Record<Verb, readonly string[]> = {
   list: [],
   show: ['url'],
   check: ['live'],
+  build: [],
   apply: ['rev', 'dry-run'],
   history: [],
   undo: [],
@@ -88,6 +99,7 @@ const WORDS: Record<Verb, readonly string[] | 'any'> = {
   list: KINDS,
   show: [],
   check: [],
+  build: [],
   apply: 'any',
   history: [],
   undo: 'any',
@@ -156,6 +168,7 @@ async function runVerb(verb: Verb, args: readonly string[], env: Env): Promise<O
     )
   if (verb === 'check') return check(as, env, own.live === true)
   if (verb === 'history') return history(as, env)
+  if (verb === 'build') return build(as, env)
   if (verb === 'undo') return undo(as, env, word)
   if (verb === 'apply') {
     if (word === undefined) return usage('apply needs a patch file', verb)
