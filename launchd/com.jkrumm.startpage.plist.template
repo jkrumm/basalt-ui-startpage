@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.jkrumm.startpage</string>
+
+  <!-- Rendered by scripts/deploy.sh: __RELEASE__ is the release this plist runs, __HOME__ the home directory. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>__RELEASE__/scripts/launch.sh</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>__RELEASE__</string>
+
+  <!-- Nothing secret here: secrets come from env.tpl (scripts/launch.sh). Telemetry goes to the host's agent. -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>__HOME__/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>HOME</key>
+    <string>__HOME__</string>
+    <key>APP_ENV</key>
+    <string>prod</string>
+    <key>STARTPAGE_HOST</key>
+    <string>127.0.0.1</string>
+    <key>PORT</key>
+    <string>7750</string>
+    <key>OTEL_EXPORTER_OTLP_ENDPOINT</key>
+    <string>http://127.0.0.1:4417</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>ExitTimeOut</key>
+  <integer>30</integer>
+  <!-- Every new tab waits on it. -->
+  <key>ProcessType</key>
+  <string>Interactive</string>
+
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/startpage.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/startpage.err.log</string>
+</dict>
+</plist>

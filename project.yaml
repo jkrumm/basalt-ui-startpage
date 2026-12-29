@@ -2,7 +2,11 @@
 # How the factory ships this project (software-factory docs/project.md).
 apiVersion: factory/v2
 name: basalt-ui-startpage
-# No deploy yet: row sp-mini adds `make deploy` and sets the mode. A target named before it exists would only fail.
+deploy:
+  mode: make # `make deploy` releases origin/master on the mini and goes back if it is not healthy
+  targets:
+    - { name: mini, host: mini, verify: make verify }
+  hold: 0m
 ship:
   - { via: push } # as its siblings: a release is `make release`, never a merge
 ciWorkflow: check.yml # CI after the push, so the lead runs the full gate before it

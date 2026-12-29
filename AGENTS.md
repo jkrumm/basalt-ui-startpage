@@ -21,6 +21,13 @@ of what the client paints, stores or caches, or of how the server starts or serv
 `apps/web` takes only types from `core`: its schemas are too large for the first load.
 `basalt-public-scan` is part of it and reads tracked files only.
 
+## Deploy
+
+`make deploy` releases origin/master on the mini as the LaunchAgent `com.jkrumm.startpage` on loopback port 7750;
+`make verify` proves it, `make version` reads the live commit, `make logs` the server's words. Its page and its
+`env.tpl` (secret references and settings such as `STARTPAGE_ALLOWED_HOSTS`, read at each start) live in the
+configuration folder on the host, never here. The service and its memory budget are in `mini-services.yaml`.
+
 ## What each area may import
 
 Paths are under `packages/basalt-ui-startpage/src`; `tests/core/boundary.test.ts` enforces the table, and a new

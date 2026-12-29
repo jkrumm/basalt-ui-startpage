@@ -1,4 +1,4 @@
-.PHONY: help install check check-fast check-unwrapped light build browser
+.PHONY: help install check check-fast check-unwrapped light build browser deploy version verify logs
 .DEFAULT_GOAL := help
 
 help: ## Show targets
@@ -25,7 +25,20 @@ check-fast: install ## Fmt, lint, typecheck, public scan, doctors and tests, wit
 	bun run typecheck
 	bun run basalt-public-scan
 	bun run --cwd apps/server doctor
+	[ ! -f $(HOME)/SourceRoot/dotfiles/scripts/mini-registry.ts ] || bun $(HOME)/SourceRoot/dotfiles/scripts/mini-registry.ts lint
 	$(call slot,light) make --no-print-directory light
+
+deploy: ## Release origin/master on the mini, back to the previous release if it is not healthy (REF=<commit> for another)
+	zsh scripts/deploy.sh
+
+version: ## Print the commit the live server runs
+	@curl -fsS -m 5 http://127.0.0.1:7750/health | jq -er .version
+
+verify: ## Prove the live server runs the last deploy and serves the page
+	@zsh scripts/verify.sh
+
+logs: ## Last 100 lines of the server's two logs
+	@tail -n 100 $(HOME)/Library/Logs/startpage.out.log $(HOME)/Library/Logs/startpage.err.log
 
 check-unwrapped:
 	@if [ "$$FACTORY_SLOT_ACTIVE" = 1 ] && [ "$$FACTORY_ROLE" = lead ]; then \
