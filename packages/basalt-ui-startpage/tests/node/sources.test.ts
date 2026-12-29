@@ -153,6 +153,15 @@ describe('a map that misses', () => {
     for (const said of [wrong, doubled, failed]) expect(said).not.toContain('private-value')
   })
 
+  test('a filter on a key no element has names the keys there', () => {
+    const said = message("jobs[?stat == 'down'].{id: id, label: name}")
+    expect(said).toContain('no stat at jobs[], where the answer has the keys id, name, state')
+    expect(said).not.toContain('private-value')
+    for (const map of ['jobs[?error].{id: id}', 'jobs[?error != null].{id: id}']) {
+      expect(mapAnswer(answer, map, 'list')).toEqual([])
+    }
+  })
+
   test('an empty list is an answer, also of a filter', () => {
     expect(mapAnswer({ jobs: [] }, 'jobs[].{id: id, label: name}', 'list')).toEqual([])
     const filtered = "jobs[?state == 'down'].{id: id, label: name}"

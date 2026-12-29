@@ -77,6 +77,43 @@ function at(place: string): string {
   return place === '' ? 'the top' : place
 }
 
+const PATHS = ['Field', 'Subexpression', 'IndexExpression']
+
+/**
+ * A key a filter compares with a value and no element has: such a filter lets nothing through whatever the data says. A
+ * bare `[?error]` asks whether the key is there, so it misses nothing.
+ */
+function missedCondition(
+  condition: ExpressionNode,
+  elements: readonly unknown[],
+  place: string,
+): string | undefined {
+  switch (condition.type) {
+    case 'Comparator': {
+      const { left, right } = condition
+      for (const [side, other] of [
+        [left, right],
+        [right, left],
+      ] as const) {
+        if (other.type !== 'Literal' || other.value === null || !PATHS.includes(side.type)) continue
+        const missed = elements.map((element) => miss(side, element, place, undefined))
+        if (missed.every((each) => each !== undefined)) return missed[0]
+      }
+      return undefined
+    }
+    case 'AndExpression':
+    case 'OrExpression':
+      return (
+        missedCondition(condition.left, elements, place) ??
+        missedCondition(condition.right, elements, place)
+      )
+    case 'NotExpression':
+      return missedCondition(condition.child, elements, place)
+    default:
+      return undefined
+  }
+}
+
 /** The first place where the expression asks for something the answer does not have. */
 function miss(
   node: ExpressionNode,
@@ -116,7 +153,12 @@ function miss(
       const here = joined(place, placeOf(node.left))
       if (!over) return `at ${at(here)} the answer has ${found(list)}`
       const each = here.endsWith('[]') ? here : `${here}[]`
-      for (const element of Object.values(list as object)) {
+      const elements = Object.values(list as object)
+      if (node.type === 'FilterProjection' && elements.length === 0) {
+        const all = run(node.left, value) as unknown[]
+        return all.length === 0 ? undefined : missedCondition(node.condition, all, each)
+      }
+      for (const element of elements) {
         const inside = miss(node.right, element, each, key)
         if (inside !== undefined) return inside
       }
