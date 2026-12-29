@@ -94,11 +94,14 @@ error keeps the last good data.
 
 One Bun process on Elysia with basalt-server, no Effect and no database service, as basalt-ui-draw opts out. It collects on its
 own clock: `every`, a timeout (5 s), one flight per source, backoff on errors. A request never waits for an upstream. The last
-state is on disk, so a restart or a changed file loses nothing.
+state is on disk, in `state.json` in `STARTPAGE_STATE_DIR` (default `~/.local/state/basalt-startpage/`), so a restart or a
+changed file loses nothing.
 
 - `GET /api/snapshot`: the pages, every envelope and the problems of the files, with an ETag. No setting of a source is in it.
 - `GET /api/events`: server-sent events, one per changed source, and one when the pages or problems changed.
 - `GET /health`: with `version`, the commit.
+- `POST /api/paint`: one paint timing per page open, `{ ms, device }` with device `phone`, `tablet`, `desk` or `wide`, into
+  telemetry.
 - No request ever carries a URL of an upstream. The browser asks by source id.
 
 ## Painting
@@ -132,9 +135,11 @@ last good page and says so on it.
 
 ## Security
 
-- It listens on loopback. Another address needs a token, or the server refuses to start. A browser gives it once and keeps a
-  cookie.
-- `Host` and `Origin` are checked on loopback too.
+- It listens on loopback; `STARTPAGE_HOST` names another address, `PORT` the port. Another address needs `STARTPAGE_TOKEN`
+  (32 characters or more: letters, digits and `. _ ~ -`), or the server refuses to start. A program sends it as a bearer
+  header; a browser gives it once as `?token=` and keeps a cookie. `/health` needs none.
+- `Host` and `Origin` are checked on loopback too. A name beside the loopback ones is listed in
+  `STARTPAGE_ALLOWED_HOSTS`, comma separated, and an `Origin` has to be the host of the request.
 - A secret is a reference and is only sent to the origin of its connection. Redirects to another origin are refused.
 - Private addresses are normal targets; link-local and cloud metadata addresses are refused. A body is at most 10 MB.
 - Text from upstreams is drawn as text. A link is http or https. No HTML, no scripts in the configuration.

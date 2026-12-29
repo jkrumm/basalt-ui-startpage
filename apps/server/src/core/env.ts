@@ -1,10 +1,19 @@
 /** The process's configuration, parsed once at boot from the environment object `main.ts` passes in. */
+import { MIN_TOKEN_LENGTH } from 'basalt-server/elysia'
 import { parseEnv as parseVariables } from 'basalt-server/env'
 import { parseOtlpHeaders } from 'basalt-server/telemetry'
+import { join } from 'node:path'
 import { z } from 'zod'
 
 export type Env = {
   readonly port: number
+  /** The address it listens on; anything but loopback needs a token */
+  readonly host: string
+  readonly token: string | undefined
+  /** Host names a request may name beside the loopback ones */
+  readonly allowedHosts: readonly string[]
+  /** Where the last answers of the sources are kept */
+  readonly stateFolder: string
   readonly appEnv: 'prod' | 'dev'
   /** `GIT_SHA`, what `/health` reports as the version */
   readonly version: string
@@ -22,7 +31,27 @@ const headers = z.string().transform((value, context) => {
   }
 })
 
+const LOOPBACK = /^(localhost|::1|127(\.\d{1,3}){3})$/
+
+const hosts = z.string().transform((value) =>
+  value
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name !== ''),
+)
+
 const schema = z.object({
+  STARTPAGE_HOST: z.string().default('127.0.0.1'),
+  STARTPAGE_TOKEN: z
+    .string()
+    .min(MIN_TOKEN_LENGTH, `must have ${MIN_TOKEN_LENGTH} characters or more`)
+    // It also travels in an address once, so nothing that an address rewrites.
+    .regex(/^[A-Za-z0-9._~-]+$/, 'must hold letters, digits and . _ ~ - only')
+    .optional(),
+  STARTPAGE_ALLOWED_HOSTS: hosts.default([]),
+  STARTPAGE_STATE_DIR: z.string().optional(),
+  XDG_STATE_HOME: z.string().optional(),
+  HOME: z.string().optional(),
   PORT: z.coerce.number().int().min(0).max(65_535).default(7750),
   APP_ENV: z.enum(['prod', 'dev']).default('dev'),
   GIT_SHA: z.string().default('unknown'),
@@ -33,8 +62,16 @@ const schema = z.object({
 /** Throws one line that names every wrong variable and never quotes a value. */
 export function parseEnv(source: Readonly<Record<string, string | undefined>>): Env {
   const env = parseVariables(schema, source)
+  if (env.STARTPAGE_TOKEN === undefined && !LOOPBACK.test(env.STARTPAGE_HOST)) {
+    throw new Error('STARTPAGE_TOKEN: needed when STARTPAGE_HOST is not a loopback address')
+  }
+  const states = env.XDG_STATE_HOME ?? join(env.HOME ?? '.', '.local', 'state')
   return {
     port: env.PORT,
+    host: env.STARTPAGE_HOST,
+    token: env.STARTPAGE_TOKEN,
+    allowedHosts: env.STARTPAGE_ALLOWED_HOSTS,
+    stateFolder: env.STARTPAGE_STATE_DIR ?? join(states, 'basalt-startpage'),
     appEnv: env.APP_ENV,
     version: env.GIT_SHA,
     otlpEndpoint: env.OTEL_EXPORTER_OTLP_ENDPOINT,
