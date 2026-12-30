@@ -1,5 +1,5 @@
 title: "His own page shows his machines, limits, apps and queue with live data"
-seat: {"role":"lead","moveUp":true}
+seat: { "role": "lead", "moveUp": true }
 needs:
   - sp-door
   - sp-page
@@ -10,6 +10,8 @@ needs:
   - sp-history
   - sp-render
   - sp-typed
+issue: 12940
+outcome: done
 facts:
   why: |-
     His words: "for my needs while remaining open and flexible for everybody else".
