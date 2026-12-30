@@ -50,6 +50,14 @@ export const registry = createRegistry({
       example: { type: 'feed', feeds: ['https://news.example.com/feed.xml'] },
       fetch: () => Promise.resolve([]),
     }),
+    defineSource({
+      type: 'open-meteo',
+      shapes: ['weather'],
+      settings: z.object({ places: z.array(z.unknown()).min(1) }),
+      every: '15m',
+      example: { type: 'open-meteo', places: [{}] },
+      fetch: () => Promise.resolve([]),
+    }),
   ],
   widgets,
 })

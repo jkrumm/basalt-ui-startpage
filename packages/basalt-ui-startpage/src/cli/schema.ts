@@ -145,7 +145,13 @@ function shapeEntries() {
   return SHAPES.map((shape) => {
     const items = Object.values(sources).find((envelope) => envelope.shape === shape)?.data
     const first = { ...items?.[0] } as Json
-    if (Array.isArray(first['series'])) first['series'] = first['series'].slice(0, 3)
+    for (const [key, keep] of [
+      ['series', 3],
+      ['hours', 2],
+      ['days', 2],
+    ] as const) {
+      if (Array.isArray(first[key])) first[key] = first[key].slice(0, keep)
+    }
     const item = (jsonSchema(dataSchemas[shape])['items'] ?? {}) as Json
     return { shape, item, example: first }
   })

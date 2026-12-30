@@ -23,6 +23,12 @@ export type { Dashboard as DashboardFiles, Version, WrittenBy } from './history.
 export { guardedFetch } from './guarded-fetch.ts'
 export type { GuardOptions } from './guarded-fetch.ts'
 export { sources, sourcesOf } from './sources/index.ts'
+export {
+  OPEN_METEO_ORIGIN,
+  openMeteoSettingsOf,
+  openMeteoSource,
+  readForecasts,
+} from './sources/open-meteo.ts'
 export { DEFAULT_HOST, DEFAULT_PORT, LOOPBACK } from './listen.ts'
 export { readSource } from './read-source.ts'
 export type { SourceRead } from './read-source.ts'

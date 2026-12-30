@@ -1,7 +1,16 @@
 import { createRegistry } from './check.ts'
 import { API_VERSION } from './config.ts'
 import type { Connections, Dashboard } from './config.ts'
-import type { ItemState, ListItem, MachineItem, MeterItem, StatItem, StatusItem } from './shapes.ts'
+import type {
+  ItemState,
+  ListItem,
+  MachineItem,
+  MeterItem,
+  StatItem,
+  StatusItem,
+  WeatherCondition,
+  WeatherItem,
+} from './shapes.ts'
 import { snapshotPages } from './snapshot.ts'
 import type { Envelope, Snapshot, SourceState } from './snapshot.ts'
 import { widgets } from './widget.ts'
@@ -78,6 +87,15 @@ const dashboard: Dashboard = {
       map: 'jobs[].{id: id, label: title, value: state, at: started}',
     },
     news: { type: 'feed', every: '15m', feeds: ['https://news.example.com/feed.xml'] },
+    weather: {
+      type: 'open-meteo',
+      every: '15m',
+      places: [
+        { id: 'london', label: 'London', latitude: 51.5, longitude: -0.1 },
+        { id: 'reykjavik', label: 'Reykjavik', latitude: 64.1, longitude: -21.9 },
+        { id: 'lisbon', label: 'Lisbon', latitude: 38.7, longitude: -9.1 },
+      ],
+    },
   },
   pages: [
     {
@@ -287,6 +305,7 @@ function seedSources(now: number, state: SourceState): Snapshot['sources'] {
       state === 'error'
         ? { shape: 'list', staleAfter: 45 * MINUTE, state, data: null, at: null, error: cause }
         : envelope('list', 45 * MINUTE, seedNews(read)),
+    weather: envelope('weather', 45 * MINUTE, seedWeather(read)),
   }
 }
 
@@ -427,4 +446,97 @@ function seedNews(now: number): ListItem[] {
     at: iso(now - hours * HOUR),
     ...(detail === 'Workshop' && { image: `https://news.example.com/${index + 1}.jpg` }),
   }))
+}
+
+/** Three invented forecasts: rain, frost, a clear sky. Their days run by UTC, which is close enough to invent. */
+const FORECASTS: readonly {
+  readonly id: string
+  readonly label: string
+  readonly zone: string
+  readonly low: number
+  readonly high: number
+  readonly conditions: readonly WeatherCondition[]
+}[] = [
+  {
+    id: 'london',
+    label: 'London',
+    zone: 'Europe/London',
+    low: 6,
+    high: 11,
+    conditions: ['light-rain', 'rain', 'showers', 'overcast'],
+  },
+  {
+    id: 'reykjavik',
+    label: 'Reykjavik',
+    zone: 'Atlantic/Reykjavik',
+    low: -9,
+    high: -2,
+    conditions: ['partly-cloudy', 'light-snow', 'mostly-clear', 'fog'],
+  },
+  {
+    id: 'lisbon',
+    label: 'Lisbon',
+    zone: 'Europe/Lisbon',
+    low: 9,
+    high: 17,
+    conditions: ['clear', 'clear', 'mostly-clear', 'clear'],
+  },
+]
+const RAINY = new Set<WeatherCondition>(['light-rain', 'rain', 'showers', 'light-snow'])
+const SUNRISE_HOUR = 8
+const SUNSET_HOUR = 17
+
+function seedWeather(now: number): WeatherItem[] {
+  const from = now - (now % HOUR)
+  const today = now - (now % DAY)
+  return FORECASTS.map(({ id, label, zone, low, high, conditions }): WeatherItem => {
+    const conditionOf = (step: number) => conditions[step % conditions.length] ?? 'unknown'
+    const wet = (condition: WeatherCondition, amount: number) => ({
+      rainChance: RAINY.has(condition) ? 70 : 5,
+      rain: RAINY.has(condition) ? amount : 0,
+    })
+    const hours = Array.from({ length: 48 }, (_, step) => {
+      const time = from + step * HOUR
+      const hour = new Date(time).getUTCHours()
+      // Coldest at three, warmest at fifteen.
+      const warmth = 1 - Math.abs(((hour + 9) % 24) - 12) / 12
+      const condition = conditionOf(Math.floor(step / 5))
+      return {
+        time: iso(time),
+        temperature: Math.round((low + (high - low) * warmth) * 10) / 10,
+        ...wet(condition, 0.6),
+        condition,
+        daylight: hour >= SUNRISE_HOUR && hour < SUNSET_HOUR,
+      }
+    })
+    const days = Array.from({ length: 8 }, (_, step) => {
+      const day = today + step * DAY
+      const condition = conditionOf(step)
+      return {
+        date: iso(day).slice(0, 10),
+        low: low + (step % 3) - 1,
+        high: high + ((step * 2) % 5) - 2,
+        ...wet(condition, 4.2),
+        condition,
+        sunrise: iso(day + SUNRISE_HOUR * HOUR),
+        sunset: iso(day + SUNSET_HOUR * HOUR),
+      }
+    })
+    const first = hours[0] as (typeof hours)[number]
+    return {
+      id,
+      label,
+      zone,
+      units: 'metric',
+      now: {
+        temperature: first.temperature,
+        feels: first.temperature - 3,
+        condition: first.condition,
+        daylight: first.daylight,
+        wind: { speed: 14, direction: 220 },
+      },
+      hours,
+      days,
+    }
+  })
 }

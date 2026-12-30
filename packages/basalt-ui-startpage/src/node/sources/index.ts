@@ -5,6 +5,7 @@ import { commandSource } from './command.ts'
 import { feedSource } from './feed.ts'
 import { fileSource } from './file.ts'
 import { httpSource } from './http.ts'
+import { openMeteoSource } from './open-meteo.ts'
 import { probeSource } from './probe.ts'
 import { prometheusSource } from './prometheus.ts'
 import { uptimeKumaSource } from './uptime-kuma.ts'
@@ -24,6 +25,7 @@ export function sourcesOf({
     uptimeKumaSource,
     prometheusSource,
     probeSource,
+    openMeteoSource,
   ]
 }
 

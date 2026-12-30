@@ -53,6 +53,7 @@ const machineEnvelope = envelopeOf('machine', dataSchemas.machine)
 const meterEnvelope = envelopeOf('meter', dataSchemas.meter)
 const statEnvelope = envelopeOf('stat', dataSchemas.stat)
 const listEnvelope = envelopeOf('list', dataSchemas.list)
+const weatherEnvelope = envelopeOf('weather', dataSchemas.weather)
 
 /** What a source last gave and how good it is. */
 export const envelopeSchema = z.discriminatedUnion('shape', [
@@ -61,6 +62,7 @@ export const envelopeSchema = z.discriminatedUnion('shape', [
   meterEnvelope,
   statEnvelope,
   listEnvelope,
+  weatherEnvelope,
 ])
 type AnyEnvelope = z.infer<typeof envelopeSchema>
 export type Envelope<S extends Shape = Shape> = Extract<AnyEnvelope, { shape: S }>

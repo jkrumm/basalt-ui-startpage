@@ -99,9 +99,10 @@ checker refuses a pair that does not fit.
 | `meter` | id, label, value, max, unit, target, resetsAt, group, icon | limits |
 | `stat` | id, label, value, unit, trend, link, series | figures |
 | `list` | id, label, value, detail, link, at, image | list, feed |
+| `weather` | id, label, zone, units, credit, here, now, hours (48), days (8) | the weather widget, not built yet |
 
 Source types: `http` (JSON, mapped with JMESPath), `file`, `feed` (RSS and Atom), `probe`, `uptime-kuma`,
-`prometheus`, `clickhouse` (OpenTelemetry tables) and `command` (off unless the server starts with `--allow-commands`;
+`prometheus`, `clickhouse` (OpenTelemetry tables), `open-meteo` and `command` (off unless the server starts with `--allow-commands`;
 an argument list, no shell, defined in `connections.yaml`). Widgets with no source: `search`, `links`, `clock`.
 
 `http` takes `path`, `query`, `method` (`GET` or `POST`), `body` and `map`; `file` takes `path` (absolute or `~/…`) and `map`,
@@ -111,6 +112,18 @@ process group, and a child that leaves the group keeps running; the output is 10
 out, and a map that misses names the keys the answer has at that place, never a value. A filter that compares a key no
 element has is such a miss; `not_null(key, '')` compares one that is only sometimes there. The types are listed in
 `packages/basalt-ui-startpage/src/node/sources/index.ts`.
+
+**`open-meteo`** takes a list of places, one `weather` item each. Settings: `places` (id, label, latitude, longitude;
+the first is shown), `units` (`metric`, the default, or `imperial`), `here` (off unless set). It asks
+`https://api.open-meteo.com/v1/forecast` without a key, one request for all places, every 15 minutes. Each item holds now
+(temperature, felt temperature, condition, day or night, wind), the next 48 hours and 8 days. A condition is a word from
+a closed list made from the WMO code, never the number. Times are absolute; a day's `date` is in its place's zone. An
+hour without a temperature and a day without a low or high are left out.
+
+Free use is non-commercial, under 10,000 calls a day (5,000 an hour, 600 a minute), with attribution under CC BY 4.0:
+every item carries the credit, and whoever draws it shows it. With `here` on, the server also answers for the reader's
+own place without storing it: `GET /api/weather/:source?lat=&lon=` (see The server). Its items say `here: true`, so a
+page knows it may ask.
 
 The `feed` source turns RSS or Atom feeds into one list, newest first. It takes `feeds` (their addresses), `limit` (entries in all, 30 by default) and `perFeed` (entries of one feed, 10 by default). An entry held by two feeds appears once. Text is plain, and links are only http or https. Unchanged feeds are asked conditionally, and a failing feed keeps the entries it gave last.
 
@@ -167,11 +180,14 @@ empty page with their problems, never invented data.
 - `GET /api/icons/:name`: an icon of the self-hosted sets by name: lucide, and the product marks of simple-icons as
   `si-<slug>`, both drawn in the colour of the text. A letter for a name the set does not have.
 - `GET /api/images/:source?item=`: the picture of a feed entry, for a widget with `images: true`. The server reads the address the source gave, which has to be public, and passes on a raster picture of at most 2 MB. The browser asks nobody else.
+- `GET /api/weather/:source?lat=&lon=`: one `weather` item for a point, only for an `open-meteo` source with `here` on (else
+  403). The server rounds the point to 0.1 degree, keeps an answer 15 minutes, holds at most 50 points and asks upstream at
+  most 60 times an hour (429 past that); see Security.
 - `GET /api/events`: server-sent events, one per changed source, and one when the pages or problems changed. Each is an unnamed frame with an `id`, its data one `SnapshotEvent` as JSON.
 - `GET /health`: with `version`, the commit.
 - `POST /api/paint`: one paint timing per page open, `{ ms, device }` with device `phone`, `tablet`, `desk` or `wide`, into
   telemetry.
-- No request ever carries a URL of an upstream. The browser asks by source id.
+- No request ever carries a URL of an upstream. The browser asks by source id, and for the weather of its own place.
 
 The image (`apps/server/Dockerfile`, for amd64 and arm64) is this process with the built client. It runs as a user
 without root on a read-only file system with two mounts, `/config` (read only) and `/state`, and has a health check.
@@ -278,8 +294,12 @@ with problems that it replaces is set aside as `dashboard.yaml.replaced`.
   `STARTPAGE_ALLOWED_ORIGINS`.
 - A secret is a reference and is only sent to the origin of its connection. Redirects to another origin are refused.
 - A source reaches the network through `guardedFetch` alone: a path on its connection, or, for a source type that
-  declares public origins in `dashboard.yaml` (`feed`, `probe`), a full address on one of them, which gets no auth and may not be
-  private.
+  declares public origins in `dashboard.yaml` (`feed`, `probe`) or one of its own (`open-meteo`), a full address on one of
+  them, which gets no auth and may not be private.
+- The reader's place is rounded to 0.1 degree (about 11 km north to south) before the server does anything with it. It is
+  held in memory only (at most 50 points, 15 minutes) and goes only to Open-Meteo. It is never logged, stored or put in
+  telemetry: a request span holds no query. A proxy in front may log queries; turn that off for this path. No setting of
+  a source and no coordinate of the file is in the snapshot.
 - Private addresses are normal targets of a connection; link-local and cloud metadata addresses are refused. The request
   connects to an address that was checked. A body is at most 10 MB unpacked, and a request ends after 60 s at the latest.
 - Text from upstreams is drawn as text. A link is http or https. No HTML and no scripts in what the server reads.

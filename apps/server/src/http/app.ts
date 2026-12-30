@@ -4,6 +4,7 @@ import type { Health } from 'basalt-server/lifecycle'
 import { Elysia } from 'elysia'
 import type { Page } from '../page.ts'
 import { guard, type GuardOptions } from './guard.ts'
+import type { Weather } from '../weather.ts'
 import { pageRoutes, type Paint } from './routes.ts'
 import { staticRoutes, type ClientFile } from './static.ts'
 
@@ -12,6 +13,8 @@ export function createApp(deps: {
   readonly page: Page
   readonly access: GuardOptions
   readonly recordPaint: (paint: Paint) => void
+  /** Left out: one that asks Open-Meteo. */
+  readonly weather?: Weather
   /** The built client; empty serves the API alone. */
   readonly client: readonly ClientFile[]
 }) {

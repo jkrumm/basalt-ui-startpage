@@ -12,7 +12,7 @@ const isObject = (value: unknown): value is Loose =>
 const everyObject = (value: unknown, check: (entry: Loose) => boolean): boolean =>
   Array.isArray(value) && value.every((entry) => isObject(entry) && check(entry))
 
-const SHAPES = new Set(['status', 'machine', 'meter', 'stat', 'list'])
+const SHAPES = new Set(['status', 'machine', 'meter', 'stat', 'list', 'weather'])
 
 function isEnvelope(value: unknown): boolean {
   return (

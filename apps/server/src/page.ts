@@ -13,6 +13,7 @@ import {
   type Registry,
   type Snapshot,
   type SnapshotEvent,
+  type SourceConfig,
 } from 'basalt-ui-startpage/core'
 import { createCollector, type CollectorDeps, type Saved } from './collector.ts'
 
@@ -54,6 +55,7 @@ export function createPage(
   let pageAt = 0
   const changedAt = new Map<string, number>()
   let loaded: Omit<Snapshot, 'apiVersion' | 'sources'> | undefined
+  let configs: Dashboard['sources'] = {}
 
   function current(): Omit<Snapshot, 'apiVersion' | 'sources'> {
     if (loaded === undefined) throw new Error('no page is loaded')
@@ -79,12 +81,17 @@ export function createPage(
       const pages = snapshotPages(dashboard, { widgets: deps.widgets })
       const before = loaded && JSON.stringify([loaded.rev, loaded.pages, loaded.problems])
       loaded = { rev, pages, problems: [...problems] }
+      configs = dashboard.sources
       collector.configure(dashboard, connections, seriesPoints(dashboard, deps.widgets))
       deps.save(() => collector.saved())
       if (before === JSON.stringify([rev, pages, loaded.problems])) return
       count += 1
       pageAt = count
       feed.publish(numbered(count, { type: 'page', rev }))
+    },
+    /** The entry of the file behind a source id, for the server alone: no snapshot carries it. */
+    source(id: string): SourceConfig | undefined {
+      return Object.hasOwn(configs, id) ? configs[id] : undefined
     },
     snapshot(): Snapshot {
       return { apiVersion: API_VERSION, ...current(), sources: collector.envelopes() }

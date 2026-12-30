@@ -1,10 +1,11 @@
 /** The page's own routes. None of them takes an upstream address: a browser asks by source id. */
-import { optionalJson, sseResponse } from 'basalt-server/elysia'
+import { optionalJson, problemResponse, sseResponse } from 'basalt-server/elysia'
 import { paintSchema, type Paint } from 'basalt-ui-startpage/core'
 import { Elysia } from 'elysia'
 import { createIcons } from 'basalt-ui-startpage/node'
 import { createImages, type Images } from '../images.ts'
 import type { Numbered, Page } from '../page.ts'
+import { createWeather, type Weather } from '../weather.ts'
 
 /** How long a client waits before it connects again. */
 const RETRY_MS = 2000
@@ -25,10 +26,12 @@ export function pageRoutes({
   page,
   recordPaint,
   images = createImages({ snapshot: page.snapshot, now: () => new Date() }),
+  weather = createWeather({ source: page.source, now: () => new Date() }),
 }: {
   readonly page: Page
   readonly recordPaint: (paint: Paint) => void
   readonly images?: Images | undefined
+  readonly weather?: Weather | undefined
 }) {
   const icon = createIcons()
 
@@ -56,6 +59,18 @@ export function pageRoutes({
           'cache-control': 'private, max-age=86400',
         },
       })
+    })
+    .get('/api/weather/:source', async ({ params, request }) => {
+      // Read here and not by a schema: a refusal of one would quote the point.
+      const query = new URL(request.url).searchParams
+      const here = await weather(params.source, query.get('lat'), query.get('lon'))
+      const headers = { 'cache-control': 'no-store' }
+      if (here.status === 200) return Response.json(here.item, { headers })
+      const { status, detail } = here
+      return problemResponse(
+        { status, type: 'weather', title: 'No weather for this point', detail },
+        headers,
+      )
     })
     .get('/api/snapshot', ({ request }) => {
       const body = JSON.stringify(page.snapshot())

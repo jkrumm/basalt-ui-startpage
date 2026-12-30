@@ -227,6 +227,31 @@ export const clickhouseSettings = z
 
 export const commandSettings = z.object({ map: mapSchema })
 
+const PLACES_MAX = 20
+
+export const weatherPlaceSchema = z.strictObject({
+  id: idSchema.describe('Unique in this source'),
+  label: z.string().min(1),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+})
+
+export const openMeteoSettings = z.object({
+  places: z
+    .array(weatherPlaceSchema)
+    .min(1)
+    .max(PLACES_MAX)
+    .refine((places) => new Set(places.map(({ id }) => id)).size === places.length, {
+      message: 'two places have one id',
+    })
+    .describe('The first one is shown'),
+  units: z.enum(['metric', 'imperial']).default('metric').describe('°C, mm, km/h or °F, inch, mph'),
+  here: z
+    .boolean()
+    .default(false)
+    .describe('Lets a browser ask for the weather where its reader is'),
+})
+
 const anyAddress = z.string()
 
 /** What the types of dashboard.ts need to know of each type, and the server's definitions take from here. */
@@ -243,6 +268,7 @@ export const sourceSpecs = {
     settings: prometheusSettings,
   },
   probe: { shapes: ['status'], connection: 'optional', settings: probeSettings },
+  'open-meteo': { shapes: ['weather'], connection: 'none', settings: openMeteoSettings },
 } as const satisfies Record<
   string,
   {

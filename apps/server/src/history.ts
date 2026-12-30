@@ -36,9 +36,9 @@ type Sample = {
   readonly at: number
 }
 
-/** The numbers and the state of one item. A list holds neither. */
+/** The numbers and the state of one item. A list holds neither, a forecast none to remember. */
 function measuresOf(shape: Shape, item: ShapeItem): [metric: string, value: number | undefined][] {
-  if (shape === 'list') return []
+  if (shape === 'list' || shape === 'weather') return []
   const { state, latency, cpu, memory, disk, value } = item as Partial<
     Record<'latency' | 'cpu' | 'memory' | 'disk' | 'value', number>
   > & { state?: ItemState }

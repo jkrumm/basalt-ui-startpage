@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { WEB_LINK } from './link.ts'
 
-export const SHAPES = ['status', 'machine', 'meter', 'stat', 'list'] as const
+export const SHAPES = ['status', 'machine', 'meter', 'stat', 'list', 'weather'] as const
 export const shapeSchema = z.enum(SHAPES)
 export type Shape = z.infer<typeof shapeSchema>
 
@@ -85,6 +85,93 @@ export const listItemSchema = z.object({
   image: webLinkSchema.optional(),
 })
 
+/** The weather in words; a source never hands on the numbers of its service. */
+export const WEATHER_CONDITIONS = [
+  'clear',
+  'mostly-clear',
+  'partly-cloudy',
+  'overcast',
+  'fog',
+  'drizzle',
+  'freezing-drizzle',
+  'light-rain',
+  'rain',
+  'heavy-rain',
+  'freezing-rain',
+  'light-snow',
+  'snow',
+  'heavy-snow',
+  'showers',
+  'heavy-showers',
+  'snow-showers',
+  'thunderstorm',
+  'thunderstorm-hail',
+  'unknown',
+] as const
+export const weatherConditionSchema = z.enum(WEATHER_CONDITIONS)
+export type WeatherCondition = z.infer<typeof weatherConditionSchema>
+
+/** The most hours and days a forecast holds. */
+export const WEATHER_HOURS = 48
+export const WEATHER_DAYS = 8
+
+const temperature = z.number()
+const rainChance = percent.optional().describe('Percent')
+const rain = z.number().min(0).optional().describe('Amount of rain and snow as water, mm or inch')
+const daylight = z.boolean().describe('Day, not night')
+
+const weatherNowSchema = z.object({
+  temperature,
+  feels: temperature.optional().describe('Felt temperature'),
+  condition: weatherConditionSchema,
+  daylight,
+  wind: z
+    .object({
+      speed: z.number().min(0).describe('km/h or mph'),
+      direction: z.number().min(0).max(360).optional().describe('Degrees it comes from'),
+    })
+    .optional(),
+})
+
+const weatherHourSchema = z.object({
+  time,
+  temperature,
+  rainChance,
+  rain,
+  condition: weatherConditionSchema,
+  daylight,
+})
+
+const weatherDaySchema = z.object({
+  date: z.iso.date().describe('In the time zone of the place'),
+  low: temperature,
+  high: temperature,
+  rainChance,
+  rain,
+  condition: weatherConditionSchema,
+  sunrise: time.optional(),
+  sunset: time.optional(),
+})
+
+export const weatherItemSchema = z.object({
+  id: text,
+  label: text,
+  zone: text.describe('Time zone of the place, such as Europe/Berlin'),
+  units: z.enum(['metric', 'imperial']).describe('°C, mm and km/h, or °F, inch and mph'),
+  credit: z
+    .object({ text, link: webLinkSchema })
+    .optional()
+    .describe('Whom the data has to be credited to'),
+  here: z
+    .literal(true)
+    .optional()
+    .describe('A reader may ask for the weather where they are (/api/weather/:source)'),
+  now: weatherNowSchema,
+  hours: z.array(weatherHourSchema).max(WEATHER_HOURS).describe('From the current hour on'),
+  days: z.array(weatherDaySchema).max(WEATHER_DAYS).describe('From today on'),
+})
+
+export type WeatherItem = z.infer<typeof weatherItemSchema>
 export type StatusItem = z.infer<typeof statusItemSchema>
 export type MachineItem = z.infer<typeof machineItemSchema>
 export type MeterItem = z.infer<typeof meterItemSchema>
@@ -97,6 +184,7 @@ interface Items {
   meter: MeterItem
   stat: StatItem
   list: ListItem
+  weather: WeatherItem
 }
 
 /** One item of a shape. */
@@ -122,6 +210,7 @@ export const dataSchemas = {
   meter: itemsOf(meterItemSchema),
   stat: itemsOf(statItemSchema),
   list: itemsOf(listItemSchema),
+  weather: itemsOf(weatherItemSchema),
 }
 
 export const shapeExamples: { readonly [S in Shape]: ShapeItem<S> } = {
@@ -154,5 +243,40 @@ export const shapeExamples: { readonly [S in Shape]: ShapeItem<S> } = {
     value: 'running',
     link: 'https://jobs.example.com/1',
     at: '2030-01-01T00:00:00Z',
+  },
+  weather: {
+    id: 'london',
+    label: 'London',
+    zone: 'Europe/London',
+    units: 'metric',
+    now: {
+      temperature: 8,
+      feels: 5,
+      condition: 'light-rain',
+      daylight: true,
+      wind: { speed: 19, direction: 220 },
+    },
+    hours: [
+      {
+        time: '2030-01-01T12:00:00Z',
+        temperature: 8,
+        rainChance: 70,
+        rain: 0.6,
+        condition: 'light-rain',
+        daylight: true,
+      },
+    ],
+    days: [
+      {
+        date: '2030-01-01',
+        low: 4,
+        high: 9,
+        rainChance: 80,
+        rain: 5.2,
+        condition: 'rain',
+        sunrise: '2030-01-01T08:00:00Z',
+        sunset: '2030-01-01T16:00:00Z',
+      },
+    ],
   },
 }

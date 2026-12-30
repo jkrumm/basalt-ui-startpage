@@ -53,7 +53,8 @@
                   "machine",
                   "meter",
                   "stat",
-                  "list"
+                  "list",
+                  "weather"
                 ]
               }
             },

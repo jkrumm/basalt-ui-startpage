@@ -42,6 +42,22 @@ sources:
     every: 15m
     feeds:
       - https://news.example.com/feed.xml
+  weather:
+    type: open-meteo
+    every: 15m
+    places:
+      - id: london
+        label: London
+        latitude: 51.5
+        longitude: -0.1
+      - id: reykjavik
+        label: Reykjavik
+        latitude: 64.1
+        longitude: -21.9
+      - id: lisbon
+        label: Lisbon
+        latitude: 38.7
+        longitude: -9.1
 pages:
   - id: home
     title: Home
