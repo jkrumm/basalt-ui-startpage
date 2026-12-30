@@ -63,6 +63,17 @@ describe('guardedFetch on a connection', () => {
     expect(header?.path).toBe('/')
   })
 
+  test('names itself, unless the source names the client', async () => {
+    const server = started(ok)
+    const http = client(server.origin)
+    await http('/x')
+    await http('/x', { headers: { 'User-Agent': 'other' } })
+    expect(server.seen.map(({ headers }) => headers.get('user-agent'))).toEqual([
+      'basalt-ui-startpage',
+      'other',
+    ])
+  })
+
   test('a header of the source never takes the place of the auth', async () => {
     const server = started(ok)
     const http = client(server.origin, { bearer: SECRET })

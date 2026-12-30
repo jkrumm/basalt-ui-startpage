@@ -44,9 +44,11 @@ running server has. The address is --url, else STARTPAGE_HOST and PORT, else
 port 7750 on loopback. STARTPAGE_TOKEN is sent to loopback and to a host named
 in STARTPAGE_HOST or STARTPAGE_ALLOWED_HOSTS only.
 ${FOLDER}${COMMON}`,
-  check: `usage: startpage check [--live]
+  check: `usage: startpage check [--live [--allow-commands]]
 Parses both files and checks references and shapes. No secret is read.
-  --live  also reads the secrets and calls each source once
+  --live            also reads the secrets and calls each source once
+  --allow-commands  runs the program of each command source, as the server does
+                    when started with it
 ${FOLDER}${COMMON}`,
   build: `usage: startpage build
 Type-checks dashboard.ts, runs it, checks the page as check does and writes
@@ -102,7 +104,7 @@ const OPTIONS: Record<Verb, readonly string[]> = {
   schema: [],
   list: [],
   show: ['url'],
-  check: ['live'],
+  check: ['live', 'allow-commands'],
   build: [],
   render: ['patch', 'screens', 'fixtures', 'page', 'out', 'url'],
   apply: ['rev', 'dry-run'],
@@ -144,6 +146,7 @@ function parse(args: readonly string[]) {
       format: { type: 'string', default: 'plain' },
       help: { type: 'boolean', default: false },
       live: { type: 'boolean' },
+      'allow-commands': { type: 'boolean' },
       url: { type: 'string' },
       rev: { type: 'string' },
       'dry-run': { type: 'boolean' },
@@ -189,7 +192,11 @@ async function runVerb(verb: Verb, args: readonly string[], env: Env): Promise<O
       as,
       KINDS.find((name) => name === word),
     )
-  if (verb === 'check') return check(as, env, own.live === true)
+  if (verb === 'check') {
+    const commands = own['allow-commands'] === true
+    if (commands && own.live !== true) return usage('--allow-commands goes with --live', verb)
+    return check(as, env, { live: own.live === true, commands })
+  }
   if (verb === 'history') return history(as, env)
   if (verb === 'build') return build(as, env)
   if (verb === 'undo') return undo(as, env, word)

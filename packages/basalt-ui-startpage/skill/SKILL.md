@@ -27,7 +27,7 @@ of it is checked, and every accepted version can be taken back.
    - YAML: write a patch, a JSON list of operations on `source`, `page`, `section` and `widget` by id, outside the folder.
 4. `startpage check` checks the files as they are, not a patch: a patch is checked by `render --patch` and by
    `apply --dry-run`. After the write, `startpage check --live` calls each source once and names the keys a `map` missed;
-   only where the secrets are.
+   only where the secrets are. A command source fails there unless `--allow-commands` is added, which runs its program.
 5. `startpage render --patch patch.json` (TypeScript: `startpage render`, before `build`). It prints one PNG per screen.
 6. **Look at the pictures**, every one. A patch that checks can still look wrong: a list that pushes the machines below the
    fold, a card half empty, a phone that scrolls for three screens. A new source is drawn as loading until the server has

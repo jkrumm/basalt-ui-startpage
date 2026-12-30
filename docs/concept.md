@@ -105,7 +105,7 @@ Source types: `http` (JSON, mapped with JMESPath), `file`, `feed` (RSS and Atom)
 an argument list, no shell, defined in `connections.yaml`). Widgets with no source: `search`, `links`, `clock`.
 
 `http` takes `path`, `query`, `method` (`GET` or `POST`), `body` and `map`; `file` takes `path` (absolute or `~/…`) and `map`,
-and reads only a file that holds an object or a list. `command` takes `map` alone: its connection holds the program, its
+and reads only a file that holds an object or a list. A request over HTTP names its client `basalt-ui-startpage` unless the source names one. `command` takes `map` alone: its connection holds the program, its
 arguments and its environment, and no shell reads them; the source's `timeout` ends the command and the children in its
 process group, and a child that leaves the group keeps running; the output is 10 MB at most. A `map` gives the list of items, a key that comes out `null` is left
 out, and a map that misses names the keys the answer has at that place, never a value. A filter that compares a key no
@@ -230,7 +230,7 @@ The CLI is `startpage`. JSON on stdout with `--format json`, messages on stderr,
 |-|-|
 | `schema`, `list sources\|widgets\|shapes` | what can be written, each with an example |
 | `show` | the page as it is, with ids and the state of each source |
-| `check [--live]` | parse, references, shapes; live also calls each source and prints the keys a map missed |
+| `check [--live [--allow-commands]]` | parse, references, shapes; live also calls each source and prints the keys a map missed |
 | `apply <patch.json> [--dry-run] --rev <rev>` | add, set, move or remove by id; a stale revision is refused |
 | `render [--patch <patch.json>] [--screens phone,tablet,desk,wide]` | pictures of the page as it would be |
 | `build` | `dashboard.yaml` from `dashboard.ts`, types checked |
@@ -241,7 +241,7 @@ The `startpage` command line behaves the same way for every verb, and checking a
 stdout, each with the fields of an error, while wrong usage is an error on stderr. `show` asks the server at `--url`,
 else at `STARTPAGE_HOST` and `PORT`, and a server that is away is not an error. It sends `STARTPAGE_TOKEN` only to
 loopback and to the names in `STARTPAGE_HOST` and `STARTPAGE_ALLOWED_HOSTS`. `check` and `show` read no secret of `connections.yaml`;
-`check --live` reads them.
+`check --live` reads them. It runs the program of a command source only with `--allow-commands`, as the server does.
 
 `render` draws one page with the built client in an installed Chrome, through `playwright-core`, an optional peer
 (`STARTPAGE_CHROME` names another Chromium). It serves the client for that long on a loopback port that answers its own

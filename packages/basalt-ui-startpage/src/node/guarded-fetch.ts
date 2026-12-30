@@ -273,6 +273,8 @@ function answerOf(response: IncomingMessage, body: Buffer): HttpAnswer {
   }
 }
 
+const USER_AGENT = 'basalt-ui-startpage'
+
 /** What the guard sets itself. */
 const OWN_HEADERS = ['host', 'connection', 'content-length', 'transfer-encoding', 'accept-encoding']
 
@@ -281,6 +283,8 @@ function requestOf({ method = 'GET', headers = {}, body }: HttpRequest): Sent {
   for (const [name, value] of Object.entries(headers)) {
     if (!OWN_HEADERS.includes(name.toLowerCase())) sent[name.toLowerCase()] = value
   }
+  // Some public APIs refuse a request that names no client.
+  sent['user-agent'] ??= USER_AGENT
   sent['accept-encoding'] = 'gzip, deflate, br'
   if (method !== 'POST' || body === undefined) return { method, headers: sent, body: undefined }
   const json = JSON.stringify(body)

@@ -86,6 +86,23 @@ const LIVE =
   page(`  jobs: { type: http, use: queue, shape: list, map: 'jobs[].{id: id, label: title}' }
   lost: { type: http, use: queue, shape: list, map: 'runs[].{id: id, label: title}' }`)
 
+test('check --live runs a command source only with --allow-commands', async () => {
+  const STARTPAGE_DIR = await folder({
+    'dashboard.yaml': page(
+      `  jobs: { type: command, use: local, shape: list, map: 'jobs[].{id: id, label: title}' }`,
+    ),
+    'connections.yaml': `apiVersion: startpage/v1
+connections:
+  local: { type: command, command: [/bin/echo, '{"jobs":[{"id":"a","title":"Invented"}]}'] }
+`,
+  })
+  const off = await check({ STARTPAGE_DIR }, '--live')
+  expect(off.result.sources?.map(({ ok }) => ok)).toEqual([false])
+  const on = await check({ STARTPAGE_DIR }, '--live', '--allow-commands')
+  expect(on.result.sources?.map(({ ok, items }) => [ok, items])).toEqual([[true, 1]])
+  expect((await startpage(['check', '--allow-commands'], { STARTPAGE_DIR })).code).toBe(2)
+})
+
 test('check reads no secret; check --live calls each source and names the keys a map missed', async () => {
   const STARTPAGE_DIR = await folder({ 'dashboard.yaml': LIVE, 'connections.yaml': CONNECTIONS })
   expect((await check({ STARTPAGE_DIR })).code).toBe(0)

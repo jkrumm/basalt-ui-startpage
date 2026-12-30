@@ -1,5 +1,12 @@
 /** `check`: parse, references and shapes; with `--live` also one call of each source. */
-import { CONNECTIONS_FILE, DASHBOARD_FILE, sourceShape, sourceTiming } from '../core/index.ts'
+import {
+  CONNECTIONS_FILE,
+  createRegistry,
+  DASHBOARD_FILE,
+  sourceShape,
+  sourceTiming,
+  widgets,
+} from '../core/index.ts'
 import type { Problem, SourceConfig } from '../core/index.ts'
 import {
   configFolder,
@@ -7,6 +14,7 @@ import {
   parseConfig,
   readConfigTexts,
   readSource,
+  sourcesOf,
 } from '../node/index.ts'
 import type { Config, FileText } from '../node/index.ts'
 import { findingProblem, parseYaml } from '../node/yaml-problems.ts'
@@ -26,7 +34,12 @@ interface Called {
 }
 
 /** One read of a source, ended by its own timeout. */
-async function call(id: string, source: SourceConfig, config: Config): Promise<Called> {
+async function call(
+  id: string,
+  source: SourceConfig,
+  config: Config,
+  types: typeof registry,
+): Promise<Called> {
   const started = performance.now()
   const done = (result: Omit<Called, 'id' | 'type' | 'ms'>): Called => ({
     id,
@@ -35,7 +48,7 @@ async function call(id: string, source: SourceConfig, config: Config): Promise<C
     ...result,
   })
   try {
-    const definition = registry.sources.get(source.type)
+    const definition = types.sources.get(source.type)
     const shape = definition && sourceShape(source, definition)
     if (!definition || shape === undefined) throw new Error('the source is not valid')
     const { use } = source
@@ -82,7 +95,13 @@ function failedAt(text: FileText, { id, error = '' }: Called): Problem {
   return { ...at, kind: 'source' }
 }
 
-export async function check(format: Format, env: Env, live: boolean): Promise<Outcome> {
+export async function check(
+  format: Format,
+  env: Env,
+  { live, commands }: { readonly live: boolean; readonly commands: boolean },
+): Promise<Outcome> {
+  // As the server: a command source runs its program only where it is asked for.
+  const types = commands ? createRegistry({ sources: sourcesOf({ commands }), widgets }) : registry
   const folder = configFolder(env)
   const texts = await readConfigTexts(folder)
   const loaded = await parseConfig(texts, { registry, env, secrets: live })
@@ -90,7 +109,9 @@ export async function check(format: Format, env: Env, live: boolean): Promise<Ou
   const sources =
     live && config
       ? await Promise.all(
-          Object.entries(config.dashboard.sources).map(([id, source]) => call(id, source, config)),
+          Object.entries(config.dashboard.sources).map(([id, source]) =>
+            call(id, source, config, types),
+          ),
         )
       : undefined
   const failed = sources?.filter((source) => !source.ok) ?? []
