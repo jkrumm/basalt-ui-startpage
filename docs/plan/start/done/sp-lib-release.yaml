@@ -4,6 +4,9 @@ needs:
   - sp-lib-grid
   - sp-lib-rows
   - sp-lib-light
+issue: 12721
+outcome: done
+closed: 2026-12-29T06:15:39.314Z
 facts:
   why: |-
     The start page takes both from the package and never from a checkout.

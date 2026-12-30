@@ -1,5 +1,8 @@
 title: "A list row can carry an icon and a small chart, and a stat row a meter"
 repo: basalt-ui
+issue: 12643
+outcome: done
+closed: 2026-12-29T00:53:05.857Z
 facts:
   why: |-
     A machine is a name with three meters, an app is an icon with a name and an uptime strip. RowList has neither slot, and a StatCell row takes no meter, so an app would fall back to a full table.

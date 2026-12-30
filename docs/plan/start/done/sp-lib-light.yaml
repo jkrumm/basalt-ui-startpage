@@ -2,6 +2,9 @@ title: "A page that only shows cards does not load menus, sheets and dialogs"
 repo: basalt-ui
 needs:
   - sp-lib-rows
+issue: 12678
+outcome: done
+closed: 2026-12-29T04:05:02.450Z
 facts:
   why: |-
     Measured on 2026-12-28 with a throwaway build: React alone is 66 KB of gzip, with Card, CardGrid, Meter and Status 96 KB, and 225 KB once StatGroup, StatCell, RowList and BarList join. A new tab page wants all of it under 130 KB.

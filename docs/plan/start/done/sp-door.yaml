@@ -2,6 +2,9 @@ title: "The start page has an address on every one of his devices"
 repo: dotfiles
 needs:
   - sp-mini
+issue: 12808
+outcome: done
+closed: 2026-12-29T10:47:29.608Z
 facts:
   why: |-
     The service listens on loopback only, and he opens it from a Mac, a phone and a tablet.

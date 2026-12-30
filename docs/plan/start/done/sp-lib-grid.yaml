@@ -1,5 +1,8 @@
 title: "A page can lay out sections by order and span at every width, from plain data"
 repo: basalt-ui
+issue: 12642
+outcome: done
+closed: 2026-12-28T23:58:25.092Z
 facts:
   why: |-
     A page described by data needs a grid it can declare. CardGrid picks its own columns, and Board is a kanban. The Console draws a twelve-column grid by hand for the same reason.
