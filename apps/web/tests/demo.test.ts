@@ -28,6 +28,12 @@ test('the gate passes the invented page and refuses every other name', () => {
   expect(strangers('a.js', `const host = "${internal}:3001"`)).not.toEqual([])
   expect(strangers('a.js', 'const at = "/Users/somebody/page"')).toEqual(['/Users/somebody'])
   expect(strangers('a.js', `const to = '${['someone', 'real-host.io'].join('@')}'`)).not.toEqual([])
+  // An icon's shape data can read as an address; the rest of the file is still scanned.
+  const shape = `<path d="M${[10, 2, 3, 4].join('.')} 0z"/>`
+  expect(strangers('api/icons/si-x', shape)).toEqual([])
+  expect(strangers('api/icons/si-x', `${shape}<a href="https://real-host.dev"/>`)).toEqual([
+    'real-host.dev',
+  ])
 })
 
 test('the YAML beside the demo is the page it draws', async () => {
@@ -39,7 +45,7 @@ test('the YAML beside the demo is the page it draws', async () => {
 
 test('every icon the demo draws gets a file', () => {
   const names = iconNames(demoPage(NOW))
-  expect(names).toContain('image')
+  expect(names).toContain('si-immich')
   expect(names).toContain('cloud-sun')
 })
 

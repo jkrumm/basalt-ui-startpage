@@ -5,6 +5,8 @@
 import { execFileSync } from 'node:child_process'
 import { mkdir, rename } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
+import { iconFile } from 'basalt-ui-startpage/node'
+import { seedPage } from 'basalt-ui-startpage/core'
 import { demoPage } from '../src/demo/page.ts'
 
 const ROOT = resolve(import.meta.dir, '..')
@@ -36,16 +38,20 @@ export function demoYaml(sample: string): string {
   return sample.replace(/\n +images: true(?=\n)/, '')
 }
 
-async function writeFiles(): Promise<void> {
-  const icons = join(Bun.resolveSync('lucide-static/package.json', import.meta.dir), '../icons')
-  await rename(join(OUT, 'demo.html'), join(OUT, 'index.html'))
-  for (const name of iconNames(demoPage(new Date()))) {
-    const file = join(OUT, 'api/icons', name)
+/** The icons a built page asks by name, as files under its own `api/icons`. */
+async function writeIcons(out: string, page: unknown): Promise<void> {
+  for (const name of iconNames(page)) {
+    const file = join(out, 'api/icons', name)
     await mkdir(dirname(file), { recursive: true })
-    const svg = Bun.file(join(icons, `${name}.svg`))
-    if (!(await svg.exists())) throw new Error(`the icon set has no ${name}`)
+    const svg = Bun.file(iconFile(name))
+    if (!(await svg.exists())) throw new Error(`the icon sets have no ${name}`)
     await Bun.write(file, svg)
   }
+}
+
+async function writeFiles(): Promise<void> {
+  await rename(join(OUT, 'demo.html'), join(OUT, 'index.html'))
+  await writeIcons(OUT, demoPage(new Date()))
   await Bun.write(join(OUT, 'dashboard.yaml'), demoYaml(await Bun.file(EXAMPLE).text()))
   const commit =
     process.env['GIT_SHA'] ??
@@ -54,4 +60,9 @@ async function writeFiles(): Promise<void> {
   await Bun.write(join(OUT, '_headers'), HEADERS)
 }
 
-if (import.meta.main) await writeFiles()
+// `gallery` gives the built gallery its icons; without an argument the demo gets all its files.
+if (import.meta.main) {
+  if (process.argv[2] === 'gallery') {
+    await writeIcons(join(ROOT, 'dist-gallery'), seedPage(new Date()))
+  } else await writeFiles()
+}

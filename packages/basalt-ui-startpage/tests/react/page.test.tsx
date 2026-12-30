@@ -32,7 +32,7 @@ describe('the sentence', () => {
   })
 
   test('names what is off and since when', () => {
-    expect(sentence(seed(), moments)).toBe('Recipes down since 11:18')
+    expect(sentence(seed(), moments)).toBe('Mealie down since 11:18')
   })
 
   test('says the day for what began longer ago, the worst first, and counts the rest', () => {
@@ -46,7 +46,7 @@ describe('the sentence', () => {
       since: '2029-12-28T09:00:00Z',
     }))
     expect(sentence(snapshot, moments)).toBe(
-      'Recipes down since 11:18, Birch warning since 2029-12-28, Cedar warning since 2029-12-28 and 2 more',
+      'Mealie down since 11:18, Birch warning since 2029-12-28, Cedar warning since 2029-12-28 and 2 more',
     )
   })
 
@@ -118,7 +118,7 @@ describe('the page', () => {
   test('folds a narrow card to the pinned apps, what is off, and the two tightest limits', () => {
     const markup = draw(seed())
     expect(markup).toContain('All 20 apps')
-    expect(markup).toContain('All 4 limits')
+    expect(markup).toContain('All 6 limits')
     expect(markup.match(/@max-regular:hidden/g)!.length).toBeGreaterThan(3)
   })
 })

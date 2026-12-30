@@ -9,6 +9,7 @@ import {
   ClockFace,
   FeedWidget,
   FiguresWidget,
+  Icon,
   LimitsWidget,
   LinksWidget,
   SearchWidget,
@@ -72,7 +73,16 @@ function Gallery(): ReactElement {
       />,
     ],
     ['feed', <FeedWidget key="w" title="News" envelope={envelope('news', 'list')} now={now} />],
-    ['apps', <AppsWidget key="w" title="Apps" envelope={envelope('apps', 'status')} now={now} />],
+    [
+      'apps',
+      <AppsWidget
+        key="w"
+        title="Apps"
+        envelope={envelope('apps', 'status')}
+        now={now}
+        icon={(item) => <Icon name={item.icon} label={item.label} />}
+      />,
+    ],
     ['machines', <MachinesWidget key="w" title="Machines" envelope={troubled} now={now} />],
     [
       'limits',

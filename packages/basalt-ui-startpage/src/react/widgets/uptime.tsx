@@ -33,7 +33,7 @@ export function UptimeWidget({ expected = 20, ...frame }: UptimeProps): ReactEle
     const off = series.filter((state) => state !== 'ok').length
     return (
       <>
-        <span className="flex w-20 shrink-0">
+        <span className="flex w-24 shrink-0">
           <PageLink href={item.link ?? ''} className="flex-1 truncate leading-6">
             {item.label}
           </PageLink>

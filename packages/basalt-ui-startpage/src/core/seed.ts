@@ -7,7 +7,8 @@ import type { Envelope, Snapshot, SourceState } from './snapshot.ts'
 import { widgets } from './widget.ts'
 
 // An invented page that uses every shape and every widget type: for tests, the demo and a server with no files yet.
-// Nothing in it exists. The names are words, the addresses are under example.com.
+// Nothing in it runs. The apps and subscriptions are widely known products under their own names, never a list of
+// anybody's services; every address is under example.com, and the figures, jobs and news are made up.
 
 export interface Seed {
   readonly dashboard: Dashboard
@@ -58,7 +59,7 @@ const dashboard: Dashboard = {
       every: '5m',
       staleAfter: '30m',
       shape: 'meter',
-      map: 'limits[].{id: id, label: name, value: used, max: total, unit: unit, target: pace, resetsAt: reset}',
+      map: 'limits[].{id: id, group: plan, icon: icon, label: name, value: used, max: total, unit: unit, target: pace, resetsAt: reset}',
     },
     queue: {
       type: 'http',
@@ -109,7 +110,16 @@ const dashboard: Dashboard = {
               type: 'apps',
               source: 'apps',
               link: 'https://status.example.com',
-              pinned: ['photos', 'music', 'files', 'notes', 'wiki', 'git', 'builds', 'recipes'],
+              pinned: [
+                'immich',
+                'jellyfin',
+                'nextcloud',
+                'homeassistant',
+                'paperlessngx',
+                'gitea',
+                'vaultwarden',
+                'mealie',
+              ],
             },
           ],
         },
@@ -161,18 +171,19 @@ const dashboard: Dashboard = {
               type: 'links',
               items: [
                 {
-                  label: 'Docs',
+                  label: 'Handbook',
                   link: 'https://docs.example.com',
                   icon: 'book-open',
                   group: 'Work',
                 },
                 {
-                  label: 'Board',
+                  label: 'Project board',
                   link: 'https://board.example.com',
                   icon: 'kanban',
                   group: 'Work',
                 },
                 { label: 'Weather', link: 'https://weather.example.com', icon: 'cloud-sun' },
+                { label: 'Train times', link: 'https://trains.example.com', icon: 'train-front' },
               ],
             },
           ],
@@ -182,49 +193,50 @@ const dashboard: Dashboard = {
   ],
 }
 
+/** Each app by its slug in simple-icons, which is its id, mark and host, and its name. */
 const APPS: readonly (readonly [group: string, apps: readonly (readonly [string, string])[]])[] = [
   [
     'Media',
     [
-      ['Photos', 'image'],
-      ['Music', 'music'],
-      ['Films', 'film'],
-      ['Books', 'library'],
-      ['Radio', 'radio'],
+      ['jellyfin', 'Jellyfin'],
+      ['plex', 'Plex'],
+      ['immich', 'Immich'],
+      ['audiobookshelf', 'Audiobookshelf'],
+      ['calibreweb', 'Calibre-Web'],
     ],
   ],
   [
     'Home',
     [
-      ['Files', 'folder'],
-      ['Notes', 'notebook'],
-      ['Wiki', 'book-open'],
-      ['Recipes', 'chef-hat'],
-      ['Garden', 'sprout'],
+      ['homeassistant', 'Home Assistant'],
+      ['paperlessngx', 'Paperless-ngx'],
+      ['nextcloud', 'Nextcloud'],
+      ['mealie', 'Mealie'],
+      ['vaultwarden', 'Vaultwarden'],
     ],
   ],
   [
     'Work',
     [
-      ['Git', 'git-branch'],
-      ['Builds', 'hammer'],
-      ['Packages', 'package'],
-      ['Board', 'kanban'],
-      ['Chat', 'message-circle'],
+      ['gitea', 'Gitea'],
+      ['vikunja', 'Vikunja'],
+      ['bookstack', 'BookStack'],
+      ['n8n', 'n8n'],
+      ['mattermost', 'Mattermost'],
     ],
   ],
   [
     'System',
     [
-      ['Backups', 'archive'],
-      ['Mail', 'mail'],
-      ['Router', 'router'],
-      ['Printer', 'printer'],
-      ['Sensors', 'thermometer'],
+      ['grafana', 'Grafana'],
+      ['pihole', 'Pi-hole'],
+      ['portainer', 'Portainer'],
+      ['syncthing', 'Syncthing'],
+      ['uptimekuma', 'Uptime Kuma'],
     ],
   ],
 ]
-const DOWN = 'recipes'
+const DOWN = 'mealie'
 const TICKS = 30
 const POINTS = 24
 
@@ -284,8 +296,7 @@ function iso(time: number): string {
 
 function seedApps(now: number): StatusItem[] {
   return APPS.flatMap(([group, apps], g) =>
-    apps.map(([label, icon], a): StatusItem => {
-      const id = label.toLowerCase()
+    apps.map(([id, label], a): StatusItem => {
       const down = id === DOWN
       const series = Array.from({ length: TICKS }, (_, day): ItemState => {
         if (down && day === TICKS - 1) return 'down'
@@ -297,7 +308,7 @@ function seedApps(now: number): StatusItem[] {
         state: down ? 'down' : 'ok',
         since: iso(down ? now - 42 * MINUTE : now - (9 + g * 5 + a) * DAY),
         link: `https://${id}.example.com`,
-        icon,
+        icon: `si-${id}`,
         group,
         ...(!down && { latency: 18 + g * 23 + a * 9 }),
         uptime: down ? 98.7 : 99.9,
@@ -318,35 +329,53 @@ function seedMachines(now: number): MachineItem[] {
 }
 
 function seedLimits(now: number): MeterItem[] {
+  // The two windows of an assistant's plan: what is used and the pace in percent, and when each starts over.
+  const windows = (
+    plan: { readonly id: string; readonly group: string; readonly icon: string },
+    hours: readonly [value: number, target: number],
+    week: readonly [value: number, target: number],
+  ): MeterItem[] =>
+    (
+      [
+        ['hours', '5 hours', hours, 135 * MINUTE],
+        ['week', 'Week', week, 60 * HOUR],
+      ] as const
+    ).map(([span, label, [value, target], left]) => ({
+      id: `${plan.id}-${span}`,
+      group: plan.group,
+      icon: plan.icon,
+      label,
+      value,
+      max: 100,
+      unit: '%',
+      target,
+      resetsAt: iso(now + left),
+    }))
+
   return [
+    ...windows({ id: 'claude', group: 'Claude', icon: 'si-claude' }, [38, 55], [81, 64]),
+    // simple-icons has no mark of ChatGPT.
+    ...windows({ id: 'chatgpt', group: 'ChatGPT', icon: 'bot-message-square' }, [22, 55], [72, 80]),
     {
-      id: 'assistant-hours',
-      label: 'Assistant, 5 hours',
-      value: 38,
-      max: 100,
-      unit: '%',
-      target: 55,
-      resetsAt: iso(now + 135 * MINUTE),
-    },
-    {
-      id: 'assistant-week',
-      label: 'Assistant, week',
-      value: 81,
-      max: 100,
-      unit: '%',
-      target: 64,
-      resetsAt: iso(now + 60 * HOUR),
-    },
-    {
-      id: 'build-minutes',
-      label: 'Build minutes',
+      id: 'actions-minutes',
+      group: 'GitHub',
+      icon: 'si-githubactions',
+      label: 'Actions minutes',
       value: 1240,
       max: 3000,
       unit: 'min',
       target: 1500,
       resetsAt: iso(now + 15 * DAY),
     },
-    { id: 'storage', label: 'Storage', value: 640, max: 1000, unit: 'GB' },
+    {
+      id: 'icloud-storage',
+      group: 'iCloud',
+      icon: 'si-icloud',
+      label: 'Storage',
+      value: 1280,
+      max: 2000,
+      unit: 'GB',
+    },
   ]
 }
 
@@ -363,31 +392,32 @@ function seedQueue(): StatItem[] {
   ]
 }
 
+/** Scheduled jobs: the last run of each and how it went, the late one first. */
 function seedJobs(now: number): ListItem[] {
   const jobs = [
-    ['Resize the photos', 'running', 4],
-    ['Index the wiki', 'running', 11],
-    ['Nightly backup', 'running', 26],
-    ['Send the digest', 'waiting', 31],
-    ['Clean the cache', 'waiting', 47],
+    ['Certificate renewal', 'late', 9 * DAY],
+    ['Import photos', 'ok', 25 * MINUTE],
+    ['Nightly backup', 'ok', 7 * HOUR],
+    ['Database dump', 'ok', 8 * HOUR],
+    ['Package updates', 'ok', 2 * DAY],
   ] as const
-  return jobs.map(([label, value, minutes], index) => ({
+  return jobs.map(([label, value, age], index) => ({
     id: `job-${index + 1}`,
     label,
     value,
     link: `https://queue.example.com/jobs/${index + 1}`,
-    at: iso(now - minutes * MINUTE),
+    at: iso(now - age),
   }))
 }
 
 function seedNews(now: number): ListItem[] {
   const entries = [
-    ['A smaller build for the photo app', 'Release notes', 2],
-    ['How we moved a wiki in one evening', 'Field notes', 5],
-    ['Version 4 of the package registry', 'Release notes', 9],
-    ['Reading sensors without a cloud', 'Workshop', 21],
-    ['What a year of backups taught us', 'Field notes', 30],
-    ['Building a quiet rack', 'Workshop', 52],
+    ['Moving a family photo library to your own server', 'Release notes', 2],
+    ['Paperless at home: one scanner, one folder, one rule', 'Field notes', 5],
+    ['What changed in our reverse proxy this month', 'Release notes', 9],
+    ['Reading room sensors without a cloud', 'Workshop', 21],
+    ['What a year of restore tests taught us', 'Field notes', 30],
+    ['Building a home server that stays quiet', 'Workshop', 52],
   ] as const
   return entries.map(([label, detail, hours], index) => ({
     id: `entry-${index + 1}`,

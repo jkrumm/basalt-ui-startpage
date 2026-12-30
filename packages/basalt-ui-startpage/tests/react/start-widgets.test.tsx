@@ -62,7 +62,7 @@ test('the feed shows title, source and age; a picture only by way of the page', 
   const markup = renderToStaticMarkup(
     <FeedWidget title="News" now={now} envelope={news()} picture={picture} />,
   )
-  expect(markup).toContain('A smaller build for the photo app')
+  expect(markup).toContain('Moving a family photo library to your own server')
   expect(markup).toContain('Release notes')
   expect(markup).toContain('2 hr. ago')
   expect(markup).toContain('/api/images/news?item=entry-4')

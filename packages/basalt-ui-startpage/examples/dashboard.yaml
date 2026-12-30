@@ -21,8 +21,8 @@ sources:
     staleAfter: 30m
     shape: meter
     map:
-      'limits[].{id: id, label: name, value: used, max: total, unit: unit, target: pace, resetsAt:
-      reset}'
+      'limits[].{id: id, group: plan, icon: icon, label: name, value: used, max: total, unit: unit,
+      target: pace, resetsAt: reset}'
   queue:
     type: http
     use: queue
@@ -69,14 +69,14 @@ pages:
             source: apps
             link: https://status.example.com
             pinned:
-              - photos
-              - music
-              - files
-              - notes
-              - wiki
-              - git
-              - builds
-              - recipes
+              - immich
+              - jellyfin
+              - nextcloud
+              - homeassistant
+              - paperlessngx
+              - gitea
+              - vaultwarden
+              - mealie
       - id: machines
         title: Machines
         span: 4
@@ -128,14 +128,17 @@ pages:
           - id: links
             type: links
             items:
-              - label: Docs
+              - label: Handbook
                 link: https://docs.example.com
                 icon: book-open
                 group: Work
-              - label: Board
+              - label: Project board
                 link: https://board.example.com
                 icon: kanban
                 group: Work
               - label: Weather
                 link: https://weather.example.com
                 icon: cloud-sun
+              - label: Train times
+                link: https://trains.example.com
+                icon: train-front

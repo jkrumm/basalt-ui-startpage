@@ -8,6 +8,8 @@ the first screen. A change that departs from it changes that page in the same co
 
 - **Public repo.** No real host, domain, IP, account, quota, monitor or service name in any tracked file, fixture, test,
   screenshot, commit or Issue text. Fixtures are invented; placeholders are `<your-domain>` and `<private-host>`.
+  The seed (`core/seed.ts`) may name widely known public products and their marks; the owner's services never, and no
+  name is taken from their configuration.
 - **Copy no code, CSS or template from Glance (AGPL-3.0) or Homepage (GPL-3.0).** This repo is Apache-2.0.
 - **A gap in basalt-ui is filed on basalt-ui** with a repro (`factory issue new --repo basalt-ui`), never worked around here.
 - Conventional commits, straight to master, no tool attribution.
@@ -27,7 +29,8 @@ build and reads the seed.
 `make image` builds the Docker image and runs it through `compose.yaml` (`docs/install.md`); it needs Docker, which
 `image.yml` has in CI. Run it after a change of the image, or of how the server starts.
 Widgets are shot from `apps/web/gallery.html` (every widget from the seed, `?state=loading|stale|error|empty`): in `apps/web`,
-`bun run gallery`, then `basalt-ui shot "/gallery.html" --dist dist-gallery --out .basalt/shots/<round>`.
+`bun run gallery`, then `basalt-ui shot "/gallery.html" --dist dist-gallery --out .basalt/shots/<round>`. That server gives the icon
+files no type, so their marks stay blank unless the round takes `--api /api/icons=` a server answering them as SVG.
 
 ## Deploy
 

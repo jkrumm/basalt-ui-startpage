@@ -30,9 +30,9 @@ function text(element: Parameters<typeof renderToStaticMarkup>[0]): string {
 describe('apps', () => {
   test('says the word of a state, and a figure only for the app that is off', () => {
     const page = text(<AppsWidget title="Apps" now={now} envelope={envelope('apps', 'status')} />)
-    expect(page).toContain('Recipes Down 42 min')
+    expect(page).toContain('Mealie Down 42 min')
     expect(page.match(/Down/g)).toHaveLength(1)
-    expect(page).toContain('Photos Up')
+    expect(page).toContain('Immich Up')
   })
 })
 
@@ -59,14 +59,27 @@ describe('limits', () => {
   test('puts the fullest first and says which one is ahead of its pace', () => {
     const meters = envelope('limits', 'meter')
     expect(tightestFirst(meters.data ?? []).map((item) => item.id)).toEqual([
-      'assistant-week',
-      'storage',
-      'build-minutes',
-      'assistant-hours',
+      'claude-week',
+      'chatgpt-week',
+      'icloud-storage',
+      'actions-minutes',
+      'claude-hours',
+      'chatgpt-hours',
     ])
     const page = text(<LimitsWidget title="Limits" now={now} envelope={meters} />)
     expect(page).toContain('Ahead of pace')
     expect(page).toContain('Resets in')
+  })
+
+  test('draws the windows of a subscription as one block, its name once', () => {
+    const page = text(
+      <LimitsWidget title="Limits" now={now} envelope={envelope('limits', 'meter')} />,
+    )
+    for (const name of ['Claude', 'ChatGPT', 'GitHub', 'iCloud']) {
+      expect(page.match(new RegExp(`\\b${name}\\b`, 'g'))).toHaveLength(1)
+    }
+    // Within the block the source's order holds, though the week is the tighter one.
+    expect(page.indexOf('5 hours')).toBeLessThan(page.indexOf('Week'))
   })
 })
 

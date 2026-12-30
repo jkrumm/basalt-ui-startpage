@@ -87,5 +87,5 @@ test('without a stored page there is only the top line and the empty sentence', 
 test('the stored page says no age, so it cannot be wrong when it is painted', () => {
   const markup = renderToStaticMarkup(<View snapshot={snapshot} mark={null} now={0} />)
   expect(markup).not.toMatch(/ ago|Resets |yesterday|Down \d/)
-  expect(markup).toContain('Recipes down since ')
+  expect(markup).toContain('Mealie down since ')
 })

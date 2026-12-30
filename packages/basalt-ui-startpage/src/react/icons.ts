@@ -1,6 +1,6 @@
 /**
- * The icon of an entry by name, served by the page's own server from a self-hosted set (lucide): the browser asks no
- * foreign server. Drawn as a mask, so it takes the colour of the text in both schemes. A name the set does not have
+ * The icon of an entry by name, served by the page's own server from self-hosted sets (lucide, and simple-icons as
+ * `si-<slug>`): the browser asks no foreign server. Drawn as a mask, so it takes the colour of the text in both schemes. A name the set does not have
  * is answered with a letter; an entry without a name draws the letter of its label.
  */
 import { createElement, type ReactElement } from 'react'

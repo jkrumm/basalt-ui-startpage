@@ -59,6 +59,10 @@ export const meterItemSchema = z.object({
     .optional()
     .describe('Where the value should be by now, on the scale of max'),
   resetsAt: time.optional(),
+  group: text
+    .optional()
+    .describe('Meters of one group, such as a subscription, stand as one block'),
+  icon: iconSchema.optional().describe('The mark of the group, or of a meter without one'),
 })
 
 export const statItemSchema = z.object({
@@ -134,6 +138,8 @@ export const shapeExamples: { readonly [S in Shape]: ShapeItem<S> } = {
   machine: { id: 'alder', label: 'Alder', state: 'ok', cpu: 12, memory: 48, disk: 61 },
   meter: {
     id: 'storage',
+    group: 'iCloud',
+    icon: 'si-icloud',
     label: 'Storage',
     value: 640,
     max: 1000,

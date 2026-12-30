@@ -7,7 +7,7 @@
     "build": "vite build && bun scripts/first-load.ts",
     "browser": "bun browser/first-paint.ts && bun browser/serve.ts && bun browser/start-widgets.ts && bun browser/render.ts",
     "compose": "bun browser/compose.ts",
-    "gallery": "vite build -c vite.gallery.config.ts",
+    "gallery": "vite build -c vite.gallery.config.ts && bun scripts/demo-files.ts gallery",
     "preview": "vite preview",
     "typecheck": "bun check --no-script",
     "demo": "vite build -c vite.demo.config.ts && bun scripts/demo-files.ts && bun scripts/demo-names.ts"
@@ -29,7 +29,6 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "basalt-config": "2.1.1",
-    "lucide-static": "1.95.0",
     "playwright-core": "1.66.1",
     "postcss-html": "2.0.1",
     "stylelint": "18.2.0",

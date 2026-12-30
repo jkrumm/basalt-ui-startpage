@@ -11,7 +11,7 @@ import {
   SOURCE_STATES,
   widgets,
 } from '../../src/core/index.ts'
-import type { Envelope, StatusItem } from '../../src/core/index.ts'
+import type { Envelope, MeterItem, StatusItem } from '../../src/core/index.ts'
 import { registry } from './fixtures.ts'
 
 const NOW = new Date('2030-03-01T09:00:00Z')
@@ -45,14 +45,15 @@ describe('the invented page', () => {
     expect(Object.keys(snapshot.sources)).toEqual(Object.keys(dashboard.sources))
   })
 
-  test('holds four machines, four limits and twenty apps in four groups, one of them down', () => {
+  test('holds four machines, four subscriptions and twenty apps in four groups, one of them down', () => {
     const { sources } = seedPage(NOW).snapshot
     const apps = sources['apps']?.data as StatusItem[]
     expect(apps).toHaveLength(20)
     expect(new Set(apps.map((app) => app.group)).size).toBe(4)
     expect(apps.filter((app) => app.state !== 'ok').map((app) => app.state)).toEqual(['down'])
     expect(sources['machines']?.data).toHaveLength(4)
-    expect(sources['limits']?.data).toHaveLength(4)
+    const limits = sources['limits']?.data as MeterItem[]
+    expect(new Set(limits.map((limit) => limit.group)).size).toBe(4)
 
     const pinned = seedPage(NOW).snapshot.pages[0]?.sections[1]?.widgets[0]?.options['pinned']
     const ids = new Set(apps.map((app) => app.id))

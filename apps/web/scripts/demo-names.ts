@@ -36,8 +36,13 @@ const hostsIn = (text: string) => [...text.matchAll(URL_HOST)].map((match) => ma
 
 const ALLOWED = new Set([...LIBRARY_HOSTS, ...hostsIn(JSON.stringify(seedPage(new Date(0))))])
 
+/** The numbers of a drawn shape in an icon, which can run together into what reads as an address. */
+const SHAPE_DATA = / d="[MmZzLlHhVvCcSsQqTtAaEe0-9 .,+-]*"/g
+const ICON_FILE = /api\/icons\/[^/.]+$/
+
 /** What one built file names that it must not, each once. */
-export function strangers(path: string, text: string): string[] {
+export function strangers(path: string, built: string): string[] {
+  const text = ICON_FILE.test(path) ? built.replace(SHAPE_DATA, '') : built
   const bare = [BARE_HOST, ...(path.endsWith('.yaml') ? [YAML_HOST] : [])]
     .flatMap((pattern) => [...text.matchAll(pattern)].map((match) => match[0]))
     .filter((word) => !FILE_NAME.test(word))

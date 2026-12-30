@@ -96,7 +96,7 @@ checker refuses a pair that does not fit.
 |-|-|-|
 | `status` | id, label, state (ok, warn, down, paused, unknown), since, link, icon, group, latency, uptime, series | apps, uptime |
 | `machine` | id, label, state, since, at (last sample), cpu, memory, disk (percent), note | machines |
-| `meter` | id, label, value, max, unit, target, resetsAt | limits |
+| `meter` | id, label, value, max, unit, target, resetsAt, group, icon | limits |
 | `stat` | id, label, value, unit, trend, link, series | figures |
 | `list` | id, label, value, detail, link, at, image | list, feed |
 
@@ -136,6 +136,7 @@ and `latency` for status, `value` and `trend` for figures. `probe` takes `target
 full public address that needs no connection. A redirect counts as an answer.
 
 `series` is a short run of past values, there only when a widget draws it: `uptime` always, `figures` with `series: true`.
+`limits` draws the meters of one `group`, such as the windows of a subscription, as one block under its mark and name.
 `apps` takes `pinned`, the ids a phone shows first, followed by whatever is off; the rest is behind one press. `search` takes `engine` and `bangs`, addresses with `{query}` in them. `figures` takes `period`, what its line and change cover, where a source brings its own past.
 
 Every source result travels in one envelope: `{ shape, data, at, state: loading | fresh | stale | error, error, staleAfter }`. An
@@ -163,7 +164,8 @@ files under `assets/` for good. A folder with neither file shows the invented pa
 empty page with their problems, never invented data.
 
 - `GET /api/snapshot`: the pages, every envelope and the problems of the files, with an ETag. No setting of a source is in it.
-- `GET /api/icons/:name`: an icon of the self-hosted set (lucide) by name, a letter for a name it does not have.
+- `GET /api/icons/:name`: an icon of the self-hosted sets by name: lucide, and the product marks of simple-icons as
+  `si-<slug>`, both drawn in the colour of the text. A letter for a name the set does not have.
 - `GET /api/images/:source?item=`: the picture of a feed entry, for a widget with `images: true`. The server reads the address the source gave, which has to be public, and passes on a raster picture of at most 2 MB. The browser asks nobody else.
 - `GET /api/events`: server-sent events, one per changed source, and one when the pages or problems changed. Each is an unnamed frame with an `id`, its data one `SnapshotEvent` as JSON.
 - `GET /health`: with `version`, the commit.
