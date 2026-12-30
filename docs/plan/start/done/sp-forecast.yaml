@@ -1,6 +1,8 @@
 title: "The weather of any place arrives from Open-Meteo, hour by hour and day by day"
 name: "Weather data"
-seat: {"role":"lead","moveUp":true}
+seat: { "role": "lead", "moveUp": true }
+issue: 12979
+outcome: done
 facts:
   why: |-
     The owner (2026-12-30): "a very clean weather widget for the next days and the next hours [...] We could probably just call OpenMeteo or so for the location or so we are at. Or change the location probably or get some favorites".
