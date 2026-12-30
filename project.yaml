@@ -30,3 +30,6 @@ about:
     - "Secrets are references and only reach the origin they belong to."
     - "Paints the last page from the browser at once, then live data follows."
   show: false
+# `remote: true`: the tests pass in the step image on a step host, so they may leave the mini (software-factory docs/project.md).
+steps:
+  light: { make: light, remote: true }
