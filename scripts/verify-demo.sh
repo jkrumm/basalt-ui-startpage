@@ -31,9 +31,9 @@ check() {
   get "$site/dashboard.yaml" | grep '^apiVersion: startpage/v1$' >/dev/null ||
     { not "$site/dashboard.yaml is not the page"; return; }
 
-  icon="$(get -o /dev/null -w '%{content_type}' "$site/api/icons/image")" ||
-    { not "$site/api/icons/image does not answer"; return; }
-  [[ "$icon" == image/svg+xml* ]] || { not "$site/api/icons/image is served as $icon"; return; }
+  icon="$(get -o /dev/null -w '%{content_type}' "$site/api/icons/si-immich")" ||
+    { not "$site/api/icons/si-immich does not answer"; return; }
+  [[ "$icon" == image/svg+xml* ]] || { not "$site/api/icons/si-immich is served as $icon"; return; }
 }
 
 why=""

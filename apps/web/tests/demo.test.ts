@@ -49,6 +49,12 @@ test('every icon the demo draws gets a file', () => {
   expect(names).toContain('cloud-sun')
 })
 
+test('the live check of the demo asks for an icon the demo has', async () => {
+  const script = await Bun.file(join(import.meta.dir, '../../../scripts/verify-demo.sh')).text()
+  const asked = script.match(/\/api\/icons\/([a-z0-9-]+)/)?.[1] ?? ''
+  expect(iconNames(demoPage(NOW))).toContain(asked)
+})
+
 test('values move and nothing else does', () => {
   const { snapshot } = demoPage(NOW)
   const highest = moveSnapshot(snapshot, NOW.getTime() + 3_000, () => 1)
