@@ -6,5 +6,5 @@ services:
     ports: [7750]
     door: start
     process_type: interactive
-    memory_mib: 90
-    note: "every new tab waits on it; 51 MiB footprint on the invented page after 200 requests, budget to be read again with real sources"
+    memory_mib: 140
+    note: "every new tab waits on it; 86 to 94 MiB footprint with real sources in the first minutes after a start, budget 1.5 times that with room for its 32 MiB picture cache"
