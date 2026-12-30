@@ -1,6 +1,8 @@
 title: "The sample page shows apps, subscriptions and jobs people know, each with its own mark"
 name: "Real examples"
-seat: {"role":"lead","moveUp":true}
+seat: { "role": "lead", "moveUp": true }
+issue: 12978
+outcome: done
 facts:
   why: |-
     The owner (2026-12-30): "the apps aren't really existent apps, so it's kind of stupid. So maybe there could be better examples". And of the limits: "some cloud subscriptions are not really displayed there in any way".
