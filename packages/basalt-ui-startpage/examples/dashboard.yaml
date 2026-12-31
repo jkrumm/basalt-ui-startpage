@@ -233,23 +233,21 @@ pages:
             source: reading
             limit: 5
             images: true
-      - id: apps
-        title: Apps
+      - id: services
+        title: Running
         span: 12
         widgets:
-          - id: apps
-            type: apps
+          - id: services
+            type: services
             source: apps
             link: https://status.example.com
-            pinned:
-              - immich
-              - jellyfin
-              - nextcloud
-              - homeassistant
-              - paperlessngx
-              - gitea
-              - vaultwarden
-              - mealie
+            tabs:
+              - label: Alder
+                source: alder-services
+              - label: Birch
+                source: birch-services
+              - label: Cedar
+                source: cedar-services
       - id: machines
         title: Machines
         span: 4
@@ -281,6 +279,23 @@ pages:
           - id: limits
             type: limits
             source: limits
+      - id: apps
+        title: Apps
+        span: 12
+        widgets:
+          - id: apps
+            type: apps
+            source: apps
+            link: https://status.example.com
+            pinned:
+              - immich
+              - jellyfin
+              - nextcloud
+              - homeassistant
+              - paperlessngx
+              - gitea
+              - vaultwarden
+              - mealie
       - id: uptime
         title: Uptime
         span: 12
@@ -288,18 +303,3 @@ pages:
           - id: uptime
             type: uptime
             source: apps
-      - id: services
-        title: Running
-        span: 12
-        widgets:
-          - id: services
-            type: services
-            source: apps
-            link: https://status.example.com
-            tabs:
-              - label: Alder
-                source: alder-services
-              - label: Birch
-                source: birch-services
-              - label: Cedar
-                source: cedar-services

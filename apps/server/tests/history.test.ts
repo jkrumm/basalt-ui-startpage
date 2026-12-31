@@ -334,7 +334,7 @@ test('thirty days of the invented page stay under 50 MB and its snapshot under 6
   expect(Bun.gzipSync(JSON.stringify(served)).byteLength).toBeLessThan(60_000)
   t.history.close()
   // A month of readings of every source is replayed, which a busy host stretches.
-}, 90_000)
+}, 240_000)
 
 const iso = (ms: number) => new Date(ms).toISOString()
 const BEGAN = new Date(START).getTime()

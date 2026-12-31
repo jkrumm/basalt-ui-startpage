@@ -373,8 +373,8 @@ The sample, at 1512 by 860, holds search, links, weather, mail, the feeds and th
 3. Weather on 8 columns beside the markets on 4. The weather is the one large picture of the screen.
 4. Mail and videos each on 4 beside four feeds, so the feeds stand two by two. Every entry has one size. A feed with
    pictures shows one beside each entry that has one; a card of one feed leaves the feed's name out of its rows.
-5. Operations: apps on 12; machines, jobs and the queue on 4 each; limits on 12; uptime strips on 12, each as wide as
-   its cell. A tile says how its app is: a neutral mark while it is up, with response time and 30 day uptime; off, the
+5. Operations: the card of services on 12; machines, jobs and the queue on 4 each; limits on 12; then, for a page that
+   draws every app, the tiles on 12 and the uptime strips on 12, each as wide as its cell. A tile says how its app is: a neutral mark while it is up, with response time and 30 day uptime; off, the
    state in colour and for how long. The value of a list entry whose `state` is off carries its colour. One day is
    focused across all strips at once. Pointing at a day, pressing it or moving to it with the arrow keys marks it in
    every strip and dims the other days. A line under the strips names that day and each app that was off then, with how

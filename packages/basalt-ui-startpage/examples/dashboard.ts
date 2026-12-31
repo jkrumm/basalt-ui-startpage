@@ -322,24 +322,28 @@ export default defineDashboard({
           ],
         },
         {
-          id: 'apps',
-          title: 'Apps',
+          id: 'services',
+          title: 'Running',
           span: 12,
           widgets: [
             {
-              id: 'apps',
-              type: 'apps',
+              id: 'services',
+              type: 'services',
               source: 'apps',
               link: 'https://status.example.com',
-              pinned: [
-                'immich',
-                'jellyfin',
-                'nextcloud',
-                'homeassistant',
-                'paperlessngx',
-                'gitea',
-                'vaultwarden',
-                'mealie',
+              tabs: [
+                {
+                  label: 'Alder',
+                  source: 'alder-services',
+                },
+                {
+                  label: 'Birch',
+                  source: 'birch-services',
+                },
+                {
+                  label: 'Cedar',
+                  source: 'cedar-services',
+                },
               ],
             },
           ],
@@ -396,6 +400,29 @@ export default defineDashboard({
           ],
         },
         {
+          id: 'apps',
+          title: 'Apps',
+          span: 12,
+          widgets: [
+            {
+              id: 'apps',
+              type: 'apps',
+              source: 'apps',
+              link: 'https://status.example.com',
+              pinned: [
+                'immich',
+                'jellyfin',
+                'nextcloud',
+                'homeassistant',
+                'paperlessngx',
+                'gitea',
+                'vaultwarden',
+                'mealie',
+              ],
+            },
+          ],
+        },
+        {
           id: 'uptime',
           title: 'Uptime',
           span: 12,
@@ -404,24 +431,6 @@ export default defineDashboard({
               id: 'uptime',
               type: 'uptime',
               source: 'apps',
-            },
-          ],
-        },
-        {
-          id: 'services',
-          title: 'Running',
-          span: 12,
-          widgets: [
-            {
-              id: 'services',
-              type: 'services',
-              source: 'apps',
-              link: 'https://status.example.com',
-              tabs: [
-                { label: 'Alder', source: 'alder-services' },
-                { label: 'Birch', source: 'birch-services' },
-                { label: 'Cedar', source: 'cedar-services' },
-              ],
             },
           ],
         },
