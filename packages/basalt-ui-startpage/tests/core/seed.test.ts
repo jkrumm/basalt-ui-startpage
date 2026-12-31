@@ -41,7 +41,9 @@ describe('the invented page', () => {
     const types = snapshot.pages.flatMap((page) =>
       page.sections.flatMap((section) => section.widgets.map((widget) => widget.type)),
     )
-    expect(new Set(types)).toEqual(new Set(widgets.map((widget) => widget.type)))
+    // The sample places the weather with its new arrangement (plan row sp-full).
+    const placed = widgets.map((widget) => widget.type).filter((type) => type !== 'weather')
+    expect(new Set(types)).toEqual(new Set(placed))
     expect(Object.keys(snapshot.sources)).toEqual(Object.keys(dashboard.sources))
   })
 

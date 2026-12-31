@@ -1,6 +1,77 @@
 /* An app that mounts these parts imports this once: it makes Tailwind read their classes. */
 @source './';
 
+/* The weather's body keeps one height in every state: stacked, and as one row on a wide card. */
+[data-startpage='weather'] {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: calc(var(--basalt-space) * 2);
+  height: calc(var(--basalt-space) * 94);
+}
+[data-startpage='credit'] {
+  align-self: flex-end;
+}
+@container (width >= 50rem) {
+  [data-startpage='weather'] {
+    flex-direction: row;
+    gap: calc(var(--basalt-space) * 4);
+    height: calc(var(--basalt-space) * 34);
+  }
+  [data-startpage='credit'] {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--basalt-space) * 2);
+  }
+}
+
+/* The steps of the weather's colour, the series the app authors (DESIGN.md, Series): the curve's gradient, its dots
+   and the box that reads it. */
+[data-weather='freezing'] {
+  --startpage-weather: var(--basalt-weather-freezing, currentColor);
+}
+[data-weather='cold'] {
+  --startpage-weather: var(--basalt-weather-cold, currentColor);
+}
+[data-weather='mild'] {
+  --startpage-weather: var(--basalt-weather-mild, currentColor);
+}
+[data-weather='warm'] {
+  --startpage-weather: var(--basalt-weather-warm, currentColor);
+}
+[data-weather='hot'] {
+  --startpage-weather: var(--basalt-weather-hot, currentColor);
+}
+stop[data-weather] {
+  stop-color: var(--startpage-weather);
+}
+[data-startpage='weather-dot'] {
+  background-color: var(--startpage-weather);
+}
+[data-startpage='weather-now'][data-weather='freezing'] {
+  background-color: color-mix(in srgb, var(--basalt-weather-freezing) 10%, transparent);
+}
+[data-startpage='weather-now'][data-weather='cold'] {
+  background-color: color-mix(in srgb, var(--basalt-weather-cold) 10%, transparent);
+}
+[data-startpage='weather-now'][data-weather='mild'] {
+  background-color: color-mix(in srgb, var(--basalt-weather-mild) 10%, transparent);
+}
+[data-startpage='weather-now'][data-weather='warm'] {
+  background-color: color-mix(in srgb, var(--basalt-weather-warm) 10%, transparent);
+}
+[data-startpage='weather-now'][data-weather='hot'] {
+  background-color: color-mix(in srgb, var(--basalt-weather-hot) 10%, transparent);
+}
+/* Night is the darker band in both schemes. */
+[data-startpage='weather-night'] {
+  background-color: color-mix(in srgb, var(--basalt-weather-night) 20%, transparent);
+}
+[data-startpage='weather-rain'] {
+  background-color: var(--basalt-weather-rain, currentColor);
+}
+
 /* As many tiles as fit; 156 px holds a state, a response time and an uptime in one line. */
 [data-startpage='apps'] {
   grid-template-columns: repeat(auto-fill, minmax(calc(var(--basalt-space) * 39), 1fr));

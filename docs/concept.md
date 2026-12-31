@@ -99,7 +99,7 @@ checker refuses a pair that does not fit.
 | `meter` | id, label, value, max, unit, target, resetsAt, group, icon | limits |
 | `stat` | id, label, value, unit, trend, link, series | figures |
 | `list` | id, label, value, state, detail, link, at, image | list, feed |
-| `weather` | id, label, zone, units, credit, here, now, hours (48), days (8) | the weather widget, not built yet |
+| `weather` | id, label, zone, units, credit, here, now, hours (48), days (8) | weather |
 
 Source types: `http` (JSON, mapped with JMESPath), `file`, `feed` (RSS and Atom), `probe`, `uptime-kuma`,
 `prometheus`, `clickhouse` (OpenTelemetry tables), `open-meteo` and `command` (off unless the server starts with `--allow-commands`;
@@ -210,7 +210,19 @@ Goal on a Mac: first content under 100 ms after the tab opens, measured in a tes
 and written down, not promised. Data older than its `staleAfter` says its age. With the server away the page stays, says
 once how old it is, and links and search work. JavaScript before the first live value: at most 130 KB gzip.
 
-The client paints a new tab from the markup and data of the last page, which it stored, then turns live. The stored page names no age: ages, reset times and relative times appear once the page knows the time. Two chunks are not part of the first load: the event stream, since the snapshot brings the first live value, and the small charts of figures and uptime, each in a box of fixed height. A service worker serves the client's own files cache first, so a new tab never waits for the server. `/api` and any address with a query string go to the network. A hidden page closes its event stream, because over plain HTTP a browser allows six connections per origin. To keep the first load small, the client checks only a snapshot's structure, and the full schemas stay on the server. The build fails when first-load JavaScript exceeds 130 KB gzip. `make browser`, separate from `make check`, checks paint time in a real Chrome and that nothing moves. It judges the second fastest of ten loads against 90 ms: a loaded host stretches loads and never shortens one.
+The client paints a new tab from the markup and data of the last page, which it stored, then turns live. The stored page names no age: ages, reset times and relative times appear once the page knows the time. Three chunks are not part of the first load: the event stream, since the snapshot brings the first live value, the small charts of figures and uptime, and the weather widget, each in a box of fixed height. A service worker serves the client's own files cache first, so a new tab never waits for the server. `/api` and any address with a query string go to the network. A hidden page closes its event stream, because over plain HTTP a browser allows six connections per origin. To keep the first load small, the client checks only a snapshot's structure, and the full schemas stay on the server. The build fails when first-load JavaScript exceeds 130 KB gzip. `make browser`, separate from `make check`, checks paint time in a real Chrome and that nothing moves. It judges the second fastest of ten loads against 90 ms: a loaded host stretches loads and never shortens one.
+
+## The weather
+
+One card, of one place: now, the next 24 hours and the next 7 days, left to right on a wide card and stacked on a
+narrow one, at most 200 px high when wide. The hours are one temperature curve with a figure and a condition mark every
+third hour, rain as bars below with its chance above 20 percent, night shaded between sunset and sunrise. The days are
+highs and lows as two curves on one scale. The curve takes its colour from the temperature, the only colour beside rain
+(DESIGN.md, Series). Pointing at an hour or a day, or the arrow keys, reads it where "now" stands.
+
+The places of the source are tabs in the card's head; the browser keeps the chosen one. A source with `here` on also
+offers "Here", which asks the browser for the location on that press alone, rounds it to 0.1 degree and keeps nothing:
+a new tab shows the chosen place. The browser extension has no "Here". The credit to Open-Meteo stands in the card.
 
 ## The browser extension
 

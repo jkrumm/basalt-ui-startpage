@@ -1,3 +1,4 @@
 @import 'basalt-ui/tailwind.css';
+@import './basalt.tokens.css';
 @import '../.basalt/sources.css';
 @import 'basalt-ui-startpage/styles.css';

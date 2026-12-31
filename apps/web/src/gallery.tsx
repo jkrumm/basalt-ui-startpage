@@ -16,6 +16,7 @@ import {
   ListWidget,
   MachinesWidget,
   UptimeWidget,
+  WeatherWidget,
 } from 'basalt-ui-startpage/react'
 import { LucideProvider } from 'lucide-react'
 import { StrictMode, type ReactElement } from 'react'
@@ -52,8 +53,50 @@ const troubled: Envelope<'machine'> =
 
 const now = NOW.getTime()
 
+// The seed's three forecasts are rain, frost and a clear sky; each is drawn first once, and one stands alone.
+const drawn = envelope('weather', 'weather')
+// The invented forecast has no source to credit; a real one does.
+const credit = {
+  text: 'Weather data by Open-Meteo.com (CC BY 4.0)',
+  link: 'https://open-meteo.com/',
+}
+const weather = {
+  ...drawn,
+  data: drawn.data?.map((item) => ({ ...item, credit })) ?? null,
+} as Envelope<'weather'>
+function firstOf(place: string): Envelope<'weather'> {
+  const data = weather.data
+  if (data === null) return weather
+  return {
+    ...weather,
+    data: data.toSorted((a, b) => Number(b.id === place) - Number(a.id === place)),
+  }
+}
+const alone = { ...weather, data: weather.data?.slice(0, 1) ?? null } as Envelope<'weather'>
+const asksHere = {
+  ...weather,
+  data: weather.data?.map((item) => ({ ...item, here: true as const })) ?? null,
+} as Envelope<'weather'>
+const WEATHERS = [
+  ['rain', asksHere],
+  ['frost', firstOf('reykjavik')],
+  ['clear', firstOf('lisbon')],
+  ['alone', alone],
+] as const
+
 function Gallery(): ReactElement {
   const widgets: [string, ReactElement][] = [
+    ...WEATHERS.map(([name, forecast]): [string, ReactElement] => [
+      `weather-${name}`,
+      // Each its own source, so each keeps its own chosen place.
+      <WeatherWidget
+        key="w"
+        title="Weather"
+        envelope={forecast}
+        now={now}
+        source={`weather-${name}`}
+      />,
+    ]),
     [
       'search',
       <SearchWidget

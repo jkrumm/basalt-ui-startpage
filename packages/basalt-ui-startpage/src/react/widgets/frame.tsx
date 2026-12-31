@@ -25,10 +25,17 @@ type FrameProps<S extends Shape> = WidgetProps<S> &
     readonly emptyText: string
     /** What the figures cover, said while there is nothing else to say. */
     readonly period?: string
+    /** The action is a row of tabs (see the head). */
+    readonly tabbed?: boolean
     /** Stands at the right edge of the head once there is data, given what is drawn. */
     readonly action?: (items: readonly ShapeItem<S>[]) => ReactNode
     /** An item that is `undefined` draws its placeholder in the shape of a loaded one. */
-    readonly children: (items: readonly (ShapeItem<S> | undefined)[], loading: boolean) => ReactNode
+    readonly children: (
+      items: readonly (ShapeItem<S> | undefined)[],
+      loading: boolean,
+      /** The head says the data is old, by its state or its age. */
+      old: boolean,
+    ) => ReactNode
   }
 
 /**
@@ -43,6 +50,7 @@ export function Frame<S extends Shape>({
   expected = 4,
   emptyText,
   period,
+  tabbed,
   action,
   children,
 }: FrameProps<S>): ReactElement {
@@ -103,9 +111,10 @@ export function Frame<S extends Shape>({
           )
         }
         action={hasData && action?.(data)}
+        tabbed={tabbed}
       />
       <Inset>
-        <div aria-busy={loading}>{children(items, loading)}</div>
+        <div aria-busy={loading}>{children(items, loading, old)}</div>
       </Inset>
     </Card>
   )

@@ -33,9 +33,9 @@ The color of a metric is authored once, as a `{ light, dark }` pair under `serie
 apps/web/src/basalt.tokens.ts; a chart takes the pair, an HTML mark `groupTokens('<group>', …)`'s variable. A
 series earns a hue for a trend, a status or a split a reader must tell apart; the rest stay neutral.
 
-| Series     | Key | Why it earned a hue |
-| ---------- | --- | ------------------- |
-| _none yet_ |     |                     |
+| Series  | Key                                          | Why it earned a hue                                                                                                                                                                                                                                                                            |
+| ------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| weather | freezing, cold, mild, warm, hot, rain, night | Whether it is cold or warm is read before any figure: the temperature curve is one series whose colour runs with the temperature, and the box that reads it is tinted with the same step. Rain is its own blue, apart from the curve above it, and the night is a darker band in both schemes. |
 
 ## Deviations
 

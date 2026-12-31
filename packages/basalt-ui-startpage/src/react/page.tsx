@@ -24,6 +24,7 @@ import { MachinesWidget } from './widgets/machines.tsx'
 import type { SearchEntry } from './widgets/search-model.ts'
 import { SearchWidget } from './widgets/search.tsx'
 import { UptimeWidget } from './widgets/uptime.tsx'
+import { WeatherWidget } from './widgets/weather-slot.tsx'
 
 export type StartPageProps = {
   readonly snapshot: Snapshot | undefined
@@ -132,6 +133,15 @@ function Widget({
               picture: (item) =>
                 item.image === undefined ? undefined : picturePath(source, item.id),
             })}
+        />
+      )
+    case 'weather':
+      return (
+        <WeatherWidget
+          {...head}
+          now={now}
+          envelope={envelopeOf(widget, sources, 'weather')}
+          source={source}
         />
       )
     case 'links':

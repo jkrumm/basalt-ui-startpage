@@ -14,6 +14,7 @@ export function Head({
   facts,
   mark,
   action,
+  tabbed = false,
 }: {
   title: string
   /** Where the title leads; left out, it is text. */
@@ -22,9 +23,16 @@ export function Head({
   mark?: ReactNode
   /** Stands at the right edge. */
   action?: ReactNode
+  /** The action is a row of tabs: a narrow card gives them a second line. */
+  tabbed?: boolean | undefined
 }): ReactElement {
   return (
-    <div className="flex h-8 min-w-0 items-center gap-2 px-4 @max-regular:px-3">
+    <div
+      className={cn(
+        'flex h-8 min-w-0 items-center gap-2 px-4 @max-regular:px-3',
+        tabbed && '@max-regular:h-16 @max-regular:flex-wrap @max-regular:content-center',
+      )}
+    >
       <Heading
         level={3}
         className={cn('max-w-2/3 shrink-0', link === undefined ? 'truncate' : 'relative flex')}

@@ -1,2 +1,57 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
 /* basalt-ui 3.73.0 — `basalt-ui tokens:css --extra <file>` */
+:root,
+:root[data-theme='light'] {
+  --basalt-weather-freezing: #6255c4;
+  --basalt-weather-freezing-ink: #5e51c0;
+  --basalt-weather-cold: #2871c7;
+  --basalt-weather-cold-ink: #0062b6;
+  --basalt-weather-mild: #0c857a;
+  --basalt-weather-mild-ink: #006e64;
+  --basalt-weather-warm: #b06a0a;
+  --basalt-weather-warm-ink: #925200;
+  --basalt-weather-hot: #c2410c;
+  --basalt-weather-hot-ink: #b33400;
+  --basalt-weather-rain: #5b93cf;
+  --basalt-weather-rain-ink: #1f659d;
+  --basalt-weather-night: #47507a;
+  --basalt-weather-night-ink: #47507a;
+}
+@media not print {
+  :root[data-theme='dark'] {
+    --basalt-weather-freezing: #a79cf7;
+    --basalt-weather-freezing-ink: #aea3fe;
+    --basalt-weather-cold: #6aa5f8;
+    --basalt-weather-cold-ink: #79b0ff;
+    --basalt-weather-mild: #3cc4b0;
+    --basalt-weather-mild-ink: #3cc4b0;
+    --basalt-weather-warm: #eab04a;
+    --basalt-weather-warm-ink: #eab04a;
+    --basalt-weather-hot: #fb7f4b;
+    --basalt-weather-hot-ink: #ff9162;
+    --basalt-weather-rain: #4d7fb8;
+    --basalt-weather-rain-ink: #83b1ed;
+    --basalt-weather-night: #000000;
+    --basalt-weather-night-ink: #aeaeae;
+  }
+}
+@media not print {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      --basalt-weather-freezing: #a79cf7;
+      --basalt-weather-freezing-ink: #aea3fe;
+      --basalt-weather-cold: #6aa5f8;
+      --basalt-weather-cold-ink: #79b0ff;
+      --basalt-weather-mild: #3cc4b0;
+      --basalt-weather-mild-ink: #3cc4b0;
+      --basalt-weather-warm: #eab04a;
+      --basalt-weather-warm-ink: #eab04a;
+      --basalt-weather-hot: #fb7f4b;
+      --basalt-weather-hot-ink: #ff9162;
+      --basalt-weather-rain: #4d7fb8;
+      --basalt-weather-rain-ink: #83b1ed;
+      --basalt-weather-night: #000000;
+      --basalt-weather-night-ink: #aeaeae;
+    }
+  }
+}

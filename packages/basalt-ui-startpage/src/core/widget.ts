@@ -130,6 +130,13 @@ export const feedWidget = defineWidget({
   example: { id: 'news', type: 'feed', source: 'news', limit: 10 },
 })
 
+export const weatherWidget = defineWidget({
+  type: 'weather',
+  shapes: ['weather'],
+  options: z.object({}),
+  example: { id: 'weather', type: 'weather', source: 'weather' },
+})
+
 export const searchWidget = defineWidget({
   type: 'search',
   shapes: [],
@@ -197,6 +204,7 @@ export const widgetTypes = [
   figuresWidget,
   listWidget,
   feedWidget,
+  weatherWidget,
   searchWidget,
   linksWidget,
   clockWidget,
