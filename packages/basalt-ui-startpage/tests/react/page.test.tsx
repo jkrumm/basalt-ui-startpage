@@ -70,7 +70,8 @@ describe('the page', () => {
     const widgets = snapshot.pages[0]!.sections.flatMap((section) => section.widgets)
     for (const widget of widgets) widget.link = `https://${widget.id}.example.org`
     const markup = draw(snapshot)
-    const carded = widgets.filter((widget) => widget.type !== 'search' && widget.type !== 'clock')
+    // The links are a row under no card: their title is a small word of the row.
+    const carded = widgets.filter((widget) => !['search', 'clock', 'links'].includes(widget.type))
     for (const widget of carded) {
       expect(markup).toMatch(new RegExp(`<h3[^>]*><a href="https://${widget.id}\\.example\\.org"`))
     }

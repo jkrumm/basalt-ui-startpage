@@ -28,7 +28,7 @@ function hostile(): Snapshot {
 
 test('every section with something to list is drawn', () => {
   const markup = renderToStaticMarkup(<View snapshot={snapshot} mark={null} now={0} />)
-  for (const title of ['Apps', 'Machines', 'Limits', 'Queue', 'Uptime', 'News', 'Links']) {
+  for (const title of ['Apps', 'Machines', 'Limits', 'Queue', 'Uptime', 'Field notes', 'Markets']) {
     expect(markup).toMatch(new RegExp(`>${title}(</a>)?</h3>`))
   }
   expect(markup).toContain('>Alder<')
@@ -39,7 +39,7 @@ test('a source with no data keeps its card and says why', () => {
     ['loading', null, 'aria-busy="true"'],
     ['error', null, 'refused'],
     ['error', [], 'refused'],
-    ['fresh', [], 'The source gave an empty list'],
+    ['fresh', [], 'Nothing here right now'],
   ] as const) {
     const jobs = snapshot.sources['jobs']!
     const bare = {
@@ -63,8 +63,8 @@ test('a source with no data keeps its card and says why', () => {
 test('hostile text stays text and a hostile link is no link', () => {
   const markup = renderToStaticMarkup(<View snapshot={hostile()} mark={null} now={0} />)
   expect(markup).toContain('&lt;img src=x onerror=alert(1)&gt;')
-  // The only pictures are the feed's, and those come from the page's own server.
-  expect(markup).not.toMatch(/<img(?! src="\/api\/images\/)/)
+  // The only pictures are the feed's and the brand marks, and those come from the page's own server.
+  expect(markup).not.toMatch(/<img(?! src="\/api\/(images|icons)\/)/)
   expect(markup).not.toContain('javascript:')
 })
 

@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdir, rename } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
-import { iconFile } from 'basalt-ui-startpage/node'
+import { createIcons, iconFile } from 'basalt-ui-startpage/node'
 import { seedPage } from 'basalt-ui-startpage/core'
 import { demoPage } from '../src/demo/page.ts'
 
@@ -35,16 +35,20 @@ export function iconNames(value: unknown): Set<string> {
 
 /** The sample file without the pictures a static site cannot give, its comments kept. */
 export function demoYaml(sample: string): string {
-  return sample.replace(/\n +images: true(?=\n)/, '')
+  return sample.replace(/\n +images: true(?=\n)/g, '')
 }
 
 /** The icons a built page asks by name, as files under its own `api/icons`. */
 async function writeIcons(out: string, page: unknown): Promise<void> {
+  const icon = createIcons()
   for (const name of iconNames(page)) {
     const file = join(out, 'api/icons', name)
     await mkdir(dirname(file), { recursive: true })
-    const svg = Bun.file(iconFile(name))
-    if (!(await svg.exists())) throw new Error(`the icon sets have no ${name}`)
+    const svg = await icon(name)
+    // The server answers a name it does not have with a letter; the demo must not.
+    if (svg === undefined || !(await Bun.file(iconFile(name)).exists())) {
+      throw new Error(`the icon sets have no ${name}`)
+    }
     await Bun.write(file, svg)
   }
 }

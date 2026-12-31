@@ -41,10 +41,7 @@ describe('the invented page', () => {
     const types = snapshot.pages.flatMap((page) =>
       page.sections.flatMap((section) => section.widgets.map((widget) => widget.type)),
     )
-    // The sample places the weather and the markets with its new arrangement (plan row sp-full).
-    const later = new Set(['weather', 'markets'])
-    const placed = widgets.map((widget) => widget.type).filter((type) => !later.has(type))
-    expect(new Set(types)).toEqual(new Set(placed))
+    expect(new Set(types)).toEqual(new Set(widgets.map((widget) => widget.type)))
     expect(Object.keys(snapshot.sources)).toEqual(Object.keys(dashboard.sources))
   })
 
@@ -62,7 +59,9 @@ describe('the invented page', () => {
     const limits = sources['limits']?.data as MeterItem[]
     expect(new Set(limits.map((limit) => limit.group)).size).toBe(4)
 
-    const pinned = seedPage(NOW).snapshot.pages[0]?.sections[1]?.widgets[0]?.options['pinned']
+    const pinned = seedPage(NOW)
+      .snapshot.pages[0]?.sections.flatMap((section) => section.widgets)
+      .find((widget) => widget.type === 'apps')?.options['pinned']
     const ids = new Set(apps.map((app) => app.id))
     expect((pinned as string[]).filter((id) => !ids.has(id))).toEqual([])
   })

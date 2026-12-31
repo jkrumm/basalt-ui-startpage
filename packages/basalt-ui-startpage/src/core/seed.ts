@@ -106,7 +106,19 @@ const dashboard: Dashboard = {
       shape: 'list',
       map: 'jobs[].{id: id, label: title, value: state, at: started}',
     },
+    mail: {
+      type: 'http',
+      use: 'queue',
+      path: '/v1/mail',
+      every: '1m',
+      shape: 'list',
+      map: 'mails[].{id: id, label: subject, detail: from, at: received}',
+    },
+    videos: { type: 'feed', every: '15m', feeds: ['https://videos.example.com/feed.xml'] },
     news: { type: 'feed', every: '15m', feeds: ['https://news.example.com/feed.xml'] },
+    releases: { type: 'feed', every: '1h', feeds: ['https://releases.example.com/feed.xml'] },
+    workshop: { type: 'feed', every: '1h', feeds: ['https://workshop.example.com/feed.xml'] },
+    reading: { type: 'feed', every: '1h', feeds: ['https://reading.example.com/feed.xml'] },
     markets: {
       type: 'http',
       use: 'queue',
@@ -146,6 +158,92 @@ const dashboard: Dashboard = {
             },
             { id: 'clock', type: 'clock', zones: [{ label: 'Tokyo', zone: 'Asia/Tokyo' }] },
           ],
+        },
+        {
+          id: 'links',
+          title: 'Links',
+          span: 12,
+          widgets: [
+            {
+              id: 'links',
+              type: 'links',
+              items: [
+                { label: 'GitHub', link: 'https://github.com', icon: 'si-github' },
+                { label: 'YouTube', link: 'https://www.youtube.com', icon: 'si-youtube' },
+                { label: 'Wikipedia', link: 'https://www.wikipedia.org', icon: 'si-wikipedia' },
+                {
+                  label: 'Hacker News',
+                  link: 'https://news.ycombinator.com',
+                  icon: 'si-ycombinator',
+                },
+                { label: 'Spotify', link: 'https://open.spotify.com', icon: 'si-spotify' },
+                { label: 'Netflix', link: 'https://www.netflix.com', icon: 'si-netflix' },
+                {
+                  label: 'OpenStreetMap',
+                  link: 'https://www.openstreetmap.org',
+                  icon: 'si-openstreetmap',
+                },
+                { label: 'Handbook', link: 'https://docs.example.com', icon: 'book-open' },
+                { label: 'Train times', link: 'https://trains.example.com', icon: 'train-front' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'weather',
+          title: 'Weather',
+          span: 8,
+          widgets: [{ id: 'weather', type: 'weather', source: 'weather' }],
+        },
+        {
+          id: 'markets',
+          title: 'Markets',
+          span: 4,
+          widgets: [{ id: 'markets', type: 'markets', source: 'markets' }],
+        },
+        {
+          id: 'mail',
+          title: 'Mail',
+          span: 4,
+          widgets: [
+            {
+              id: 'mail',
+              type: 'list',
+              source: 'mail',
+              link: 'https://mail.example.com',
+              limit: 6,
+            },
+          ],
+        },
+        {
+          id: 'news',
+          title: 'Field notes',
+          span: 4,
+          widgets: [{ id: 'news', type: 'feed', source: 'news', limit: 5, images: true }],
+        },
+        {
+          id: 'releases',
+          title: 'Release notes',
+          span: 4,
+          widgets: [{ id: 'releases', type: 'feed', source: 'releases', limit: 5, images: true }],
+        },
+        {
+          id: 'videos',
+          title: 'Videos',
+          span: 4,
+          widgets: [{ id: 'videos', type: 'feed', source: 'videos', limit: 5, images: true }],
+        },
+        {
+          id: 'workshop',
+          title: 'Workshop',
+          span: 4,
+          widgets: [{ id: 'workshop', type: 'feed', source: 'workshop', limit: 5, images: true }],
+        },
+        {
+          id: 'reading',
+          title: 'Reading room',
+          span: 4,
+          widgets: [{ id: 'reading', type: 'feed', source: 'reading', limit: 5, images: true }],
         },
         {
           id: 'apps',
@@ -191,61 +289,16 @@ const dashboard: Dashboard = {
           ],
         },
         {
-          id: 'links',
-          title: 'Links',
-          span: 4,
-          widgets: [
-            {
-              id: 'links',
-              type: 'links',
-              items: [
-                {
-                  label: 'Handbook',
-                  link: 'https://docs.example.com',
-                  icon: 'book-open',
-                  group: 'Work',
-                },
-                {
-                  label: 'Project board',
-                  link: 'https://board.example.com',
-                  icon: 'kanban',
-                  group: 'Work',
-                },
-                { label: 'Weather', link: 'https://weather.example.com', icon: 'cloud-sun' },
-                { label: 'Train times', link: 'https://trains.example.com', icon: 'train-front' },
-                {
-                  label: 'Library',
-                  link: 'https://library.example.com',
-                  icon: 'library',
-                  group: 'Home',
-                },
-                {
-                  label: 'Recipes',
-                  link: 'https://recipes.example.com',
-                  icon: 'cooking-pot',
-                  group: 'Home',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          id: 'limits',
-          title: 'Limits',
-          span: 12,
-          widgets: [{ id: 'limits', type: 'limits', source: 'limits' }],
-        },
-        {
           id: 'queue',
           title: 'Queue',
           span: 4,
           widgets: [{ id: 'queue', type: 'figures', source: 'queue', series: true }],
         },
         {
-          id: 'news',
-          title: 'News',
-          span: 8,
-          widgets: [{ id: 'news', type: 'feed', source: 'news', limit: 6, images: true }],
+          id: 'limits',
+          title: 'Limits',
+          span: 12,
+          widgets: [{ id: 'limits', type: 'limits', source: 'limits' }],
         },
         {
           id: 'uptime',
@@ -373,11 +426,16 @@ function seedSources(now: number, state: SourceState): Snapshot['sources'] {
     limits: envelope('meter', 30 * MINUTE, seedLimits(read)),
     queue: envelope('stat', 90_000, seedQueue()),
     jobs: envelope('list', 90_000, seedJobs(read)),
+    mail: envelope('list', 3 * MINUTE, seedMail(read)),
+    videos: envelope('list', 45 * MINUTE, seedEntries(read, 'video', VIDEOS)),
     // In state error this one never had an answer, the others keep their last good data.
     news:
       state === 'error'
         ? { shape: 'list', staleAfter: 45 * MINUTE, state, data: null, at: null, error: cause }
-        : envelope('list', 45 * MINUTE, seedNews(read)),
+        : envelope('list', 45 * MINUTE, seedEntries(read, 'entry', NEWS)),
+    releases: envelope('list', 45 * MINUTE, seedEntries(read, 'release', RELEASES)),
+    workshop: envelope('list', 45 * MINUTE, seedEntries(read, 'workshop', WORKSHOP)),
+    reading: envelope('list', 45 * MINUTE, seedEntries(read, 'reading', READING)),
     markets: envelope('quote', 30 * MINUTE, seedMarkets()),
     weather: envelope('weather', 45 * MINUTE, seedWeather(read)),
   }
@@ -536,7 +594,7 @@ function seedJobs(now: number): ListItem[] {
   }))
 }
 
-/** Widely known public markets with invented figures: one with a second line, one without a line, one without a price. */
+/** Widely known public markets with invented figures: one with a second line, one without a line or a price. */
 function seedMarkets(): QuoteItem[] {
   const since = (start: number, end: number) =>
     Array.from({ length: 120 }, (_, step) => {
@@ -577,36 +635,89 @@ function seedMarkets(): QuoteItem[] {
       year: 108.4,
       series: since(11_660, 24_310),
     },
-    {
-      id: 'world',
-      label: 'All-world',
-      link: at('world'),
-      price: 148.62,
-      currency: 'EUR',
-      day: 0.4,
-      week: 1.1,
-      year: 9.7,
-    },
     { id: 'gold', label: 'Gold', link: at('gold'), day: -1.1, week: 2.3, year: 31.5 },
   ]
 }
 
-function seedNews(now: number): ListItem[] {
-  const entries = [
-    ['Moving a family photo library to your own server', 'Release notes', 2],
-    ['Paperless at home: one scanner, one folder, one rule', 'Field notes', 5],
-    ['What changed in our reverse proxy this month', 'Release notes', 9],
-    ['Reading room sensors without a cloud', 'Workshop', 21],
-    ['What a year of restore tests taught us', 'Field notes', 30],
-    ['Building a home server that stays quiet', 'Workshop', 52],
-  ] as const
+/** Each entry with its age in hours; a video says its channel. */
+type Entries = readonly (readonly [label: string, detail: string, hours: number])[]
+
+const NEWS: Entries = [
+  ['Moving a family photo library to your own server', 'Field notes', 2],
+  ['Paperless at home: one scanner, one folder, one rule', 'Field notes', 5],
+  ['What a year of restore tests taught us', 'Field notes', 9],
+  ['Reading room sensors without a cloud', 'Field notes', 21],
+  ['A backup you have never restored is a hope', 'Field notes', 30],
+  ['Why the home router is now a small computer', 'Field notes', 52],
+  ['Keeping a shared calendar that everyone trusts', 'Field notes', 75],
+]
+const RELEASES: Entries = [
+  ['Photo server 2.4: albums that fill themselves', 'Release notes', 3],
+  ['Media server 10.11 plays more without converting', 'Release notes', 7],
+  ['What changed in our reverse proxy this month', 'Release notes', 14],
+  ['Password vault 1.34 adds passkeys for shared entries', 'Release notes', 26],
+  ['Sync tool 2.0 keeps older versions by default', 'Release notes', 44],
+  ['The recipe box learns to plan a week', 'Release notes', 68],
+  ['Dashboards can now be shared by a link', 'Release notes', 90],
+]
+const WORKSHOP: Entries = [
+  ['Building a home server that stays quiet', 'Workshop', 4],
+  ['A shelf for two small computers and one switch', 'Workshop', 11],
+  ['Measuring what the rack draws over a month', 'Workshop', 29],
+  ['Printing a bracket that holds a drive', 'Workshop', 48],
+  ['Cable labels that survive a move', 'Workshop', 70],
+  ['Soldering a serial port back to life', 'Workshop', 96],
+  ['The quietest fan is the one you do not need', 'Workshop', 120],
+]
+const READING: Entries = [
+  ['A short history of the two-digit year', 'Reading room', 6],
+  ['How libraries file what has no author', 'Reading room', 16],
+  ['Maps drawn by people who never saw the coast', 'Reading room', 33],
+  ['The long life of the index card', 'Reading room', 55],
+  ['Why clocks on stations ran a minute ahead', 'Reading room', 80],
+  ['Notes on keeping a notebook', 'Reading room', 104],
+  ['What the lighthouse keeper wrote down', 'Reading room', 130],
+]
+const VIDEOS: Entries = [
+  ['A tour of a very small server cupboard', 'Cupboard Lab', 1],
+  ['Restoring a film camera from 1962', 'Bench Time', 4],
+  ['One week of cooking from one shopping bag', 'Plain Kitchen', 8],
+  ['Why the night train came back', 'Slow Routes', 19],
+  ['Planting a hedge that feeds the birds', 'Back Garden', 27],
+  ['Drawing a city from memory', 'Pencil Hour', 41],
+  ['Fixing a bicycle wheel without a stand', 'Bench Time', 63],
+]
+
+/** The entries of one feed, newest first; the first has no picture of its own. */
+function seedEntries(now: number, kind: string, entries: Entries): ListItem[] {
   return entries.map(([label, detail, hours], index) => ({
-    id: `entry-${index + 1}`,
+    id: `${kind}-${index + 1}`,
     label,
     detail,
-    link: `https://news.example.com/${index + 1}`,
+    link: `https://news.example.com/${kind}/${index + 1}`,
     at: iso(now - hours * HOUR),
-    ...(detail === 'Workshop' && { image: `https://news.example.com/${index + 1}.jpg` }),
+    ...(index > 0 && { image: `https://news.example.com/${kind}/${index + 1}.jpg` }),
+  }))
+}
+
+/** Made up mail: the sender and what it is about. */
+function seedMail(now: number): ListItem[] {
+  const mails = [
+    ['Your order has been shipped', 'Paper and Ink', 1],
+    ['Minutes of the allotment meeting', 'Robin Example', 3],
+    ['The library book is due on Friday', 'Town Library', 6],
+    ['Photos from the weekend', 'Sam Example', 22],
+    ['Invoice for the yearly domain', 'Example Registrar', 30],
+    ['Choir practice moves to Thursday', 'Kim Example', 49],
+    ['A new sign-in to your account', 'Example Cloud', 73],
+    ['Seed catalogue for spring', 'Green Nursery', 98],
+  ] as const
+  return mails.map(([label, detail, hours], index) => ({
+    id: `mail-${index + 1}`,
+    label,
+    detail,
+    link: `https://mail.example.com/${index + 1}`,
+    at: iso(now - hours * HOUR),
   }))
 }
 

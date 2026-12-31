@@ -58,10 +58,38 @@ export default defineDashboard({
       shape: 'list',
       map: 'jobs[].{id: id, label: title, value: state, at: started}',
     },
+    mail: {
+      type: 'http',
+      use: 'queue',
+      path: '/v1/mail',
+      every: '1m',
+      shape: 'list',
+      map: 'mails[].{id: id, label: subject, detail: from, at: received}',
+    },
+    videos: {
+      type: 'feed',
+      every: '15m',
+      feeds: ['https://videos.example.com/feed.xml'],
+    },
     news: {
       type: 'feed',
       every: '15m',
       feeds: ['https://news.example.com/feed.xml'],
+    },
+    releases: {
+      type: 'feed',
+      every: '1h',
+      feeds: ['https://releases.example.com/feed.xml'],
+    },
+    workshop: {
+      type: 'feed',
+      every: '1h',
+      feeds: ['https://workshop.example.com/feed.xml'],
+    },
+    reading: {
+      type: 'feed',
+      every: '1h',
+      feeds: ['https://reading.example.com/feed.xml'],
     },
     markets: {
       type: 'http',
@@ -76,9 +104,24 @@ export default defineDashboard({
       type: 'open-meteo',
       every: '15m',
       places: [
-        { id: 'london', label: 'London', latitude: 51.5, longitude: -0.1 },
-        { id: 'reykjavik', label: 'Reykjavik', latitude: 64.1, longitude: -21.9 },
-        { id: 'lisbon', label: 'Lisbon', latitude: 38.7, longitude: -9.1 },
+        {
+          id: 'london',
+          label: 'London',
+          latitude: 51.5,
+          longitude: -0.1,
+        },
+        {
+          id: 'reykjavik',
+          label: 'Reykjavik',
+          latitude: 64.1,
+          longitude: -21.9,
+        },
+        {
+          id: 'lisbon',
+          label: 'Lisbon',
+          latitude: 38.7,
+          longitude: -9.1,
+        },
       ],
     },
   },
@@ -109,6 +152,172 @@ export default defineDashboard({
                   zone: 'Asia/Tokyo',
                 },
               ],
+            },
+          ],
+        },
+        {
+          id: 'links',
+          title: 'Links',
+          span: 12,
+          widgets: [
+            {
+              id: 'links',
+              type: 'links',
+              items: [
+                {
+                  label: 'GitHub',
+                  link: 'https://github.com',
+                  icon: 'si-github',
+                },
+                {
+                  label: 'YouTube',
+                  link: 'https://www.youtube.com',
+                  icon: 'si-youtube',
+                },
+                {
+                  label: 'Wikipedia',
+                  link: 'https://www.wikipedia.org',
+                  icon: 'si-wikipedia',
+                },
+                {
+                  label: 'Hacker News',
+                  link: 'https://news.ycombinator.com',
+                  icon: 'si-ycombinator',
+                },
+                {
+                  label: 'Spotify',
+                  link: 'https://open.spotify.com',
+                  icon: 'si-spotify',
+                },
+                {
+                  label: 'Netflix',
+                  link: 'https://www.netflix.com',
+                  icon: 'si-netflix',
+                },
+                {
+                  label: 'OpenStreetMap',
+                  link: 'https://www.openstreetmap.org',
+                  icon: 'si-openstreetmap',
+                },
+                {
+                  label: 'Handbook',
+                  link: 'https://docs.example.com',
+                  icon: 'book-open',
+                },
+                {
+                  label: 'Train times',
+                  link: 'https://trains.example.com',
+                  icon: 'train-front',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'weather',
+          title: 'Weather',
+          span: 8,
+          widgets: [
+            {
+              id: 'weather',
+              type: 'weather',
+              source: 'weather',
+            },
+          ],
+        },
+        {
+          id: 'markets',
+          title: 'Markets',
+          span: 4,
+          widgets: [
+            {
+              id: 'markets',
+              type: 'markets',
+              source: 'markets',
+            },
+          ],
+        },
+        {
+          id: 'mail',
+          title: 'Mail',
+          span: 4,
+          widgets: [
+            {
+              id: 'mail',
+              type: 'list',
+              source: 'mail',
+              link: 'https://mail.example.com',
+              limit: 6,
+            },
+          ],
+        },
+        {
+          id: 'news',
+          title: 'Field notes',
+          span: 4,
+          widgets: [
+            {
+              id: 'news',
+              type: 'feed',
+              source: 'news',
+              limit: 5,
+              images: true,
+            },
+          ],
+        },
+        {
+          id: 'releases',
+          title: 'Release notes',
+          span: 4,
+          widgets: [
+            {
+              id: 'releases',
+              type: 'feed',
+              source: 'releases',
+              limit: 5,
+              images: true,
+            },
+          ],
+        },
+        {
+          id: 'videos',
+          title: 'Videos',
+          span: 4,
+          widgets: [
+            {
+              id: 'videos',
+              type: 'feed',
+              source: 'videos',
+              limit: 5,
+              images: true,
+            },
+          ],
+        },
+        {
+          id: 'workshop',
+          title: 'Workshop',
+          span: 4,
+          widgets: [
+            {
+              id: 'workshop',
+              type: 'feed',
+              source: 'workshop',
+              limit: 5,
+              images: true,
+            },
+          ],
+        },
+        {
+          id: 'reading',
+          title: 'Reading room',
+          span: 4,
+          widgets: [
+            {
+              id: 'reading',
+              type: 'feed',
+              source: 'reading',
+              limit: 5,
+              images: true,
             },
           ],
         },
@@ -162,65 +371,6 @@ export default defineDashboard({
           ],
         },
         {
-          id: 'links',
-          title: 'Links',
-          span: 4,
-          widgets: [
-            {
-              id: 'links',
-              type: 'links',
-              items: [
-                {
-                  label: 'Handbook',
-                  link: 'https://docs.example.com',
-                  icon: 'book-open',
-                  group: 'Work',
-                },
-                {
-                  label: 'Project board',
-                  link: 'https://board.example.com',
-                  icon: 'kanban',
-                  group: 'Work',
-                },
-                {
-                  label: 'Weather',
-                  link: 'https://weather.example.com',
-                  icon: 'cloud-sun',
-                },
-                {
-                  label: 'Train times',
-                  link: 'https://trains.example.com',
-                  icon: 'train-front',
-                },
-                {
-                  label: 'Library',
-                  link: 'https://library.example.com',
-                  icon: 'library',
-                  group: 'Home',
-                },
-                {
-                  label: 'Recipes',
-                  link: 'https://recipes.example.com',
-                  icon: 'cooking-pot',
-                  group: 'Home',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          id: 'limits',
-          title: 'Limits',
-          span: 12,
-          widgets: [
-            {
-              id: 'limits',
-              type: 'limits',
-              source: 'limits',
-            },
-          ],
-        },
-        {
           id: 'queue',
           title: 'Queue',
           span: 4,
@@ -234,16 +384,14 @@ export default defineDashboard({
           ],
         },
         {
-          id: 'news',
-          title: 'News',
-          span: 8,
+          id: 'limits',
+          title: 'Limits',
+          span: 12,
           widgets: [
             {
-              id: 'news',
-              type: 'feed',
-              source: 'news',
-              limit: 6,
-              images: true,
+              id: 'limits',
+              type: 'limits',
+              source: 'limits',
             },
           ],
         },

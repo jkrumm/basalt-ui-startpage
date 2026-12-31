@@ -82,9 +82,9 @@ Sections fill rows of 12: one moved out of a row leaves a gap, so move its neigh
 - Colour only where something is off or needs a person. Never pick colours or icons to decorate.
 - Each fact stands once. A figure already on a card is not repeated in another.
 - No frame in a frame, no explaining sentences on the page.
-- What is looked at most stands first: apps and machines, then limits and figures, then feeds and long lists.
+- What is read comes first: links, mail and feeds; operations (apps, machines, limits, figures) last.
 - A card per topic; a section that holds one short widget gets a smaller span, not filler.
 - A phone shows the first screen only: `pinned` of `apps` names what it shows first.
-- A short `limit` on a feed beats a long one.
+- A list's `limit` is the room its card asks for; beside a taller card it shows more of what it holds.
 
 Change what was asked and nothing beside it. Say what you changed, and that `startpage undo` takes it back.

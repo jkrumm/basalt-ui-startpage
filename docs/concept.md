@@ -128,7 +128,7 @@ every item carries the credit, and whoever draws it shows it. With `here` on, th
 own place without storing it: `GET /api/weather/:source?lat=&lon=` (see The server). Its items say `here: true`, so a
 page knows it may ask.
 
-The `feed` source turns RSS or Atom feeds into one list, newest first. It takes `feeds` (their addresses), `limit` (entries in all, 30 by default) and `perFeed` (entries of one feed, 10 by default). An entry held by two feeds appears once. Text is plain, and links are only http or https. Unchanged feeds are asked conditionally, and a failing feed keeps the entries it gave last.
+The `feed` source turns RSS or Atom feeds into one list, newest first. An entry's picture is the one the feed names, else the first in its text. It takes `feeds` (their addresses), `limit` (entries in all, 30 by default) and `perFeed` (entries of one feed, 10 by default). An entry held by two feeds appears once. Text is plain, and links are only http or https. Unchanged feeds are asked conditionally, and a failing feed keeps the entries it gave last.
 
 Write a public address in full; literal private addresses and local host names are refused. To read private feeds, set `use` to an `http` connection and give each feed as a path starting with `/`, which is read from that connection.
 
@@ -188,7 +188,7 @@ empty page with their problems, never invented data.
 
 - `GET /api/snapshot`: the pages, every envelope and the problems of the files, with an ETag. No setting of a source is in it.
 - `GET /api/icons/:name`: an icon of the self-hosted sets by name: lucide, and the product marks of simple-icons as
-  `si-<slug>`, both drawn in the colour of the text. A letter for a name the set does not have.
+  `si-<slug>`. A lucide icon is drawn in the colour of the text, a brand mark in its brand's colour, made lighter or darker where it would be lost on the page. A letter for a name the set does not have.
 - `GET /api/images/:source?item=`: the picture of a feed entry, for a widget with `images: true`. The server reads the address the source gave, which has to be public, and passes on a raster picture of at most 2 MB. The browser asks nobody else.
 - `GET /api/weather/:source?lat=&lon=`: one `weather` item for a point, only for an `open-meteo` source with `here` on (else
   403). The server rounds the point to 0.1 degree, keeps an answer 15 minutes, holds at most 50 points and asks upstream at
@@ -349,28 +349,37 @@ with problems that it replaces is set aside as `dashboard.yaml.replaced`.
 
 ## The first screen
 
-Dense and calm. Dense, because the owner called the first page "too spacious" and asked for a "better overview, more dense,
-less space wasted" (2026-12-30). Calm: colour only where something is off or needs a person. No app shell, no frame in a
-frame, no explaining sentences, nothing that moves under the pointer.
+A start page first, a status board after. The owner, 2026-12-31: "the start page looks kind of dead", "there is so much
+space lost in the cards", "the news are all in separate sizes", "it's more like a dashboard than like a real start
+page". So what is read comes first and operations last, colour comes from brand marks and pictures (never from frames or
+backgrounds), and a change takes the colour of its direction. Still dense (2026-12-30, "too spacious"): no app shell, no
+frame in a frame, no explaining sentences, nothing that moves under the pointer.
 
 A card is one head line of 32 px with its title, what it covers and, if something is wrong, the age of its data and the
-error in place of what it covers. Under it stand rows of one line, 28 px at most, 32 px for a figure and 36 px for an app.
-Cards of one row end within 24 px of each other: spans and limits are chosen so that no card keeps an empty floor.
+error in place of what it covers. Under it stand rows of one line: 28 px, 32 px for an entry with a picture or a figure,
+36 px for an app. A list with nothing in it is one calm line, such as "Nothing here right now".
 
-At 1800 by 1200, twelve columns, 16 px at the edge, the sample page ends above the fold:
+**Cards of one row end together, and none keeps an empty floor** (at most 24 px; `apps/web/browser/floor.ts` holds it).
+A list or a feed asks room for its `limit` of rows; where a neighbour makes the row taller it shows more of what it
+holds, whole rows only (`styles.css` counts them by the list's height, so it needs no script), and the rows share what
+is left. Machines, limits and figures spread their rows over the height; the weather's curves and the market table grow.
+Stacked, on a phone, every card has its own height.
+
+The sample, at 1512 by 860, holds search, links, weather, mail, the feeds and the markets without scrolling:
 
 1. Top line: the search, the main thing of the page, with one mark for live or its age, clock and date at its end. Under
    it the sentence made from the states ("All well", or what is off since when).
-2. Apps on 12 columns, as many tiles across as fit. A tile says how its app is: a neutral mark while it is up, with
-   response time and 30 day uptime; off, the state in colour and for how long. An app without figures says its state alone.
-   Groups follow each other in order without a heading, which would leave every row half empty.
-3. Machines, jobs and links on 4 each. The value of a list entry whose `state` is off carries its colour. A machine is one row: its name and three meters, each with its figure beside it.
-4. Limits on 12: per row the name, a meter with its pace, the figure and the time to the reset.
-5. Figures of the queue on 4 beside the news on 8. A wide card sets a feed in two columns.
-6. Uptime strips on 12, each as wide as its cell. One day is focused across all strips at once. Pointing at a day,
-   pressing it or moving to it with the arrow keys marks it in every strip and dims the other days. A line under the
-   strips names that day and each app that was off then, with how long, worst first, and puts overlapping incidents
-   together. With no focus, the line shows today. A day is a calendar day in the reader's own time zone.
+2. Links as one row of marks with names, under no card.
+3. Weather on 8 columns beside the markets on 4. The weather is the one large picture of the screen.
+4. Mail and videos each on 4 beside four feeds, so the feeds stand two by two. Every entry has one size. A feed with
+   pictures shows one beside each entry that has one; a card of one feed leaves the feed's name out of its rows.
+5. Operations: apps on 12; machines, jobs and the queue on 4 each; limits on 12; uptime strips on 12, each as wide as
+   its cell. A tile says how its app is: a neutral mark while it is up, with response time and 30 day uptime; off, the
+   state in colour and for how long. The value of a list entry whose `state` is off carries its colour. One day is
+   focused across all strips at once. Pointing at a day, pressing it or moving to it with the arrow keys marks it in
+   every strip and dims the other days. A line under the strips names that day and each app that was off then, with how
+   long, worst first, and puts overlapping incidents together. With no focus, the line shows today. A day is a calendar
+   day in the reader's own time zone.
 
 Search and clock stand in the top line wherever the file puts them. A start page is for starting: with a fine pointer the
 search has the focus from the first paint, and a key typed anywhere outside a field goes into it; Ctrl and Cmd shortcuts
@@ -381,7 +390,8 @@ pages are tabs in the top line, each with its key (1 to 9) and its own address (
 sentence names a time of day, or a day for what is older than one, never an age, and names a source that could not be
 read. A problem of the files is one line under it, with file and line.
 
-At 390 by 844: search without focus on its own line, the sentence with the mark, eight pinned apps two across, machines, the two tightest limits, and
-three rows of every long list; the head of a folded card has the press for the rest. What a finger opens is at least 40 px high, so
-a feed entry sets its source and age under its title there. The apps, limits and uptime fold by the width of their card,
-lists and feeds by the width of the page.
+At 390 by 844: search without focus on its own line, the sentence with the mark, the links wrapped, then the sections in
+the file's order: eight pinned apps two across, the two tightest limits, and three rows of every long list; the head of
+a folded card has the press for the rest. What a finger opens is at least 40 px high, so a feed entry sets its source
+and age under its title there. The apps, limits and uptime fold by the width of their card, lists and feeds by the width
+of the page.

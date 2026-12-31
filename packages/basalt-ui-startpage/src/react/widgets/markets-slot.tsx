@@ -11,8 +11,8 @@ const LazyMarkets = lazy(() =>
   import('./markets.tsx').then((module) => ({ default: module.MarketsCard })),
 )
 
-/** The head row and one row per market, in px, as the table draws them. */
-const HEAD_PX = 32
+/** The head row with its line under it, and one row per market, in px, as the table draws them. */
+const HEAD_PX = 33
 const ROW_PX = 40
 const ROWS_EXPECTED = 4
 

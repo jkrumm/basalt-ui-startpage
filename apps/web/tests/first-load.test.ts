@@ -3,7 +3,7 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { firstLoad } from '../scripts/closure.ts'
-import { deviceClass } from '../src/report.ts'
+import { deviceClass } from '../src/report-send.ts'
 
 test('the first load is the page scripts and their static imports, not what loads on demand', async () => {
   const dist = await mkdtemp(join(tmpdir(), 'first-load-'))

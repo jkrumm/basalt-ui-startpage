@@ -4,12 +4,13 @@ import { Status } from 'basalt-ui/ui/status'
 import { useState, type ReactElement } from 'react'
 import type { ListItem } from '../../core/shapes.ts'
 import { PageLink } from '../page-link.tsx'
+import { Fill, FILL_MAX } from './fill.tsx'
 import { Fold, PHONE_ROWS } from './fold.tsx'
 import { Frame, Hold, type WidgetProps } from './frame.tsx'
 import { STATE_TONE, STATE_WORD } from './state.ts'
 
 export type ListProps = WidgetProps<'list'> & {
-  /** The most items drawn. */
+  /** The items the card asks room for; where its row is taller it takes more. */
   readonly limit?: number | undefined
 }
 
@@ -62,7 +63,7 @@ export function ListWidget({ limit, ...frame }: ListProps): ReactElement {
     <Frame
       {...frame}
       expected={limit ?? 5}
-      emptyText="The source gave an empty list"
+      emptyText="Nothing here right now"
       action={(items) =>
         !all &&
         items.slice(0, limit).length > PHONE_ROWS && (
@@ -76,24 +77,29 @@ export function ListWidget({ limit, ...frame }: ListProps): ReactElement {
       }
     >
       {(items, loading) => {
-        const shown = items.slice(0, limit)
-        const folded = !all && shown.length > PHONE_ROWS
+        const asked = items.slice(0, limit)
+        const shown = items.slice(0, FILL_MAX)
+        const folded = !all && asked.length > PHONE_ROWS
         return (
-          <DividedList label={frame.title} padding="none">
-            {shown.map((item, index) => (
-              <DividedItem
-                key={item?.id ?? index}
-                className={cn(
-                  // The hairline is part of the row's height.
-                  'h-7 @max-regular/page:h-10',
-                  folded && index >= PHONE_ROWS && '@max-regular/page:hidden',
-                  folded && index === PHONE_ROWS - 1 && '@max-regular/page:border-b-0',
-                )}
-              >
-                {row(item, loading)}
-              </DividedItem>
-            ))}
-          </DividedList>
+          <Fill rows={asked.length} row={7}>
+            <DividedList label={frame.title} padding="none">
+              {shown.map((item, index) => (
+                <DividedItem
+                  key={item?.id ?? index}
+                  className={cn(
+                    // The hairline is part of the row's height.
+                    'h-7 shrink-0 grow @regular/page:max-h-9 @max-regular/page:h-10',
+                    // Past what was asked, a row is only for height the card is given.
+                    index >= asked.length && '@max-regular/page:hidden',
+                    folded && index >= PHONE_ROWS && '@max-regular/page:hidden',
+                    folded && index === PHONE_ROWS - 1 && '@max-regular/page:border-b-0',
+                  )}
+                >
+                  {row(item, loading)}
+                </DividedItem>
+              ))}
+            </DividedList>
+          </Fill>
         )
       }}
     </Frame>

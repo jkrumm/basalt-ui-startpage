@@ -64,8 +64,8 @@ describe('a wrong name or shape is a type error at its line', () => {
     [
       'a widget on a shape it does not draw',
       "type: 'machines',\n              source: 'machines',",
-      "type: 'machines',\n              source: 'news',",
-      "source: 'news',",
+      "type: 'machines',\n              source: 'jobs',",
+      "source: 'jobs',",
     ],
     ['a span of 13', 'span: 12,', 'span: 13,', 'span: 13,'],
     [

@@ -17,7 +17,7 @@ function text(element: Parameters<typeof renderToStaticMarkup>[0]): string {
     .replaceAll(/\s+/g, ' ')
 }
 
-test('links show their name under their group, with an icon or the first letter', () => {
+test('links show their name, with an icon or the first letter', () => {
   const items = [
     { label: 'Docs', link: 'https://docs.example.com', icon: 'book-open', group: 'Work' },
     { label: 'weather', link: 'https://weather.example.com' },
@@ -26,7 +26,7 @@ test('links show their name under their group, with an icon or the first letter'
   const markup = renderToStaticMarkup(<LinksWidget title="Links" items={items} />)
   expect(markup).toContain('/api/icons/book-open')
   expect(markup).toContain('>W</span>')
-  expect(markup).toContain('Work')
+  expect(markup).toContain('weather')
   expect(markup).not.toContain('javascript:')
 })
 
@@ -63,10 +63,11 @@ test('the feed shows title, source and age; a picture only by way of the page', 
     <FeedWidget title="News" now={now} envelope={news()} picture={picture} />,
   )
   expect(markup).toContain('Moving a family photo library to your own server')
-  expect(markup).toContain('Release notes')
+  // One feed: its name is the card's title and no row repeats it.
+  expect(markup).not.toContain('Field notes')
   expect(markup).toContain('2h ago')
   expect(markup).toContain('/api/images/news?item=entry-4')
-  expect(markup).not.toContain('news.example.com/4.jpg')
+  expect(markup).not.toContain('news.example.com/entry/4.jpg')
   expect(
     renderToStaticMarkup(<FeedWidget title="News" now={now} envelope={news()} />),
   ).not.toContain('<img')

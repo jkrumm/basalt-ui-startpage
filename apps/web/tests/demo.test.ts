@@ -46,7 +46,7 @@ test('the YAML beside the demo is the page it draws', async () => {
 test('every icon the demo draws gets a file', () => {
   const names = iconNames(demoPage(NOW))
   expect(names).toContain('si-immich')
-  expect(names).toContain('cloud-sun')
+  expect(names).toContain('book-open')
 })
 
 test('the live check of the demo asks for an icon the demo has', async () => {

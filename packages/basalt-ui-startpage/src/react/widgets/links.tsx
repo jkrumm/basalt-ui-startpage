@@ -1,8 +1,6 @@
-import { Card, Inset } from 'basalt-ui/ui/card'
-import type { ReactElement } from 'react'
+import { Heading } from 'basalt-ui/page'
 import { Icon } from '../icons.ts'
 import { PageLink } from '../page-link.tsx'
-import { Head } from './head.tsx'
 
 export type LinkItem = {
   readonly label: string
@@ -13,51 +11,35 @@ export type LinkItem = {
 
 export type LinksProps = {
   readonly title: string
+  /** Where the row's own title leads; with it, the title stands first in the row. */
   readonly link?: string | undefined
   readonly items: readonly LinkItem[]
 }
 
-/** Entries without a group come first, under no heading; then the groups in the order they first appear. */
-function groupsOf(items: readonly LinkItem[]): [string, LinkItem[]][] {
-  const groups = new Map<string, LinkItem[]>()
-  for (const item of items) {
-    const members = groups.get(item.group ?? '')
-    if (members === undefined) groups.set(item.group ?? '', [item])
-    else members.push(item)
-  }
-  return [...groups].toSorted(([a], [b]) => Number(a !== '') - Number(b !== ''))
-}
-
-/** Icon and name of each link, by group. */
-export function LinksWidget({ title, link, items }: LinksProps): ReactElement {
+/** One row of marks with their names, in the order of the file, under no card: a way elsewhere, not a thing to read. */
+export function LinksWidget({ title, link, items }: LinksProps) {
   return (
-    <Card flush>
-      <Head title={title} link={link} />
-      <Inset>
-        <div className="@container flex flex-col gap-2">
-          {groupsOf(items).map(([group, members]) => (
-            <section key={group} aria-label={group || undefined} className="flex flex-col">
-              {group !== '' && <span className="h-4 text-xs text-muted-foreground">{group}</span>}
-              <ul className="grid grid-cols-2 gap-x-4 @wide:grid-cols-4">
-                {members.map((item) => (
-                  <li
-                    key={`${item.label} ${item.link}`}
-                    className="flex h-7 min-w-0 @max-regular/page:h-10"
-                  >
-                    <PageLink
-                      href={item.link}
-                      className="flex min-w-0 flex-1 items-center gap-2 rounded-sm px-1 text-sm hover:bg-accent"
-                    >
-                      <Icon name={item.icon} label={item.label} />
-                      <span className="truncate">{item.label}</span>
-                    </PageLink>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      </Inset>
-    </Card>
+    <ul aria-label={title} className="flex flex-wrap gap-x-1">
+      {link !== undefined && (
+        <li className="flex h-8 items-center px-2 @max-regular/page:h-10">
+          <Heading level={3}>
+            <PageLink href={link} className="rounded-ctrl focus-ring hover:underline">
+              {title}
+            </PageLink>
+          </Heading>
+        </li>
+      )}
+      {items.map((item) => (
+        <li key={`${item.label} ${item.link}`} className="flex h-8 @max-regular/page:h-10">
+          <PageLink
+            href={item.link}
+            className="flex items-center gap-2 rounded-ctrl px-2 text-sm focus-ring hover:bg-accent"
+          >
+            <Icon name={item.icon} label={item.label} />
+            {item.label}
+          </PageLink>
+        </li>
+      ))}
+    </ul>
   )
 }

@@ -1,7 +1,8 @@
 /* An app that mounts these parts imports this once: it makes Tailwind read their classes. */
 @source './';
 
-/* The weather's body keeps one height in every state: stacked, and as one row on a wide card. */
+/* The weather's body keeps one height in every state: stacked, and as one row on a wide card, where it takes the
+   height its row leaves and the curves grow with it. */
 [data-startpage='weather'] {
   position: relative;
   display: flex;
@@ -13,11 +14,37 @@
 [data-startpage='credit'] {
   align-self: flex-end;
 }
-@container (width >= 50rem) {
+[data-startpage='weather-hours'] {
+  flex: 3;
+}
+[data-startpage='weather-days'] {
+  flex: 2;
+}
+/* One row from a width that also two thirds of a laptop's page have. */
+@container (width >= 44rem) {
+  [data-startpage='weather-now'][data-weather] {
+    width: calc(var(--basalt-space) * 32);
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+  }
+  [data-startpage='weather-name'] {
+    display: block;
+  }
+  [data-startpage='weather-words'] {
+    width: 100%;
+  }
+  [data-startpage='weather-prefix'] {
+    display: none;
+  }
   [data-startpage='weather'] {
+    flex: 1;
     flex-direction: row;
     gap: calc(var(--basalt-space) * 4);
-    height: calc(var(--basalt-space) * 34);
+    height: auto;
+    min-height: calc(var(--basalt-space) * 40);
   }
   [data-startpage='credit'] {
     position: absolute;
@@ -77,6 +104,214 @@ stop[data-weather] {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--basalt-space) * 72)), 1fr));
   column-gap: calc(var(--basalt-space) * 6);
+}
+
+/* A list that fills its card (widgets/fill.tsx) counts the whole rows its height holds and hides the rest. Stacked,
+   it takes no height from a row and counts nothing. */
+@container page (width >= 30rem) {
+  [data-startpage='fill'] {
+    container: fill / size;
+  }
+}
+[data-startpage='fill'] > ul {
+  height: 100%;
+}
+@container fill (height < 56px) {
+  [data-row='7'] li:nth-child(n + 2) {
+    display: none;
+  }
+}
+@container fill (height < 84px) {
+  [data-row='7'] li:nth-child(n + 3) {
+    display: none;
+  }
+}
+@container fill (height < 112px) {
+  [data-row='7'] li:nth-child(n + 4) {
+    display: none;
+  }
+}
+@container fill (height < 140px) {
+  [data-row='7'] li:nth-child(n + 5) {
+    display: none;
+  }
+}
+@container fill (height < 168px) {
+  [data-row='7'] li:nth-child(n + 6) {
+    display: none;
+  }
+}
+@container fill (height < 196px) {
+  [data-row='7'] li:nth-child(n + 7) {
+    display: none;
+  }
+}
+@container fill (height < 224px) {
+  [data-row='7'] li:nth-child(n + 8) {
+    display: none;
+  }
+}
+@container fill (height < 252px) {
+  [data-row='7'] li:nth-child(n + 9) {
+    display: none;
+  }
+}
+@container fill (height < 280px) {
+  [data-row='7'] li:nth-child(n + 10) {
+    display: none;
+  }
+}
+@container fill (height < 308px) {
+  [data-row='7'] li:nth-child(n + 11) {
+    display: none;
+  }
+}
+@container fill (height < 336px) {
+  [data-row='7'] li:nth-child(n + 12) {
+    display: none;
+  }
+}
+@container fill (height < 364px) {
+  [data-row='7'] li:nth-child(n + 13) {
+    display: none;
+  }
+}
+@container fill (height < 392px) {
+  [data-row='7'] li:nth-child(n + 14) {
+    display: none;
+  }
+}
+@container fill (height < 420px) {
+  [data-row='7'] li:nth-child(n + 15) {
+    display: none;
+  }
+}
+@container fill (height < 448px) {
+  [data-row='7'] li:nth-child(n + 16) {
+    display: none;
+  }
+}
+@container fill (height < 476px) {
+  [data-row='7'] li:nth-child(n + 17) {
+    display: none;
+  }
+}
+@container fill (height < 504px) {
+  [data-row='7'] li:nth-child(n + 18) {
+    display: none;
+  }
+}
+@container fill (height < 532px) {
+  [data-row='7'] li:nth-child(n + 19) {
+    display: none;
+  }
+}
+@container fill (height < 560px) {
+  [data-row='7'] li:nth-child(n + 20) {
+    display: none;
+  }
+}
+@container fill (height < 64px) {
+  [data-row='8'] li:nth-child(n + 2) {
+    display: none;
+  }
+}
+@container fill (height < 96px) {
+  [data-row='8'] li:nth-child(n + 3) {
+    display: none;
+  }
+}
+@container fill (height < 128px) {
+  [data-row='8'] li:nth-child(n + 4) {
+    display: none;
+  }
+}
+@container fill (height < 160px) {
+  [data-row='8'] li:nth-child(n + 5) {
+    display: none;
+  }
+}
+@container fill (height < 192px) {
+  [data-row='8'] li:nth-child(n + 6) {
+    display: none;
+  }
+}
+@container fill (height < 224px) {
+  [data-row='8'] li:nth-child(n + 7) {
+    display: none;
+  }
+}
+@container fill (height < 256px) {
+  [data-row='8'] li:nth-child(n + 8) {
+    display: none;
+  }
+}
+@container fill (height < 288px) {
+  [data-row='8'] li:nth-child(n + 9) {
+    display: none;
+  }
+}
+@container fill (height < 320px) {
+  [data-row='8'] li:nth-child(n + 10) {
+    display: none;
+  }
+}
+@container fill (height < 352px) {
+  [data-row='8'] li:nth-child(n + 11) {
+    display: none;
+  }
+}
+@container fill (height < 384px) {
+  [data-row='8'] li:nth-child(n + 12) {
+    display: none;
+  }
+}
+@container fill (height < 416px) {
+  [data-row='8'] li:nth-child(n + 13) {
+    display: none;
+  }
+}
+@container fill (height < 448px) {
+  [data-row='8'] li:nth-child(n + 14) {
+    display: none;
+  }
+}
+@container fill (height < 480px) {
+  [data-row='8'] li:nth-child(n + 15) {
+    display: none;
+  }
+}
+@container fill (height < 512px) {
+  [data-row='8'] li:nth-child(n + 16) {
+    display: none;
+  }
+}
+@container fill (height < 544px) {
+  [data-row='8'] li:nth-child(n + 17) {
+    display: none;
+  }
+}
+@container fill (height < 576px) {
+  [data-row='8'] li:nth-child(n + 18) {
+    display: none;
+  }
+}
+@container fill (height < 608px) {
+  [data-row='8'] li:nth-child(n + 19) {
+    display: none;
+  }
+}
+@container fill (height < 640px) {
+  [data-row='8'] li:nth-child(n + 20) {
+    display: none;
+  }
+}
+
+/* The table takes the height of its card, so no floor is left under its last row. */
+[data-startpage='markets'],
+[data-startpage='markets'] table {
+  flex: 1;
+  height: 100%;
 }
 
 /* A market table: the name takes what the figures leave, and a row is as high as a name with a second line. */
@@ -151,14 +386,10 @@ stop[data-weather] {
   }
 }
 
-/* Two limits or two entries of a feed side by side, each with room for its words. */
+/* Two limits side by side, each with room for its words. */
 @container (width >= 64rem) {
-  [data-startpage='limits'],
-  [data-startpage='feed'] {
+  [data-startpage='limits'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  [data-startpage='feed'] > :nth-child(2) {
-    border-top-width: 0;
   }
 }
 

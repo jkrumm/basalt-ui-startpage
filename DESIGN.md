@@ -23,9 +23,10 @@ A person's verdicts on this product's look and words are in `docs/design/verdict
 
 ## Direction
 
-`docs/concept.md`, "The first screen", settles the look: dense and calm, colour only where something is off or needs a person,
-no app shell, no frame in a frame, nothing that moves under the pointer. A healthy state is said and takes no colour: a
-neutral mark on an app, neutral uptime ticks.
+`docs/concept.md`, "The first screen", settles the look: a start page first, dense and alive, with colour from brand marks
+and pictures and from the direction of a change, never from frames or backgrounds; no app shell, no frame in a frame,
+nothing that moves under the pointer. A healthy state is said and takes no colour: a neutral mark on an app, neutral
+uptime ticks.
 
 ## Series
 

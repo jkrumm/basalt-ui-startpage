@@ -193,7 +193,7 @@ function Hours({
       {...focus.target}
       aria-label="The next hours"
       data-shot="hours"
-      className="flex min-w-0 flex-col rounded-sm focus-ring"
+      className="flex min-w-0 flex-1 flex-col rounded-sm focus-ring"
     >
       <div aria-hidden className="relative h-4">
         {figures.map(({ hour, index }) => (
@@ -206,7 +206,7 @@ function Hours({
           </span>
         ))}
       </div>
-      <div className="relative h-20">
+      <div className="relative min-h-20 flex-1">
         {nightsOf(hours, suns).map(([from, to]) => (
           <span
             key={from}
@@ -349,7 +349,7 @@ function Days({
       {...focus.target}
       aria-label="The next days"
       data-shot="days"
-      className="relative flex min-w-0 flex-col rounded-sm focus-ring"
+      className="relative flex min-w-0 flex-1 flex-col rounded-sm focus-ring"
     >
       <div aria-hidden className="relative h-8">
         {days.map((day, index) => (
@@ -365,7 +365,7 @@ function Days({
           </span>
         ))}
       </div>
-      <div aria-hidden className="relative h-22">
+      <div aria-hidden className="relative min-h-22 flex-1">
         <Curves
           y={y}
           units={units}
@@ -408,7 +408,7 @@ function Days({
                 style={vars({ '--x': `${middle(index)}%`, '--y': '0%' })}
                 className={cn(SPOT, 'flex items-center gap-0.5')}
               >
-                <Droplet aria-hidden className="size-3" />
+                <Droplet aria-hidden className="size-3 @max-regular:hidden" />
                 {f.percent((day.rainChance ?? 0) / 100, { maximumFractionDigits: 0 })}
               </span>
             ),
@@ -532,9 +532,12 @@ function Place({
         data-shot="now"
         data-startpage="weather-now"
         data-weather={read.step}
-        className="flex h-16 min-w-0 shrink-0 items-center gap-3 rounded-sm px-2 @wide:h-28 @wide:w-40 @wide:flex-col @wide:items-start @wide:justify-center @wide:gap-0"
+        className="flex h-16 min-w-0 shrink-0 items-center gap-3 rounded-sm px-2"
       >
-        <span className="hidden text-xs leading-4 text-muted-foreground @wide:block">
+        <span
+          className="hidden text-xs leading-4 text-muted-foreground"
+          data-startpage="weather-name"
+        >
           {read.name}
         </span>
         <span className="flex shrink-0 items-center gap-2">
@@ -543,9 +546,9 @@ function Place({
           </span>
           <Mark condition={read.condition} night={read.night} />
         </span>
-        <span className="flex min-w-0 flex-col text-xs leading-4 @wide:w-full">
+        <span data-startpage="weather-words" className="flex min-w-0 flex-col text-xs leading-4">
           <span className="truncate">
-            {read.name !== 'Now' && <span className="@wide:hidden">{`${read.name}: `}</span>}
+            {read.name !== 'Now' && <span data-startpage="weather-prefix">{`${read.name}: `}</span>}
             {read.first}
           </span>
           <span className="truncate text-muted-foreground tabular-nums">{read.second}</span>
@@ -558,14 +561,14 @@ function Place({
           )}
         </span>
       </div>
-      <div className="min-w-0 @wide:flex-3">
+      <div data-startpage="weather-hours" className="@container flex min-w-0 flex-col">
         {hours.length < 2 ? (
           <p className="text-xs text-muted-foreground">No hours ahead</p>
         ) : (
           <Hours hours={hours} days={item.days} units={units} focus={hourFocus} />
         )}
       </div>
-      <div className="min-w-0 @wide:flex-2">
+      <div data-startpage="weather-days" className="@container flex min-w-0 flex-col">
         {days.length === 0 ? (
           <p className="text-xs text-muted-foreground">No days ahead</p>
         ) : (

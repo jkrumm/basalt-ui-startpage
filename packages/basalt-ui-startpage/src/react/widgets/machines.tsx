@@ -91,9 +91,9 @@ export function MachinesWidget({ expected = 4, ...frame }: MachinesProps): React
     )
 
   return (
-    <Frame {...frame} expected={expected} emptyText="The source gave no machines">
+    <Frame {...frame} expected={expected} emptyText="No machines yet">
       {(items, loading) => (
-        <>
+        <div className="flex flex-1 flex-col [&>ul]:flex-1">
           {/* Each meter is named by its own sentence, so these words are for the eye. */}
           <div aria-hidden className="h-4 text-xs text-muted-foreground">
             <div className={ROW}>
@@ -107,12 +107,12 @@ export function MachinesWidget({ expected = 4, ...frame }: MachinesProps): React
           </div>
           <DividedList label={frame.title} padding="none">
             {items.map((item, index) => (
-              <DividedItem key={item?.id ?? index} className="h-7">
+              <DividedItem key={item?.id ?? index} className="max-h-10 min-h-7 grow">
                 {row(item, loading)}
               </DividedItem>
             ))}
           </DividedList>
-        </>
+        </div>
       )}
     </Frame>
   )

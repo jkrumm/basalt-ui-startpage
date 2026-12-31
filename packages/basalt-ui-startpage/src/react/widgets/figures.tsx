@@ -12,7 +12,7 @@ export type FiguresProps = WidgetProps<'stat'> & {
   readonly period?: string | undefined
 }
 
-/** One line per figure: value, unit, the change and its line; which direction is good is not known, so no change takes a verdict colour. */
+/** One line per figure: value, unit, the change in percent in the colour of its direction, and its line. */
 export function FiguresWidget({
   expected = 4,
   period = 'Last 24 hours, change on the day before',
@@ -27,6 +27,15 @@ export function FiguresWidget({
       f.number(value).length + unit.length > 7 || f.number(trend).length > 3,
   )
 
+  // In percent of what it was; a figure that was nothing has none, so its change is a count.
+  const changeOf = (value: number, trend: number) => {
+    const before = value - trend
+    const percent = before === 0 ? undefined : trend / Math.abs(before)
+    return percent === undefined
+      ? `${trend > 0 ? '+' : ''}${f.number(trend)}`
+      : f.percent(percent, { signDisplay: 'exceptZero', maximumFractionDigits: 0 })
+  }
+
   const figure = (item: StatItem | undefined, loading: boolean) => {
     if (item === undefined) {
       return (
@@ -40,7 +49,6 @@ export function FiguresWidget({
         </>
       )
     }
-    const sign = item.trend !== undefined && item.trend > 0 ? '+' : ''
     return (
       <>
         <PageLink
@@ -58,7 +66,7 @@ export function FiguresWidget({
         {changes && (
           <span className={cn('flex shrink-0', long ? 'w-24' : 'w-13')}>
             {item.trend !== undefined && (
-              <DeltaBadge polarity="neutral" value={`${sign}${f.number(item.trend)}`} />
+              <DeltaBadge polarity="up-good" value={changeOf(item.value, item.trend)} />
             )}
           </span>
         )}
@@ -77,15 +85,15 @@ export function FiguresWidget({
   }
 
   return (
-    <Frame {...frame} expected={expected} period={period} emptyText="The source gave no figures">
+    <Frame {...frame} expected={expected} period={period} emptyText="No figures yet">
       {(items, loading) => (
         <ul
           aria-label={frame.title}
           data-startpage={long ? 'long-figures' : 'figures'}
-          className="grid gap-x-4 gap-y-1.5"
+          className="grid flex-1 gap-x-4 gap-y-1.5"
         >
           {items.map((item, index) => (
-            <li key={item?.id ?? index} className="flex h-8 min-w-0 items-center gap-2">
+            <li key={item?.id ?? index} className="flex min-h-8 min-w-0 items-center gap-2">
               {figure(item, loading)}
             </li>
           ))}

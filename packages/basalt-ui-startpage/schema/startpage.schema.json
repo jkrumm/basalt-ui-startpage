@@ -206,7 +206,7 @@
                             "then": {
                               "properties": {
                                 "limit": {
-                                  "description": "The most items drawn",
+                                  "description": "The items the card asks room for; beside a taller card it shows more, 20 at most",
                                   "type": "integer",
                                   "exclusiveMinimum": 0,
                                   "maximum": 9007199254740991
@@ -228,7 +228,7 @@
                             "then": {
                               "properties": {
                                 "limit": {
-                                  "description": "The most items drawn",
+                                  "description": "The items the card asks room for; beside a taller card it shows more, 20 at most",
                                   "type": "integer",
                                   "exclusiveMinimum": 0,
                                   "maximum": 9007199254740991

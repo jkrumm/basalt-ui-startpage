@@ -43,7 +43,7 @@ function blocksOf(
 /** How many a narrow card shows before the press. */
 const NARROW_MAX = 2
 
-const ROW = 'flex h-7 min-w-0 items-center gap-2 text-sm'
+const ROW = 'flex max-h-10 min-h-7 min-w-0 grow items-center gap-2 text-sm'
 
 /**
  * One line per limit: its meter with where it should be by now, the figure and when it starts over. The meters of a
@@ -125,7 +125,7 @@ export function LimitsWidget({ expected = 4, ...frame }: LimitsProps): ReactElem
     <Frame
       {...frame}
       expected={expected}
-      emptyText="The source gave no limits"
+      emptyText="No limits yet"
       action={(items) =>
         !all &&
         items.length > NARROW_MAX && (
@@ -148,7 +148,7 @@ export function LimitsWidget({ expected = 4, ...frame }: LimitsProps): ReactElem
           folded && (item === undefined ? index >= NARROW_MAX : !tight.has(item))
         const blocks = blocksOf(ordered, items)
         return (
-          <ul aria-label={frame.title} data-startpage="limits" className="grid gap-x-8">
+          <ul aria-label={frame.title} data-startpage="limits" className="grid flex-1 gap-x-8">
             {blocks.map((block, place) => (
               <li
                 key={block.key}

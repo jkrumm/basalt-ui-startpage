@@ -136,10 +136,11 @@ try {
     'JSON.parse(localStorage.getItem("basalt:startpage:last")).value.markup',
   )
   assert(stored.includes('&lt;img src=x'), 'the hostile label is stored as text')
-  // The only pictures are the feed's, and those come from the page's own server.
+  // The only pictures are the feed's and the brand marks, and those come from the page's own server.
   const pictures = stored.match(/<img\b[^>]*>/g) ?? []
   assert(
-    pictures.every((tag) => tag.includes(' src="/api/images/')) && !stored.includes('<script'),
+    pictures.every((tag) => / src="\/api\/(images|icons)\//.test(tag)) &&
+      !stored.includes('<script'),
     'no element from a label',
   )
 
@@ -175,7 +176,7 @@ try {
   assert.equal(await view.evaluate('window.pwned ?? null'), null)
   assert.equal(
     await view.evaluate(
-      'document.querySelectorAll(\'#root img:not([src^="/api/images/"]), #root script\').length',
+      'document.querySelectorAll(\'#root img:not([src^="/api/images/"], [src^="/api/icons/"]), #root script\').length',
     ),
     0,
   )

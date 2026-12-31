@@ -3,6 +3,7 @@
 **Who and what.** The owner, opening a new tab or picking up the phone. Is anything off, and where do I go?
 **Answering figures.** The sentence; behind it the states of apps and machines, the limits and the queue.
 
+The order: links, weather and markets, mail and feeds, then operations.
 `page.tsx` composes it from the snapshot (`docs/concept.md`, "The first screen"): the top line (search, the sentence, the
 live mark, clock, page tabs with a key each), one line for a problem of the files, the sections on basalt-ui's
 `SectionGrid`. Search and clock stand in the top line wherever the file puts them. On a narrow card apps show the
@@ -13,8 +14,8 @@ a time of day or a date, never as an age, so the stored page a new tab paints sa
 **Said twice, on purpose.** The sentence names the moment something went off, a tile for how long. A tile and the uptime row
 both say the uptime: the owner wants to see on the tile how healthy an app is, and the strip, whose right end is today, says on which days it was not.
 
-**Neutral changes.** A figure's change takes no colour: a source says no direction that is good, so "more" is never a
-verdict here (the queue may want more done and less waiting).
+**A change has its direction's colour.** The owner asked for it with the percent (2026-12-31): up is the good colour and
+down the bad one, for a market as for a figure of the queue, though a queue that shrinks is no bad news.
 
 **A failed card drops its period.** The age of its data and the cause take that place, so the head keeps one line and
 nothing moves. In a strip a day that was down is taller than one that was only disturbed, so colour is not alone.

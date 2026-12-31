@@ -112,6 +112,26 @@ describe('feed', () => {
     expect(JSON.stringify(items)).not.toMatch(/script|alert/)
   })
 
+  test('takes a picture from the text of an entry, never a counting pixel', async () => {
+    const item = (guid: string, html: string) =>
+      `<item><title>${guid}</title><guid>${guid}</guid><content:encoded><![CDATA[${html}]]></content:encoded></item>`
+    const { read } = reader({
+      [NEWS]: {
+        body: rss(
+          item('a', '<p><img alt="" src="https://img.example.com/a.jpg?w=1&amp;h=2"></p>'),
+          item('b', '<img src="https://img.example.com/px.gif" width="1" height="1">'),
+          item('c', '<img src="javascript:alert(1)">'),
+        ),
+      },
+    })
+    const { items } = await read({ feeds: [NEWS] })
+    expect(items.map((entry) => entry.image)).toEqual([
+      'https://img.example.com/a.jpg?w=1&h=2',
+      undefined,
+      undefined,
+    ])
+  })
+
   test('keeps to the limits per feed and in all', async () => {
     const { read } = reader({ [NEWS]: { body: RSS }, [RELEASES]: { body: ATOM } })
     const each = await read({ feeds: [NEWS, RELEASES], perFeed: 1 })

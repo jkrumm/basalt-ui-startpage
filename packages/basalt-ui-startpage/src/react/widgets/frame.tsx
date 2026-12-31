@@ -82,15 +82,8 @@ export function Frame<S extends Shape>({
   const hasData = data !== null && data !== undefined && data.length > 0
   const loading = !hasData && error === null && (data === null || data === undefined)
   const items = hasData ? data : Array.from({ length: expected }, () => undefined)
-  // An empty answer stays one when it is old, so its age stands in the mark.
-  const oldEmpty = error === null && ago !== undefined && data?.length === 0
   // Whatever is wrong takes the place of the period, on the same line.
-  const facts =
-    error !== null || (ago !== undefined && !oldEmpty)
-      ? age
-      : hasData || loading
-        ? period
-        : emptyText
+  const facts = error !== null || ago !== undefined ? age : hasData || loading ? period : undefined
 
   return (
     // The card is the container, so its head and its body fold at one width.
@@ -111,23 +104,34 @@ export function Frame<S extends Shape>({
               </Status>
             </span>
           ) : (
-            ago !== undefined && (
-              <Status tone="warn">{oldEmpty ? `Updated ${ago}` : 'Stale'}</Status>
-            )
+            ago !== undefined && <Status tone="warn">Stale</Status>
           )
         }
         action={(hasData || standing) && action?.(data ?? [])}
         tabbed={tabbed}
       />
       <Body flush={flush}>
-        <div aria-busy={loading}>{children(items, loading, old)}</div>
+        <div aria-busy={loading} className="flex flex-1 flex-col">
+          {data?.length === 0 && error === null ? (
+            // One calm line, in the middle of whatever height the row gives the card.
+            <p className="flex min-h-7 flex-1 items-center text-sm text-muted-foreground">
+              {emptyText}
+            </p>
+          ) : (
+            children(items, loading, old)
+          )}
+        </div>
       </Body>
     </Card>
   )
 }
 
 function Body({ flush, children }: { flush: boolean | undefined; children: ReactNode }) {
-  return flush === true ? <div className="pb-2">{children}</div> : <Inset>{children}</Inset>
+  return flush === true ? (
+    <div className="flex flex-1 flex-col pb-2">{children}</div>
+  ) : (
+    <Inset className="flex flex-1 flex-col">{children}</Inset>
+  )
 }
 
 /** One missing value: a skeleton while it may still arrive, else a dash, in the same box. */

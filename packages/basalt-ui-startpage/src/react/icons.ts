@@ -1,7 +1,8 @@
 /**
  * The icon of an entry by name, served by the page's own server from self-hosted sets (lucide, and simple-icons as
- * `si-<slug>`): the browser asks no foreign server. Drawn as a mask, so it takes the colour of the text in both schemes. A name the set does not have
- * is answered with a letter; an entry without a name draws the letter of its label.
+ * `si-<slug>`): the browser asks no foreign server. A brand mark is a picture in its brand's colour; the others are
+ * drawn as a mask, so they take the colour of the text in both schemes. A name the set does not have is answered with a
+ * letter; an entry without a name draws the letter of its label.
  */
 import { createElement, type ReactElement } from 'react'
 import { serverUrl } from './server.ts'
@@ -16,7 +17,16 @@ export function Icon({ name, label }: { name?: string | undefined; label: string
       [...label.trim()][0]?.toUpperCase() ?? '',
     )
   }
-  const image = `url("${serverUrl(ICON_PATH)}${encodeURIComponent(name)}")`
+  const src = `${serverUrl(ICON_PATH)}${encodeURIComponent(name)}`
+  if (name.startsWith('si-')) {
+    return createElement('img', {
+      src,
+      alt: '',
+      'data-icon': name,
+      className: 'size-4 shrink-0',
+    })
+  }
+  const image = `url("${src}")`
   return createElement('span', {
     'aria-hidden': true,
     'data-icon': name,

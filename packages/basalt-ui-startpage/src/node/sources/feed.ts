@@ -132,7 +132,20 @@ function imageOf(entry: Element, base: string | undefined): string | undefined {
     each.attribs['type']?.startsWith('image/'),
   )
   const thumbnail = child(group, 'media:thumbnail')
-  return webLink((thumbnail ?? content ?? enclosure)?.attribs['url'], base)
+  const named = (thumbnail ?? content ?? enclosure)?.attribs['url']
+  return webLink(named ?? inlineImage(entry), base)
+}
+
+// An `img` tag with its address; one of a single pixel only counts the readers.
+const INLINE_IMAGE = /<img(?![^>]*\s(?:width|height)=["']?1["'\s/>])[^>]*?\ssrc=["']([^"']+)["']/i
+
+/** Many feeds name a picture only inside the text of an entry: the first one there. */
+function inlineImage(entry: Element): string | undefined {
+  const html = ['content:encoded', 'content', 'description', 'summary']
+    .map((name) => textOf(child(entry, name)))
+    .find((text) => text.includes('<img'))
+  const src = INLINE_IMAGE.exec(html?.slice(0, RAW_MAX) ?? '')?.[1]
+  return src === undefined ? undefined : decodeHTML(src)
 }
 
 /** One entry of a feed, before the feeds are merged. */

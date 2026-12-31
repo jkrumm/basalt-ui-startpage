@@ -142,15 +142,15 @@ describe('limits', () => {
 
 describe('every widget', () => {
   const widgets = [
-    ['Apps', 'apps', 'status', AppsWidget],
-    ['Uptime', 'apps', 'status', UptimeWidget],
-    ['Machines', 'machines', 'machine', MachinesWidget],
-    ['Limits', 'limits', 'meter', LimitsWidget],
-    ['Queue', 'queue', 'stat', FiguresWidget],
-    ['Jobs', 'jobs', 'list', ListWidget],
+    ['Apps', 'apps', 'status', AppsWidget, 'The source gave no apps'],
+    ['Uptime', 'apps', 'status', UptimeWidget, 'The source gave no uptime'],
+    ['Machines', 'machines', 'machine', MachinesWidget, 'No machines yet'],
+    ['Limits', 'limits', 'meter', LimitsWidget, 'No limits yet'],
+    ['Queue', 'queue', 'stat', FiguresWidget, 'No figures yet'],
+    ['Jobs', 'jobs', 'list', ListWidget, 'Nothing here right now'],
   ] as const
 
-  for (const [title, id, shape, Widget] of widgets) {
+  for (const [title, id, shape, Widget, nothing] of widgets) {
     const draw = (given: Envelope<Shape> | undefined) =>
       text(<Widget title={title} now={now} envelope={given as never} />)
 
@@ -160,7 +160,7 @@ describe('every widget', () => {
       expect(draw(envelope(id, shape, 'stale'))).toMatch(/Updated 2h ago.*Stale/)
       expect(draw(envelope(id, shape, 'error'))).toMatch(/Updated 2h ago no answer within 5 s/)
       const fresh = envelope(id, shape)
-      expect(draw({ ...fresh, data: [] } as Envelope<Shape>)).toContain('The source gave')
+      expect(draw({ ...fresh, data: [] } as Envelope<Shape>)).toContain(nothing)
     })
   }
 
@@ -191,7 +191,7 @@ describe('every widget', () => {
   test('an old empty answer still says that it is empty', () => {
     const none = { ...envelope('jobs', 'list', 'stale'), data: [] } as Envelope<'list'>
     const page = text(<ListWidget title="Jobs" now={now} envelope={none} />)
-    expect(page).toContain('The source gave an empty list Updated 2h ago')
+    expect(page).toContain('Updated 2h ago Stale Nothing here right now')
   })
 
   test('a list item with a state of its upstream is kept without it', () => {

@@ -63,7 +63,11 @@ function isTimeZone(zone: string): boolean {
   }
 }
 
-const limit = z.int().positive().optional().describe('The most items drawn')
+const limit = z
+  .int()
+  .positive()
+  .optional()
+  .describe('The items the card asks room for; beside a taller card it shows more, 20 at most')
 
 export const appsWidget = defineWidget({
   type: 'apps',

@@ -59,7 +59,7 @@ test('the picture of an entry is read once, from the address the source gave', a
   const first = await images('news', 'entry-4')
   expect(first).toEqual({ type: 'image/png', body: new Uint8Array([1, 2, 3]) })
   expect(await images('news', 'entry-4')).toEqual(first)
-  expect(asked).toEqual(['https://news.example.com/4.jpg'])
+  expect(asked).toEqual(['https://news.example.com/entry/4.jpg'])
 })
 
 test('only what a widget draws pictures of', async () => {
