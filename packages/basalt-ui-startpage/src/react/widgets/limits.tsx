@@ -109,7 +109,7 @@ export function LimitsWidget({ expected = 4, ...frame }: LimitsProps): ReactElem
         >
           {amount(item)}
         </span>
-        <span className="w-10 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
+        <span className="w-12 shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
           {item.resetsAt !== undefined && frame.now !== 0 && (
             <>
               <span className="sr-only">Resets </span>
