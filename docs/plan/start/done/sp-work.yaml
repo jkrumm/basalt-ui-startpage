@@ -1,8 +1,10 @@
 title: "A second page shows his work: his tickets, his pull requests and the factory"
 name: "Work page"
-seat: {"role":"lead","moveUp":true}
+seat: { "role": "lead", "moveUp": true }
 needs:
   - sp-own
+issue: 13254
+outcome: done
 facts:
   why: |-
     The owner (2026-12-29): "a second version with Google Chrome where we then inject my stuff [...] for work [...] like my tickets in the Jira board. Or pull requests I maybe have open, or software factory stuff".
