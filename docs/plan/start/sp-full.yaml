@@ -14,7 +14,7 @@ facts:
   change: |-
     Life: brand marks in colour on links and apps, a picture beside each news and video entry where the feed has one, the weather as the one large picture of the first screen, a change in the colour of its direction and in percent. Links are one compact row of marks with names, not a card of three lines: he is not sure he will use them.
     No waste: cards of one row end together because the longer list gives and the shorter takes more entries, never by an empty floor. A list with nothing in it is one calm line in the reader's words, never five dashes and "The source gave an empty list". A feed of one source does not repeat the source's name in each row. Entries of all feeds have one size; his page sets its four feeds two by two.
-    Markets are moves in percent, never in points: day, week and since January in three aligned columns under short heads, the line kept where there is room. His page does it since 2026-12-31 as text in a list, which cannot align; the figures widget gets it.
+    The market card is the table of Issue 13741, which goes first: keep it, only place it.
     Services and monitors are the card with tabs of another Issue of this plan, not a wall of tiles.
     The sample gets the same order with invented data. docs/concept.md changes in the same commit: its order (apps and machines first) and "colour only where something is off" no longer hold.
     Set the weather into his page (the place his old page named, with here on).
