@@ -85,8 +85,9 @@ try {
   if (process.env['SMOKE_BROWSER'] !== 'off') {
     await using view = new Bun.WebView({ backend: 'chrome', width: 1800, height: 1200 })
     await view.navigate(`${url}/?token=${token}`)
-    const title = JSON.stringify(titlesOf(first)[0])
-    await until(view, `document.getElementById("root")?.textContent.includes(${title})`)
+    // A section says its title as its name; the links draw no title of their own.
+    const named = JSON.stringify(`#root section[aria-label="${titlesOf(first)[0]}"]`)
+    await until(view, `document.querySelector(${named}) !== null`)
     check(
       !(await view.evaluate<string>('location.href')).includes(token),
       'the page loads with the token',
