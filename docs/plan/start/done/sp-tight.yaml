@@ -1,8 +1,10 @@
 title: "Every widget is tight: no empty head, no empty half, and an app says how healthy it is"
 name: "Tighter page"
-seat: {"tier":"opus","effort":"medium","why":"Every widget and both pages take their spacing from this row, and the owner has called the present one too spacious."}
+seat: { "tier": "opus", "effort": "medium", "why": "Every widget and both pages take their spacing from this row, and the owner has called the present one too spacious." }
 needs:
   - sp-examples
+issue: 13257
+outcome: done
 facts:
   why: |-
     The owner (2026-12-30): "too spacious. It could be more tight and more concise. Better overview, more dense, less space wasted also in specific widgets". Of the apps: "some more metadata if they are alive, if they are healthy". Of the news: "wastes tons of space".
