@@ -4,6 +4,8 @@ seat: {"role":"lead","moveUp":true}
 needs:
   - sp-forecast
   - sp-tight
+issue: 13633
+outcome: done
 facts:
   why: |-
     The owner (2026-12-30): "a very clean weather widget for the next days and the next hours [...] There's an awesome iOS app called Mercury where you could inspire the renderings for this weather data".
