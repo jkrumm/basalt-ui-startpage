@@ -42,7 +42,7 @@ function Demo(): ReactElement {
   }, [])
   return (
     <div className="@container">
-      <div className="flex min-h-10 items-center justify-between gap-3 px-4 pt-2 @regular:px-6">
+      <div className="flex min-h-10 items-center justify-between gap-3 px-4 pt-2">
         <Status tone="neutral">Demo with invented data</Status>
         <Button size="sm" variant="ghost" aria-pressed={open} onClick={() => setOpen(!open)}>
           {open ? <X /> : <FileCode />}

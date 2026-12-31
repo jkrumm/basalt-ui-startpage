@@ -11,6 +11,9 @@ export const STATE_WORD: Record<ItemState, string> = {
   unknown: 'Unknown',
 }
 
+/** The same words where a tile has room for one short word. */
+export const STATE_WORD_SHORT: Record<ItemState, string> = { ...STATE_WORD, warn: 'Warn' }
+
 export const STATE_TONE: Record<ItemState, StateTone> = {
   ok: 'good',
   warn: 'warn',

@@ -1,8 +1,9 @@
 /**
- * The head of a card: title, one line of facts and a mark, built from the parts basalt-ui's card docs allow in place of
+ * The head of a card, one line of 32 px: title, facts and a mark side by side, built from the parts basalt-ui's card docs allow in place of
  * `CardBand`. `CardBand` brings the card menu and the info popover with it, which no widget here has and which alone
  * would put the page over its first-load budget (docs/concept.md, Painting).
  */
+import { cn } from 'basalt-ui'
 import { Heading } from 'basalt-ui/page'
 import type { ReactElement, ReactNode } from 'react'
 import { PageLink } from '../page-link.tsx'
@@ -12,31 +13,43 @@ export function Head({
   link,
   facts,
   mark,
+  action,
 }: {
   title: string
   /** Where the title leads; left out, it is text. */
   link?: string | undefined
-  /** Left out: the head has no second line. */
-  facts?: string | undefined
+  facts?: ReactNode
   mark?: ReactNode
+  /** Stands at the right edge. */
+  action?: ReactNode
 }): ReactElement {
   return (
-    <div className="flex min-w-0 flex-col px-4 pt-3 pb-2 @max-regular:px-3 @max-regular:pt-2 @max-regular:pb-1">
-      <div className="flex h-5 min-w-0 items-center gap-2">
-        <Heading level={3}>
-          {link === undefined ? (
-            title
-          ) : (
-            <PageLink href={link} className="rounded-sm focus-ring hover:underline">
-              {title}
-            </PageLink>
-          )}
-        </Heading>
-        {mark}
-      </div>
-      {facts !== undefined && (
-        <p className="m-0 h-4 truncate text-xs text-muted-foreground">{facts}</p>
+    <div className="flex h-8 min-w-0 items-center gap-2 px-4 @max-regular:px-3">
+      <Heading
+        level={3}
+        className={cn('max-w-2/3 shrink-0', link === undefined ? 'truncate' : 'relative flex')}
+      >
+        {link === undefined ? (
+          title
+        ) : (
+          // The touch target reaches past the line, which is 24 px high.
+          <PageLink
+            href={link}
+            className="truncate rounded-sm leading-6 focus-ring after:absolute after:inset-x-0 after:-inset-y-2 hover:underline"
+          >
+            {title}
+          </PageLink>
+        )}
+      </Heading>
+      {facts && (
+        <span
+          className={cn('text-xs text-muted-foreground', mark ? 'shrink-0' : 'min-w-0 truncate')}
+        >
+          {facts}
+        </span>
       )}
+      {mark}
+      {action}
     </div>
   )
 }

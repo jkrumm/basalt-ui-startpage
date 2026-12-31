@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { seedPage, type Envelope, type Shape, type SourceState } from '../../src/core/index.ts'
+import {
+  dataSchemas,
+  seedPage,
+  type Envelope,
+  type Shape,
+  type SourceState,
+} from '../../src/core/index.ts'
 import {
   AppsWidget,
   FiguresWidget,
@@ -28,11 +34,59 @@ function text(element: Parameters<typeof renderToStaticMarkup>[0]): string {
 }
 
 describe('apps', () => {
-  test('says the word of a state, and a figure only for the app that is off', () => {
+  test('says of each app its state, response time and uptime, and since when it is off', () => {
     const page = text(<AppsWidget title="Apps" now={now} envelope={envelope('apps', 'status')} />)
-    expect(page).toContain('Mealie Down 42 min')
+    expect(page).toContain('Immich Up 36 ms 99.9%')
+    expect(page).toContain('Mealie since 42m Down 98.7%')
     expect(page.match(/Down/g)).toHaveLength(1)
-    expect(page).toContain('Immich Up')
+  })
+
+  test('names what the uptime covers, and nothing where no app has one', () => {
+    const apps = envelope('apps', 'status')
+    const data = [{ id: 'a', label: 'A', state: 'ok' }]
+    const draw = (given: typeof apps) =>
+      text(<AppsWidget title="Apps" now={now} envelope={given} />)
+    expect(draw(apps)).toContain('Uptime of the last 30 days')
+    expect(draw({ ...apps, data } as typeof apps)).not.toContain('Uptime of')
+  })
+
+  test('says for how long an app is off in one unit', () => {
+    const lasting = (ms: number) => {
+      const apps = envelope('apps', 'status')
+      const since = new Date(now - ms).toISOString()
+      const data = [{ id: 'a', label: 'A', state: 'warn', since, latency: 1240, uptime: 99 }]
+      return text(<AppsWidget title="Apps" now={now} envelope={{ ...apps, data } as typeof apps} />)
+    }
+    expect(lasting(20_000)).toContain('1m Warn 1.2 s 99%')
+    expect(lasting(162 * 60_000)).toContain('2h Warn 1.2 s 99%')
+    expect(lasting(75 * 3_600_000)).toContain('3d Warn 1.2 s 99%')
+  })
+
+  test('an app without figures says its state alone', () => {
+    const apps = envelope('apps', 'status')
+    const bare = apps.data!.slice(0, 1).map(({ id, label, state }) => ({ id, label, state }))
+    const page = text(
+      <AppsWidget title="Apps" now={now} envelope={{ ...apps, data: bare } as typeof apps} />,
+    )
+    expect(page.trim()).toBe('Apps J Jellyfin Up')
+  })
+
+  test('a narrow card holds the place of its pinned apps without data', () => {
+    const draw = (state?: SourceState, data?: null) =>
+      renderToStaticMarkup(
+        <AppsWidget
+          title="Apps"
+          now={now}
+          pinned={['immich', 'gitea', 'mealie']}
+          envelope={
+            { ...envelope('apps', 'status', state), ...(data === null && { data }) } as never
+          }
+        />,
+      )
+    const narrow = (markup: string) => markup.match(/<ul[^>]*@regular:hidden.*?<\/ul>/)![0]
+    expect(narrow(draw('loading')).match(/<li/g)).toHaveLength(3)
+    expect(narrow(draw('error', null)).match(/<li/g)).toHaveLength(3)
+    expect(narrow(draw()).match(/<li/g)).toHaveLength(3)
   })
 })
 
@@ -51,7 +105,8 @@ describe('machines', () => {
     )
     expect(markup).toContain('Unknown')
     expect(markup).toContain('Last seen 3 hr. ago')
-    expect(markup).not.toContain('CPU')
+    expect(markup).not.toContain('role="meter"')
+    expect(markup).not.toContain('Alder CPU')
   })
 })
 
@@ -67,8 +122,10 @@ describe('limits', () => {
       'chatgpt-hours',
     ])
     const page = text(<LimitsWidget title="Limits" now={now} envelope={meters} />)
-    expect(page).toContain('Ahead of pace')
-    expect(page).toContain('Resets in')
+    expect(page).toContain('Resets in 2h')
+    expect(
+      renderToStaticMarkup(<LimitsWidget title="Limits" now={now} envelope={meters} />),
+    ).toMatch(/Claude Week: 81%, pace 64, ahead of pace/)
   })
 
   test('draws the windows of a subscription as one block, its name once', () => {
@@ -98,22 +155,39 @@ describe('every widget', () => {
       text(<Widget title={title} now={now} envelope={given as never} />)
 
     test(`${title}: loading, stale, failed and empty are each told apart`, () => {
-      expect(draw(envelope(id, shape, 'fresh'))).not.toMatch(/Updated|Failed|Stale/)
-      expect(draw(envelope(id, shape, 'loading'))).not.toMatch(/Updated|Failed|Stale/)
-      expect(draw(envelope(id, shape, 'stale'))).toMatch(/Stale.*Updated 2 hr\. ago/)
-      expect(draw(envelope(id, shape, 'error'))).toMatch(
-        /Failed.*Updated 2 hr\. ago · no answer within 5 s/,
-      )
+      expect(draw(envelope(id, shape, 'fresh'))).not.toMatch(/Updated|no answer|Stale/)
+      expect(draw(envelope(id, shape, 'loading'))).not.toMatch(/Updated|no answer|Stale/)
+      expect(draw(envelope(id, shape, 'stale'))).toMatch(/Updated 2h ago.*Stale/)
+      expect(draw(envelope(id, shape, 'error'))).toMatch(/Updated 2h ago no answer within 5 s/)
       const fresh = envelope(id, shape)
       expect(draw({ ...fresh, data: [] } as Envelope<Shape>)).toContain('The source gave')
     })
   }
+
+  test('an age or an error takes the place of the period', () => {
+    const draw = (state?: SourceState) =>
+      text(<FiguresWidget title="Queue" now={now} envelope={envelope('queue', 'stat', state)} />)
+    expect(draw()).toContain('Last 24 hours')
+    expect(draw('stale')).not.toContain('Last 24 hours')
+    expect(draw('error')).not.toContain('Last 24 hours')
+  })
 
   test('a source that never answered says why and keeps no old data', () => {
     const never = envelope('news', 'list', 'error')
     const page = text(<ListWidget title="News" now={now} envelope={never} />)
     expect(page).toContain('no answer within 5 s')
     expect(page).not.toContain('Updated')
+  })
+
+  test('an old empty answer still says that it is empty', () => {
+    const none = { ...envelope('jobs', 'list', 'stale'), data: [] } as Envelope<'list'>
+    const page = text(<ListWidget title="Jobs" now={now} envelope={none} />)
+    expect(page).toContain('The source gave an empty list Updated 2h ago')
+  })
+
+  test('a list item with a state of its upstream is kept without it', () => {
+    const items = [{ id: 'a', label: 'A', state: 'completed' }]
+    expect(dataSchemas.list.parse(items)[0]).toMatchObject({ id: 'a', state: undefined })
   })
 
   test('data older than its staleAfter says its age, also while marked fresh', () => {

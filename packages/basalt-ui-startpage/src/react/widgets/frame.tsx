@@ -1,4 +1,4 @@
-import { useFormat } from 'basalt-ui'
+import { cn, useFormat } from 'basalt-ui'
 import { Card, Inset } from 'basalt-ui/ui/card'
 import { Skeleton } from 'basalt-ui/ui/skeleton'
 import { Status } from 'basalt-ui/ui/status'
@@ -25,12 +25,11 @@ type FrameProps<S extends Shape> = WidgetProps<S> &
     readonly emptyText: string
     /** What the figures cover, said while there is nothing else to say. */
     readonly period?: string
+    /** Stands at the right edge of the head once there is data, given what is drawn. */
+    readonly action?: (items: readonly ShapeItem<S>[]) => ReactNode
     /** An item that is `undefined` draws its placeholder in the shape of a loaded one. */
     readonly children: (items: readonly (ShapeItem<S> | undefined)[], loading: boolean) => ReactNode
   }
-
-// A line that is always there, so the age can appear without moving the body.
-const HELD = '\u200b'
 
 /**
  * One card per widget in every state. Data that has arrived is drawn whether it is fresh, stale or left over from a
@@ -44,6 +43,7 @@ export function Frame<S extends Shape>({
   expected = 4,
   emptyText,
   period,
+  action,
   children,
 }: FrameProps<S>): ReactElement {
   const f = useFormat()
@@ -58,30 +58,54 @@ export function Frame<S extends Shape>({
     (envelope.state === 'stale' ||
       envelope.state === 'error' ||
       now - Date.parse(at) > envelope.staleAfter)
-  const age = old ? `Updated ${f.relative(Date.parse(at), now, { style: 'short' })}` : null
+  const ago = old ? f.relative(Date.parse(at), now, { style: 'compact' }) : undefined
+  const age = ago !== undefined && (
+    <>
+      <span className={cn(error !== null && '@max-regular:sr-only')}>Updated </span>
+      {ago}
+    </>
+  )
   const hasData = data !== null && data !== undefined && data.length > 0
   const loading = !hasData && error === null && (data === null || data === undefined)
   const items = hasData ? data : Array.from({ length: expected }, () => undefined)
-  const facts = [period, age, error, hasData || loading || error !== null ? null : emptyText]
+  // An empty answer stays one when it is old, so its age stands in the mark.
+  const oldEmpty = error === null && ago !== undefined && data?.length === 0
+  // Whatever is wrong takes the place of the period, on the same line.
+  const facts =
+    error !== null || (ago !== undefined && !oldEmpty)
+      ? age
+      : hasData || loading
+        ? period
+        : emptyText
 
   return (
-    <Card flush>
+    // The card is the container, so its head and its body fold at one width.
+    <Card flush className="@container">
       <Head
         title={title}
         link={link}
-        facts={facts.filter(Boolean).join(' · ') || HELD}
+        facts={facts}
         mark={
           error !== null ? (
-            <Status tone="bad">Failed</Status>
+            <span
+              title={error}
+              data-shot-cut="an upstream writes the error, of any length"
+              className="flex min-w-0"
+            >
+              <Status tone="bad" truncate>
+                {error}
+              </Status>
+            </span>
           ) : (
-            age !== null && <Status tone="warn">Stale</Status>
+            ago !== undefined && (
+              <Status tone="warn">{oldEmpty ? `Updated ${ago}` : 'Stale'}</Status>
+            )
           )
         }
+        action={hasData && action?.(data)}
       />
       <Inset>
-        <div className="@container" aria-busy={loading}>
-          {children(items, loading)}
-        </div>
+        <div aria-busy={loading}>{children(items, loading)}</div>
       </Inset>
     </Card>
   )

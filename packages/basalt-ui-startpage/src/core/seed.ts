@@ -121,7 +121,7 @@ const dashboard: Dashboard = {
         {
           id: 'apps',
           title: 'Apps',
-          span: 8,
+          span: 12,
           widgets: [
             {
               id: 'apps',
@@ -148,42 +148,24 @@ const dashboard: Dashboard = {
           widgets: [{ id: 'machines', type: 'machines', source: 'machines' }],
         },
         {
-          id: 'limits',
-          title: 'Limits',
-          span: 8,
-          widgets: [{ id: 'limits', type: 'limits', source: 'limits' }],
-        },
-        {
-          id: 'queue',
-          title: 'Queue',
-          span: 4,
-          widgets: [{ id: 'queue', type: 'figures', source: 'queue', series: true }],
-        },
-        {
-          id: 'uptime',
-          title: 'Uptime',
-          span: 12,
-          widgets: [{ id: 'uptime', type: 'uptime', source: 'apps' }],
-        },
-        {
-          id: 'news',
-          title: 'News',
-          span: 8,
-          widgets: [{ id: 'news', type: 'feed', source: 'news', limit: 6, images: true }],
-        },
-        {
-          id: 'links',
-          title: 'Links',
+          id: 'jobs',
+          title: 'Jobs',
           span: 4,
           widgets: [
             {
               id: 'jobs',
               type: 'list',
               source: 'jobs',
-              title: 'Jobs',
               link: 'https://queue.example.com/jobs',
               limit: 5,
             },
+          ],
+        },
+        {
+          id: 'links',
+          title: 'Links',
+          span: 4,
+          widgets: [
             {
               id: 'links',
               type: 'links',
@@ -202,9 +184,45 @@ const dashboard: Dashboard = {
                 },
                 { label: 'Weather', link: 'https://weather.example.com', icon: 'cloud-sun' },
                 { label: 'Train times', link: 'https://trains.example.com', icon: 'train-front' },
+                {
+                  label: 'Library',
+                  link: 'https://library.example.com',
+                  icon: 'library',
+                  group: 'Home',
+                },
+                {
+                  label: 'Recipes',
+                  link: 'https://recipes.example.com',
+                  icon: 'cooking-pot',
+                  group: 'Home',
+                },
               ],
             },
           ],
+        },
+        {
+          id: 'limits',
+          title: 'Limits',
+          span: 12,
+          widgets: [{ id: 'limits', type: 'limits', source: 'limits' }],
+        },
+        {
+          id: 'queue',
+          title: 'Queue',
+          span: 4,
+          widgets: [{ id: 'queue', type: 'figures', source: 'queue', series: true }],
+        },
+        {
+          id: 'news',
+          title: 'News',
+          span: 8,
+          widgets: [{ id: 'news', type: 'feed', source: 'news', limit: 6, images: true }],
+        },
+        {
+          id: 'uptime',
+          title: 'Uptime',
+          span: 12,
+          widgets: [{ id: 'uptime', type: 'uptime', source: 'apps' }],
         },
       ],
     },
@@ -406,7 +424,7 @@ function seedQueue(): StatItem[] {
   return [
     { id: 'waiting', label: 'Waiting', value: 7, trend: -2, series: wave(5, 6, 7) },
     { id: 'running', label: 'Running', value: 3, trend: 0, series: wave(2, 3, 3) },
-    { id: 'done', label: 'Done today', value: 46, trend: 9, series: wave(30, 12, 46) },
+    { id: 'done', label: 'Done', value: 46, trend: 9, series: wave(30, 12, 46) },
     { id: 'wait', label: 'Longest wait', value: 12, unit: 'min', trend: 4, series: wave(6, 7, 12) },
   ]
 }
@@ -424,6 +442,7 @@ function seedJobs(now: number): ListItem[] {
     id: `job-${index + 1}`,
     label,
     value,
+    state: value === 'late' ? 'warn' : 'ok',
     link: `https://queue.example.com/jobs/${index + 1}`,
     at: iso(now - age),
   }))

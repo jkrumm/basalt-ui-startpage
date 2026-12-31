@@ -64,7 +64,7 @@ test('the feed shows title, source and age; a picture only by way of the page', 
   )
   expect(markup).toContain('Moving a family photo library to your own server')
   expect(markup).toContain('Release notes')
-  expect(markup).toContain('2 hr. ago')
+  expect(markup).toContain('2h ago')
   expect(markup).toContain('/api/images/news?item=entry-4')
   expect(markup).not.toContain('news.example.com/4.jpg')
   expect(

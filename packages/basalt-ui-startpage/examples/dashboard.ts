@@ -88,7 +88,7 @@ export default defineDashboard({
         {
           id: 'apps',
           title: 'Apps',
-          span: 8,
+          span: 12,
           widgets: [
             {
               id: 'apps',
@@ -121,53 +121,16 @@ export default defineDashboard({
           ],
         },
         {
-          id: 'limits',
-          title: 'Limits',
-          span: 8,
-          widgets: [
-            {
-              id: 'limits',
-              type: 'limits',
-              source: 'limits',
-            },
-          ],
-        },
-        {
-          id: 'queue',
-          title: 'Queue',
+          id: 'jobs',
+          title: 'Jobs',
           span: 4,
           widgets: [
             {
-              id: 'queue',
-              type: 'figures',
-              source: 'queue',
-              series: true,
-            },
-          ],
-        },
-        {
-          id: 'uptime',
-          title: 'Uptime',
-          span: 12,
-          widgets: [
-            {
-              id: 'uptime',
-              type: 'uptime',
-              source: 'apps',
-            },
-          ],
-        },
-        {
-          id: 'news',
-          title: 'News',
-          span: 8,
-          widgets: [
-            {
-              id: 'news',
-              type: 'feed',
-              source: 'news',
-              limit: 6,
-              images: true,
+              id: 'jobs',
+              type: 'list',
+              source: 'jobs',
+              link: 'https://queue.example.com/jobs',
+              limit: 5,
             },
           ],
         },
@@ -176,14 +139,6 @@ export default defineDashboard({
           title: 'Links',
           span: 4,
           widgets: [
-            {
-              id: 'jobs',
-              type: 'list',
-              source: 'jobs',
-              title: 'Jobs',
-              link: 'https://queue.example.com/jobs',
-              limit: 5,
-            },
             {
               id: 'links',
               type: 'links',
@@ -210,7 +165,70 @@ export default defineDashboard({
                   link: 'https://trains.example.com',
                   icon: 'train-front',
                 },
+                {
+                  label: 'Library',
+                  link: 'https://library.example.com',
+                  icon: 'library',
+                  group: 'Home',
+                },
+                {
+                  label: 'Recipes',
+                  link: 'https://recipes.example.com',
+                  icon: 'cooking-pot',
+                  group: 'Home',
+                },
               ],
+            },
+          ],
+        },
+        {
+          id: 'limits',
+          title: 'Limits',
+          span: 12,
+          widgets: [
+            {
+              id: 'limits',
+              type: 'limits',
+              source: 'limits',
+            },
+          ],
+        },
+        {
+          id: 'queue',
+          title: 'Queue',
+          span: 4,
+          widgets: [
+            {
+              id: 'queue',
+              type: 'figures',
+              source: 'queue',
+              series: true,
+            },
+          ],
+        },
+        {
+          id: 'news',
+          title: 'News',
+          span: 8,
+          widgets: [
+            {
+              id: 'news',
+              type: 'feed',
+              source: 'news',
+              limit: 6,
+              images: true,
+            },
+          ],
+        },
+        {
+          id: 'uptime',
+          title: 'Uptime',
+          span: 12,
+          widgets: [
+            {
+              id: 'uptime',
+              type: 'uptime',
+              source: 'apps',
             },
           ],
         },

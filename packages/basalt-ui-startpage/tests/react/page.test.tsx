@@ -92,7 +92,7 @@ describe('the page', () => {
     snapshot.pages.push({
       id: 'work',
       title: 'Work',
-      sections: [snapshot.pages[0]!.sections[3]!],
+      sections: snapshot.pages[0]!.sections.filter((section) => section.id === 'limits'),
     })
     const home = draw(snapshot)
     expect(home).toContain('href="#work"')
@@ -115,10 +115,18 @@ describe('the page', () => {
     )
   })
 
+  test('a phone gets three rows of a long list, and the rest behind one press', () => {
+    const markup = draw(seed())
+    for (const words of ['All 5 entries', 'All 6 entries', 'All 20 strips']) {
+      expect(markup).toContain(`aria-label="${words}"`)
+    }
+    expect(draw(seed('loading'))).not.toContain('aria-label="All')
+  })
+
   test('folds a narrow card to the pinned apps, what is off, and the two tightest limits', () => {
     const markup = draw(seed())
-    expect(markup).toContain('All 20 apps')
-    expect(markup).toContain('All 6 limits')
+    expect(markup).toContain('aria-label="All 20 apps"')
+    expect(markup).toContain('aria-label="All 6 limits"')
     expect(markup.match(/@max-regular:hidden/g)!.length).toBeGreaterThan(3)
   })
 })

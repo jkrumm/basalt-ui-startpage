@@ -91,8 +91,6 @@ function Widget({
           now={now}
           envelope={envelopeOf(widget, sources, 'status')}
           pinned={options['pinned'] as readonly string[]}
-          // The sentence says since when; the tile would say it a second time.
-          timed={false}
           icon={(item) => <Icon name={item.icon} label={item.label} />}
         />
       )
@@ -264,9 +262,10 @@ function SentenceText({ snapshot }: { snapshot: Snapshot | undefined }): ReactEl
     time: (at) => f.time(at),
     day: (at) => f.date(at, 'short'),
   })
-  // A line that is always there, so what it says can arrive without moving the page.
+  // A line that is always there, so what it says can arrive without moving the page. It is of the top line where the page
+  // is wide (`styles.css`), else a line of its own under it.
   return (
-    <div className="flex min-h-10 items-center @max-regular:min-h-8">
+    <div data-startpage="sentence" className="order-1 flex min-h-8 min-w-0 basis-full items-center">
       <Heading level={1}>{text || '\u00a0'}</Heading>
     </div>
   )
@@ -278,9 +277,9 @@ export function StartPage({ snapshot, pageId, now, mark }: StartPageProps): Reac
   const search = widgets.find((widget) => widget.type === 'search')
   const clock = widgets.find((widget) => widget.type === 'clock')
   return (
-    <main className="@container">
-      <div className="flex flex-col gap-3 p-4 @max-regular:gap-2 @max-regular:p-3 @regular:p-6">
-        <header className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 @max-regular:min-h-8">
+    <main className="@container/page">
+      <div className="flex flex-col gap-3 p-4 @max-regular:gap-2 @max-regular:p-3">
+        <header className="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-1">
           {search !== undefined && page !== undefined && (
             <div data-shot="search" className="flex min-w-0 flex-1 basis-40">
               <SearchWidget
@@ -290,6 +289,7 @@ export function StartPage({ snapshot, pageId, now, mark }: StartPageProps): Reac
               />
             </div>
           )}
+          <Sentence snapshot={snapshot} />
           {/* A fixed box read from its start, so the word changes and nothing moves. */}
           <div className="flex h-6 w-36 items-center">{mark}</div>
           {clock !== undefined && (
@@ -301,7 +301,6 @@ export function StartPage({ snapshot, pageId, now, mark }: StartPageProps): Reac
             <Tabs pages={snapshot.pages} current={page.id} />
           )}
         </header>
-        <Sentence snapshot={snapshot} />
         {snapshot !== undefined && <ProblemLine problems={snapshot.problems} />}
         {snapshot !== undefined && page !== undefined && (
           <SectionGrid>

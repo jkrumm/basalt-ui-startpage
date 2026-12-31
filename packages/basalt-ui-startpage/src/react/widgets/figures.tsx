@@ -12,7 +12,7 @@ export type FiguresProps = WidgetProps<'stat'> & {
   readonly period?: string | undefined
 }
 
-/** Value, unit and the change; which direction is good is not known, so no change takes a verdict colour. */
+/** One line per figure: value, unit, the change and its line; which direction is good is not known, so no change takes a verdict colour. */
 export function FiguresWidget({
   expected = 4,
   period = 'Last 24 hours, change on the day before',
@@ -24,37 +24,39 @@ export function FiguresWidget({
     if (item === undefined) {
       return (
         <>
-          <span className="text-xs">
+          <span className="flex-1 text-sm">
             <Hold loading={loading} className="w-16" />
           </span>
-          <span className="flex h-7 items-center text-lg">
-            <Hold loading={loading} className="w-12" />
+          <span className="w-24">
+            <Hold loading={loading} height={20} />
           </span>
-          <Hold loading={loading} height={24} />
         </>
       )
     }
     const sign = item.trend !== undefined && item.trend > 0 ? '+' : ''
     return (
       <>
-        <span className="flex min-w-0 text-xs text-muted-foreground">
-          <PageLink href={item.link ?? ''} className="truncate leading-6">
-            {item.label}
-          </PageLink>
-        </span>
-        <span className="flex h-7 items-baseline gap-2">
-          <span className="text-lg tabular-nums">{f.number(item.value)}</span>
+        <PageLink
+          href={item.link ?? ''}
+          className="min-w-0 flex-1 truncate text-sm leading-8 text-muted-foreground @max-regular/page:leading-10"
+        >
+          {item.label}
+        </PageLink>
+        <span className="flex shrink-0 items-baseline gap-1">
+          <span className="text-md font-medium tabular-nums">{f.number(item.value)}</span>
           {item.unit !== undefined && (
             <span className="text-xs text-muted-foreground">{item.unit}</span>
           )}
+        </span>
+        <span className="flex w-13 shrink-0">
           {item.trend !== undefined && (
             <DeltaBadge polarity="neutral" value={`${sign}${f.number(item.trend)}`} />
           )}
         </span>
-        <span className="h-6">
+        <span data-startpage="line" className="h-5 w-20 shrink-0">
           {item.series !== undefined && item.series.length > 1 && (
             <Sparkline
-              height={24}
+              height={20}
               points={item.series}
               sentence={`${item.label}, the last ${item.series.length} values`}
               tooltip={false}
@@ -68,9 +70,9 @@ export function FiguresWidget({
   return (
     <Frame {...frame} expected={expected} period={period} emptyText="The source gave no figures">
       {(items, loading) => (
-        <ul aria-label={frame.title} className="grid grid-cols-2 gap-x-4 gap-y-3">
+        <ul aria-label={frame.title} data-startpage="figures" className="grid gap-x-4 gap-y-1.5">
           {items.map((item, index) => (
-            <li key={item?.id ?? index} className="flex min-w-0 flex-col gap-1">
+            <li key={item?.id ?? index} className="flex h-8 min-w-0 items-center gap-2">
               {figure(item, loading)}
             </li>
           ))}

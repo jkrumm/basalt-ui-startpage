@@ -79,6 +79,11 @@ export const listItemSchema = z.object({
   id: text,
   label: text,
   value: z.union([z.string(), z.number()]).optional(),
+  // An upstream's own word for a state is no reason to refuse the list.
+  state: itemStateSchema
+    .optional()
+    .catch(undefined)
+    .describe('Marks the value when the item is off'),
   detail: z.string().optional(),
   link: webLinkSchema.optional(),
   at: time.optional(),

@@ -1,11 +1,11 @@
-import { useFormat } from 'basalt-ui'
-import { DividedItem, DividedList } from 'basalt-ui/page'
+import { cn, useFormat } from 'basalt-ui'
 import { Photo } from 'basalt-ui/ui/photo'
-import type { ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { wellFormed } from '../../core/link.ts'
 import type { ListItem } from '../../core/shapes.ts'
 import { PageLink } from '../page-link.tsx'
 import { serverUrl } from '../server.ts'
+import { Fold, PHONE_ROWS } from './fold.tsx'
 import { Frame, Hold, type WidgetProps } from './frame.tsx'
 
 export type FeedProps = WidgetProps<'list'> & {
@@ -20,9 +20,16 @@ export function picturePath(source: string, id: string): string {
   return serverUrl(`/api/images/${source}?item=${encodeURIComponent(wellFormed(id))}`)
 }
 
-/** One entry per row: title, source and age, with its picture where asked for. */
+// A hairline above every row but the first; `styles.css` sets two entries side by side on a wide card.
+const ENTRY = 'h-7 min-w-0 border-t border-border first:border-t-0 @max-regular/page:h-11'
+
+/**
+ * One line per entry: title, then source and age at the right edge, with its picture where asked for. A phone sets the
+ * source and age under the title, in the height a finger needs; a wide card sets two entries side by side.
+ */
 export function FeedWidget({ limit, picture, ...props }: FeedProps): ReactElement {
   const f = useFormat()
+  const [all, setAll] = useState(false)
   // A stored page does not know the time (now 0): it says nothing about age, and the live page takes over.
   const { envelope } = props
   const frame: WidgetProps<'list'> =
@@ -44,32 +51,38 @@ export function FeedWidget({ limit, picture, ...props }: FeedProps): ReactElemen
     const src = item === undefined ? undefined : picture(item)
     // A quiet box with or without a picture, so the titles stand in one line and none reads as broken.
     return (
-      <span className="h-10 w-14 shrink-0 rounded-sm bg-muted">
-        {src !== undefined && <Photo src={src} alt="" className="h-10 w-14" />}
+      <span className="h-6 w-9 shrink-0 rounded-sm bg-muted">
+        {src !== undefined && <Photo src={src} alt="" className="h-6 w-9" />}
       </span>
     )
   }
 
   const row = (item: ListItem | undefined, loading: boolean) => (
-    <div className="flex h-12 items-center gap-3">
+    <div className="relative flex h-full items-center gap-3">
       {face(item)}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm">
-          {item === undefined ? (
+      <span className="flex min-w-0 flex-1 items-center gap-3 @max-regular/page:flex-col @max-regular/page:items-stretch @max-regular/page:gap-0">
+        {item === undefined ? (
+          <span className="flex-1 text-sm">
             <Hold loading={loading} className="w-56" />
-          ) : (
-            <PageLink href={item.link ?? ''}>{item.label}</PageLink>
-          )}
-        </span>
-        <span className="flex h-4 gap-2 text-xs text-muted-foreground">
+          </span>
+        ) : (
+          // The whole entry is the target, its source and age included.
+          <PageLink
+            href={item.link ?? ''}
+            className="min-w-0 flex-1 truncate text-sm leading-6 after:absolute after:inset-0 "
+          >
+            {item.label}
+          </PageLink>
+        )}
+        <span className="flex h-4 max-w-1/2 shrink-0 gap-2 text-xs text-muted-foreground @max-regular/page:max-w-full">
           {item === undefined ? (
             <Hold loading={loading} className="w-24" />
           ) : (
             <>
               <span className="truncate">{item.detail}</span>
               {item.at !== undefined && props.now !== 0 && (
-                <span className="shrink-0 tabular-nums">
-                  {f.relative(Date.parse(item.at), frame.now, { style: 'short' })}
+                <span className="w-14 shrink-0 text-right tabular-nums @max-regular/page:w-auto">
+                  {f.relative(Date.parse(item.at), frame.now, { style: 'compact' })}
                 </span>
               )}
             </>
@@ -80,14 +93,38 @@ export function FeedWidget({ limit, picture, ...props }: FeedProps): ReactElemen
   )
 
   return (
-    <Frame {...frame} expected={limit ?? 5} emptyText="No entries">
-      {(items, loading) => (
-        <DividedList label={frame.title} padding="compact">
-          {items.slice(0, limit).map((item, index) => (
-            <DividedItem key={item?.id ?? index}>{row(item, loading)}</DividedItem>
-          ))}
-        </DividedList>
-      )}
+    <Frame
+      {...frame}
+      expected={limit ?? 5}
+      emptyText="No entries"
+      action={(items) =>
+        !all &&
+        items.slice(0, limit).length > PHONE_ROWS && (
+          <Fold
+            count={items.slice(0, limit).length}
+            noun="entries"
+            className="hidden @max-regular/page:block"
+            onOpen={() => setAll(true)}
+          />
+        )
+      }
+    >
+      {(items, loading) => {
+        const shown = items.slice(0, limit)
+        const folded = !all && shown.length > PHONE_ROWS
+        return (
+          <ul aria-label={frame.title} data-startpage="feed" className="grid gap-x-8">
+            {shown.map((item, index) => (
+              <li
+                key={item?.id ?? index}
+                className={cn(ENTRY, folded && index >= PHONE_ROWS && '@max-regular/page:hidden')}
+              >
+                {row(item, loading)}
+              </li>
+            ))}
+          </ul>
+        )
+      }}
     </Frame>
   )
 }

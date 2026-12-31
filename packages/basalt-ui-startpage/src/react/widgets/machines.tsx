@@ -15,20 +15,28 @@ const METERS = [
   ['Disk', 'disk'],
 ] as const
 
-const ROW = 'grid h-9 grid-cols-4 items-center gap-3'
+const ROW = 'grid h-full grid-cols-10 items-center gap-3'
+const NAME = 'col-span-4 flex min-w-0 items-center gap-2'
 
-/** One line per machine: its name and three meters. An unknown one is grey and says when it last reported. */
+/**
+ * One line per machine under the names of the three meters, each with its figure beside it. An unknown one is grey and
+ * says when it last reported.
+ */
 export function MachinesWidget({ expected = 4, ...frame }: MachinesProps): ReactElement {
   const f = useFormat()
 
-  const second = (item: MachineItem) =>
-    item.state === 'ok' ? (
-      <span className="truncate text-xs text-muted-foreground">{item.note}</span>
+  const second = (item: MachineItem) => {
+    if (item.state === 'unknown') return null
+    return item.state === 'ok' ? (
+      item.note !== undefined && (
+        <span className="min-w-0 truncate text-xs text-muted-foreground">{item.note}</span>
+      )
     ) : (
       <Status tone={STATE_TONE[item.state]} truncate>
         {STATE_WORD[item.state]}
       </Status>
     )
+  }
 
   const lastSeen = (item: MachineItem) => {
     const last = item.at ?? item.since
@@ -41,40 +49,41 @@ export function MachinesWidget({ expected = 4, ...frame }: MachinesProps): React
   const row = (item: MachineItem | undefined, loading: boolean) =>
     item === undefined ? (
       <div className={ROW}>
-        <span className="text-sm">
+        <span className={NAME}>
           <Hold loading={loading} className="w-20" />
         </span>
         {METERS.map(([name]) => (
-          <span key={name} className="text-xs">
+          <span key={name} className="col-span-2 text-xs">
             <Hold loading={loading} />
           </span>
         ))}
       </div>
     ) : (
       <div className={cn(ROW, item.state === 'unknown' && 'text-muted-foreground')}>
-        <span className="flex min-w-0 flex-col">
-          <span className="truncate text-sm">{item.label}</span>
+        <span className={NAME}>
+          <span className="min-w-0 truncate text-sm">{item.label}</span>
           {second(item)}
         </span>
         {item.state === 'unknown' && (
-          <span className="col-span-3 truncate text-xs">{lastSeen(item)}</span>
+          <span className="col-span-6 flex min-w-0 items-center gap-2">
+            <Status tone={STATE_TONE.unknown}>{STATE_WORD.unknown}</Status>
+            <span className="truncate text-xs">{lastSeen(item)}</span>
+          </span>
         )}
         {(item.state === 'unknown' ? [] : METERS).map(([name, key]) => {
           const value = item[key]
           const text =
             value === undefined ? '–' : f.percent(value / 100, { maximumFractionDigits: 0 })
           return (
-            <span key={key} className="flex min-w-0 flex-col gap-1">
-              <span className="flex justify-between gap-1 text-xs">
-                <span className="truncate text-muted-foreground">{name}</span>
-                <span className="tabular-nums">{text}</span>
-              </span>
+            <span key={key} className="col-span-2 flex min-w-0 items-center gap-1">
               <Meter
                 bare
+                className="min-w-0 flex-1"
                 value={value ?? null}
                 max={100}
                 sentence={`${item.label} ${name} ${text}`}
               />
+              <span className="w-7 shrink-0 text-right text-xs tabular-nums">{text}</span>
             </span>
           )
         })}
@@ -84,11 +93,26 @@ export function MachinesWidget({ expected = 4, ...frame }: MachinesProps): React
   return (
     <Frame {...frame} expected={expected} emptyText="The source gave no machines">
       {(items, loading) => (
-        <DividedList label={frame.title} padding="compact">
-          {items.map((item, index) => (
-            <DividedItem key={item?.id ?? index}>{row(item, loading)}</DividedItem>
-          ))}
-        </DividedList>
+        <>
+          {/* Each meter is named by its own sentence, so these words are for the eye. */}
+          <div aria-hidden className="h-4 text-xs text-muted-foreground">
+            <div className={ROW}>
+              <span className="col-span-4" />
+              {METERS.map(([name]) => (
+                <span key={name} className="col-span-2">
+                  {name}
+                </span>
+              ))}
+            </div>
+          </div>
+          <DividedList label={frame.title} padding="none">
+            {items.map((item, index) => (
+              <DividedItem key={item?.id ?? index} className="h-7">
+                {row(item, loading)}
+              </DividedItem>
+            ))}
+          </DividedList>
+        </>
       )}
     </Frame>
   )

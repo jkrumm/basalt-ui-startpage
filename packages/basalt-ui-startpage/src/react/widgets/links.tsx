@@ -34,13 +34,16 @@ export function LinksWidget({ title, link, items }: LinksProps): ReactElement {
     <Card flush>
       <Head title={title} link={link} />
       <Inset>
-        <div className="@container flex flex-col gap-3">
+        <div className="@container flex flex-col gap-2">
           {groupsOf(items).map(([group, members]) => (
-            <section key={group} aria-label={group || undefined} className="flex flex-col gap-1">
+            <section key={group} aria-label={group || undefined} className="flex flex-col">
               {group !== '' && <span className="h-4 text-xs text-muted-foreground">{group}</span>}
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-1 @regular:grid-cols-4">
+              <ul className="grid grid-cols-2 gap-x-4 @wide:grid-cols-4">
                 {members.map((item) => (
-                  <li key={`${item.label} ${item.link}`} className="flex h-8 min-w-0">
+                  <li
+                    key={`${item.label} ${item.link}`}
+                    className="flex h-7 min-w-0 @max-regular/page:h-10"
+                  >
                     <PageLink
                       href={item.link}
                       className="flex min-w-0 flex-1 items-center gap-2 rounded-sm px-1 text-sm hover:bg-accent"

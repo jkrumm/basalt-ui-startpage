@@ -1,9 +1,67 @@
 /* An app that mounts these parts imports this once: it makes Tailwind read their classes. */
 @source './';
 
+/* As many tiles as fit; 156 px holds a state, a response time and an uptime in one line. */
+[data-startpage='apps'] {
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--basalt-space) * 39), 1fr));
+}
+
+/* A strip is thirty bars with 3 px between them. Whole pixels per bar, or some are drawn wider than others. */
+[data-startpage='strip'] {
+  max-width: calc(
+    round(down, 100% - var(--basalt-space) * 21.75, 30px) + var(--basalt-space) * 21.75
+  );
+}
+
+/* Two figures side by side need 32 rem; their lines give way first. */
+@container (width >= 32rem) {
+  [data-startpage='figures'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-startpage='line'] {
+    width: calc(var(--basalt-space) * 9);
+  }
+}
+@container (width >= 36rem) {
+  [data-startpage='line'] {
+    width: calc(var(--basalt-space) * 14);
+  }
+}
+@container (width >= 50rem) {
+  [data-startpage='line'] {
+    width: calc(var(--basalt-space) * 32);
+  }
+}
+
+/* Two limits or two entries of a feed side by side, each with room for its words. */
+@container (width >= 64rem) {
+  [data-startpage='limits'],
+  [data-startpage='feed'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-startpage='feed'] > :nth-child(2) {
+    border-top-width: 0;
+  }
+}
+
 /* A row of the uptime strips needs about 19 rem, so the third column waits for a card that holds three. */
 @container (width >= 64rem) {
   [data-startpage='uptime'] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* And the fourth for one as wide as a large screen. */
+@container (width >= 96rem) {
+  [data-startpage='uptime'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The sentence joins the top line where search, mark and clock leave it room for three names. */
+@container page (width >= 80rem) {
+  [data-startpage='sentence'] {
+    flex: 2 1 0;
+    order: 0;
   }
 }

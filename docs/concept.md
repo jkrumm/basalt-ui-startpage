@@ -98,7 +98,7 @@ checker refuses a pair that does not fit.
 | `machine` | id, label, state, since, at (last sample), cpu, memory, disk (percent), note | machines |
 | `meter` | id, label, value, max, unit, target, resetsAt, group, icon | limits |
 | `stat` | id, label, value, unit, trend, link, series | figures |
-| `list` | id, label, value, detail, link, at, image | list, feed |
+| `list` | id, label, value, state, detail, link, at, image | list, feed |
 | `weather` | id, label, zone, units, credit, here, now, hours (48), days (8) | the weather widget, not built yet |
 
 Source types: `http` (JSON, mapped with JMESPath), `file`, `feed` (RSS and Atom), `probe`, `uptime-kuma`,
@@ -150,7 +150,8 @@ full public address that needs no connection. A redirect counts as an answer.
 
 `series` is a short run of past values, there only when a widget draws it: `uptime` always, `figures` with `series: true`.
 `limits` draws the meters of one `group`, such as the windows of a subscription, as one block under its mark and name.
-`apps` takes `pinned`, the ids a phone shows first, followed by whatever is off; the rest is behind one press. `search` takes `engine` and `bangs`, addresses with `{query}` in them. `figures` takes `period`, what its line and change cover, where a source brings its own past.
+`apps` takes `pinned`, the ids a phone shows first, followed by whatever is off; the rest is behind one press. It draws
+`latency` and `uptime` where a source gives them. `search` takes `engine` and `bangs`, addresses with `{query}` in them. `figures` takes `period`, what its line and change cover, where a source brings its own past.
 
 Every source result travels in one envelope: `{ shape, data, at, state: loading | fresh | stale | error, error, staleAfter }`. An
 error keeps the last good data. A source that read only part of what it was asked for gives what it has with state
@@ -307,22 +308,32 @@ with problems that it replaces is set aside as `dashboard.yaml.replaced`.
 
 ## The first screen
 
-Calm: colour only where something is off or needs a person. Each fact stands once. No app shell, no frame in a frame, no
-explaining sentences, nothing that moves under the pointer.
+Dense and calm. Dense, because the owner called the first page "too spacious" and asked for a "better overview, more dense,
+less space wasted" (2026-12-30). Calm: colour only where something is off or needs a person. No app shell, no frame in a
+frame, no explaining sentences, nothing that moves under the pointer.
 
-At 1800 by 1200, twelve columns, 24 px at the edge:
+A card is one head line of 32 px with its title, what it covers and, if something is wrong, the age of its data and the
+error in place of what it covers. Under it stand rows of one line, 28 px at most, 32 px for a figure and 36 px for an app.
+Cards of one row end within 24 px of each other: spans and limits are chosen so that no card keeps an empty floor.
 
-1. 48 px: search, one mark for live or its age, clock and date.
-2. 40 px: one sentence made from the states: "All well", or what is off since when.
-3. About 460 px: apps on 8 columns, grouped tiles six across with icon, name and state, a figure only when something is off;
-   machines on 4, each with name and three meters.
-4. About 220 px: limits on 8 with a meter, the pace and the reset; figures of the queue on 4.
-5. Below: uptime strips, errors, feeds.
+At 1800 by 1200, twelve columns, 16 px at the edge, the sample page ends above the fold:
 
-Search and clock stand in the top line wherever the file puts them. Several pages are tabs there, each with its key (1 to
-9) and its own address (`#id`); a new tab shows the first. The sentence names a time of day, or a day for what is older
-than one, never an age, and names a source that could not be read. A problem of the files is one line under it, with
-file and line.
+1. Top line: search, the sentence made from the states ("All well", or what is off since when), one mark for live or its
+   age, clock and date.
+2. Apps on 12 columns, as many tiles across as fit. A tile says how its app is: a neutral mark while it is up, with
+   response time and 30 day uptime; off, the state in colour and for how long. An app without figures says its state alone.
+   Groups follow each other in order without a heading, which would leave every row half empty.
+3. Machines, jobs and links on 4 each. The value of a list entry whose `state` is off carries its colour. A machine is one row: its name and three meters, each with its figure beside it.
+4. Limits on 12: per row the name, a meter with its pace, the figure and the time to the reset.
+5. Figures of the queue on 4 beside the news on 8. A wide card sets a feed in two columns.
+6. Uptime strips on 12, each as wide as its cell.
 
-At 390 by 844: search without focus, the sentence, eight pinned apps two across, machines as one line each, the two
-tightest limits. These follow the width of the card, not of the window.
+Search and clock stand in the top line wherever the file puts them. Below 1280 px the sentence has a line of its own. Several
+pages are tabs in the top line, each with its key (1 to 9) and its own address (`#id`); a new tab shows the first. The
+sentence names a time of day, or a day for what is older than one, never an age, and names a source that could not be
+read. A problem of the files is one line under it, with file and line.
+
+At 390 by 844: search without focus, the sentence, eight pinned apps two across, machines, the two tightest limits, and
+three rows of every long list; the head of a folded card has the press for the rest. What a finger opens is at least 40 px high, so
+a feed entry sets its source and age under its title there. The apps, limits and uptime fold by the width of their card,
+lists and feeds by the width of the page.

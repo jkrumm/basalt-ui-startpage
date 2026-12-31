@@ -102,12 +102,15 @@ function Gallery(): ReactElement {
     ],
   ]
   return (
-    <main className="flex flex-col gap-4 p-4">
-      {widgets.map(([name, widget]) => (
-        <div key={name} data-shot={name}>
-          {widget}
-        </div>
-      ))}
+    // The page's own container, so a widget is drawn as the page of that width draws it.
+    <main className="@container/page">
+      <div className="flex flex-col gap-4 p-4">
+        {widgets.map(([name, widget]) => (
+          <div key={name} data-shot={name}>
+            {widget}
+          </div>
+        ))}
+      </div>
     </main>
   )
 }

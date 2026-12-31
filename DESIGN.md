@@ -12,7 +12,7 @@ the flags recorded in `.basalt/manifest.json`, so this region names no value. Si
 
 - **Accent hue:** set by `--accent` in the `tokens` rows of `.basalt/manifest.json`, the default where none is (one accent, spent where a decision turns on it)
 - **Palette flags:** for each non-default `--accent`, `--neutral`, `--vibrancy` or `--accents` there, record the reason here and no value.
-- **Density:** the `data-density` default (`dense`, `normal` or `comfortable`) if not `normal`, with its reason. Radius has no knob and the three faces ship in `fonts.css`.
+- **Density:** `dense`, set on `<html>` in every page of `apps/web`. The owner, 2026-12-30: "too spacious. It could be more tight and more concise. Better overview, more dense, less space wasted also in specific widgets". Radius has no knob and the three faces ship in `fonts.css`.
 - **Instead of:** what the reader uses today, named: a product, a stack of tools, nothing.
 - **Their words:** how that reader says the job, quoted from a source.
 - **Taken:** the angle this product takes that the alternative does not, in one line.
@@ -23,9 +23,9 @@ A person's verdicts on this product's look and words are in `docs/design/verdict
 
 ## Direction
 
-`docs/concept.md`, "The first screen", settles the look: calm, colour only where something is off or needs a person,
-each fact once, no app shell, no frame in a frame, nothing that moves under the pointer. A healthy state takes no colour,
-the uptime ticks included.
+`docs/concept.md`, "The first screen", settles the look: dense and calm, colour only where something is off or needs a person,
+no app shell, no frame in a frame, nothing that moves under the pointer. A healthy state is said and takes no colour: a
+neutral mark on an app, neutral uptime ticks.
 
 ## Series
 
