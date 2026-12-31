@@ -4,6 +4,8 @@
  * empty. It reads the entry `persisted` writes (`basalt:<key>`, `{ v, value }`), because no library
  * is loaded yet.
  */
+import { followKeys } from 'basalt-ui-startpage/follow-keys'
+import { SEARCH_FIELD, takeFocus } from 'basalt-ui-startpage/search-focus'
 import { STORE_KEY, STORE_VERSION } from './stored.ts'
 
 function paint(): void {
@@ -18,9 +20,16 @@ function paint(): void {
   // An address that names another page than the stored one is left to React, so nothing jumps.
   const named = window.location.hash.slice(1)
   if (named !== '' && named !== entry?.value?.page) return
-  // oxlint-disable-next-line basalt/untrusted-markdown -- React's own escaped output of this client's page, written by store.ts only; no basalt-ui gap
-  if (entry?.v === STORE_VERSION && typeof markup === 'string') root.innerHTML = markup
+  if (entry?.v === STORE_VERSION && typeof markup === 'string') {
+    // oxlint-disable-next-line basalt/untrusted-markdown -- React's own escaped output of this client's page, written by store.ts only; no basalt-ui gap
+    root.innerHTML = markup
+    const search = root.querySelector<HTMLInputElement>(SEARCH_FIELD)
+    if (search !== null) takeFocus(search)
+  }
 }
+
+// Before anything is painted or loaded: no key typed into a new tab is lost.
+followKeys()
 
 try {
   paint()

@@ -7,7 +7,7 @@ import type { Snapshot } from 'basalt-ui-startpage/core'
 
 export const STORE_KEY = 'startpage:last'
 /** Bump on any change of the shape below or of the markup `paint.ts` may put on the screen. */
-export const STORE_VERSION = 3
+export const STORE_VERSION = 4
 
 export type Stored = {
   /** `renderToStaticMarkup` of this client's own page; never anything an upstream or the DOM wrote. */

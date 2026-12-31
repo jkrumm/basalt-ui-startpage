@@ -333,8 +333,8 @@ Cards of one row end within 24 px of each other: spans and limits are chosen so 
 
 At 1800 by 1200, twelve columns, 16 px at the edge, the sample page ends above the fold:
 
-1. Top line: search, the sentence made from the states ("All well", or what is off since when), one mark for live or its
-   age, clock and date.
+1. Top line: the search, the main thing of the page, with one mark for live or its age, clock and date at its end. Under
+   it the sentence made from the states ("All well", or what is off since when).
 2. Apps on 12 columns, as many tiles across as fit. A tile says how its app is: a neutral mark while it is up, with
    response time and 30 day uptime; off, the state in colour and for how long. An app without figures says its state alone.
    Groups follow each other in order without a heading, which would leave every row half empty.
@@ -346,12 +346,16 @@ At 1800 by 1200, twelve columns, 16 px at the edge, the sample page ends above t
    strips names that day and each app that was off then, with how long, worst first, and puts overlapping incidents
    together. With no focus, the line shows today. A day is a calendar day in the reader's own time zone.
 
-Search and clock stand in the top line wherever the file puts them. Below 1280 px the sentence has a line of its own. Several
+Search and clock stand in the top line wherever the file puts them. A start page is for starting: with a fine pointer the
+search has the focus from the first paint, and a key typed anywhere outside a field goes into it; Ctrl and Cmd shortcuts
+stay the browser's, and Space still scrolls. What is typed into the painted page moves into the live one. `/` brings the
+reader back, and Escape on the empty field lets go, so the keys of the pages work. A device with a coarse pointer gets no
+focus, as its keyboard would cover the page. Whether a new tab gives the page the focus is the browser's choice. Several
 pages are tabs in the top line, each with its key (1 to 9) and its own address (`#id`); a new tab shows the first. The
 sentence names a time of day, or a day for what is older than one, never an age, and names a source that could not be
 read. A problem of the files is one line under it, with file and line.
 
-At 390 by 844: search without focus, the sentence, eight pinned apps two across, machines, the two tightest limits, and
+At 390 by 844: search without focus on its own line, the sentence with the mark, eight pinned apps two across, machines, the two tightest limits, and
 three rows of every long list; the head of a folded card has the press for the rest. What a finger opens is at least 40 px high, so
 a feed entry sets its source and age under its title there. The apps, limits and uptime fold by the width of their card,
 lists and feeds by the width of the page.

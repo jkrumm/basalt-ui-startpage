@@ -43,6 +43,8 @@ function snapshotAt(change: number): Snapshot {
 let delay = 0
 let change = 0
 const paints: unknown[] = []
+/** While set, the client's own script is held back, so the page on the screen is the painted one alone. */
+let held: Promise<void> | undefined
 
 function serve(port: number) {
   return Bun.serve({
@@ -51,6 +53,7 @@ function serve(port: number) {
     async fetch(request) {
       const { pathname } = new URL(request.url)
       await Bun.sleep(delay)
+      if (pathname.startsWith('/assets/') && pathname.endsWith('.js')) await held
       if (pathname === '/api/snapshot') return Response.json(snapshotAt(change))
       if (pathname === '/api/events') {
         // Framed as the server does it: the retry delay, the events it holds, then comment beats.
@@ -189,6 +192,30 @@ try {
   )
   assert(paints.length > 0, 'the paint time was reported')
   console.log('paint report:', JSON.stringify(paints[0]))
+
+  // Typed into the painted page before the client is there: it has the focus, and nothing typed is lost.
+  delay = 0
+  let release = () => {}
+  held = new Promise((resolve) => (release = resolve))
+  await view.navigate('about:blank')
+  await view.cdp('Network.enable')
+  await view.cdp('Network.setBypassServiceWorker', { bypass: true })
+  const loaded = view.navigate(url)
+  const field = 'document.querySelector("[data-search]")'
+  await until(view, `document.activeElement !== null && document.activeElement === ${field}`)
+  await view.type('ald')
+  await view.evaluate(`(window.painted_field = ${field}, true)`)
+  release()
+  held = undefined
+  await loaded
+  await until(view, `${field} !== window.painted_field && ${isLive}`)
+  assert.deepEqual(
+    await view.evaluate(`[${field}.value, document.activeElement === ${field}]`),
+    ['ald', true],
+    'what was typed before the client was live stays, with the focus',
+  )
+  await view.cdp('Network.setBypassServiceWorker', { bypass: false })
+  console.log('typing: the painted field takes it, and the live one keeps it')
 
   // A hidden tab confirms nothing; shown again it is live only once the server has answered.
   const visibility = (state: string) =>

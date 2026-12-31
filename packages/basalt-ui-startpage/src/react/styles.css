@@ -143,11 +143,3 @@ stop[data-weather] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-
-/* The sentence joins the top line where search, mark and clock leave it room for three names. */
-@container page (width >= 80rem) {
-  [data-startpage='sentence'] {
-    flex: 2 1 0;
-    order: 0;
-  }
-}

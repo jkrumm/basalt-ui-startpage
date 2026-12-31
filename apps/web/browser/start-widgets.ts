@@ -69,19 +69,17 @@ try {
   await view.navigate(server.url)
   await until(view, `${text}.includes("A quiet release") && ${text}.includes("Photos")`)
 
-  assert.equal(
-    await view.evaluate('document.activeElement === document.body'),
-    true,
-    'nothing takes the focus by itself',
-  )
-  // `/` is bound a moment after the first paint.
+  // A desk has a fine pointer: the field has the focus, and `/` or any letter outside a field comes back to it.
   const focused = 'document.activeElement?.getAttribute("role") === "combobox"'
-  for (let tries = 0; !(await view.evaluate<boolean>(focused)); tries += 1) {
-    assert(tries < 50, '/ never brought the focus to the search')
-    await view.press('/')
-    await Bun.sleep(100)
-  }
-  await view.type('pho')
+  await until(view, focused)
+  await view.evaluate('document.activeElement.blur()')
+  await view.press('/')
+  assert(await view.evaluate(focused), '/ brings the focus to the search')
+  await view.evaluate('document.activeElement.blur()')
+  // A letter typed without a click or a focus of its own stands in the field.
+  await view.press('p')
+  await view.type('ho')
+  assert.equal(await view.evaluate('document.activeElement.value'), 'pho')
   await until(view, `document.querySelectorAll("[role=option]").length === 2`)
   const shot = process.env['SHOT_DIR']
   if (shot !== undefined) await Bun.write(join(shot, 'search.png'), await view.screenshot())
@@ -101,6 +99,35 @@ try {
     asked.filter((url) => url.startsWith('http') && new URL(url).origin !== origin),
     [],
     'no request leaves the server',
+  )
+
+  // Enter opens the first match: the browser asks for its address.
+  await view.press('Enter')
+  for (
+    let tries = 0;
+    !asked.some((url) => url.startsWith('https://photos.example.com'));
+    tries += 1
+  ) {
+    assert(tries < 100, 'Enter never opened the first match')
+    await Bun.sleep(50)
+  }
+
+  // A phone would open its keyboard: nothing takes the focus.
+  await view.navigate('about:blank')
+  await view.cdp('Emulation.setDeviceMetricsOverride', {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 2,
+    mobile: true,
+  })
+  await view.cdp('Emulation.setTouchEmulationEnabled', { enabled: true })
+  await view.navigate(server.url)
+  await until(view, `${text}.includes("A quiet release")`)
+  assert.equal(await view.evaluate('matchMedia("(pointer: coarse)").matches'), true)
+  assert.equal(
+    await view.evaluate('document.activeElement === document.body'),
+    true,
+    'no focus on a phone',
   )
   console.log(`start widgets: keyboard works, ${asked.length} requests, none to a third party`)
 } finally {

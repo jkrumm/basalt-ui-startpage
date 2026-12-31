@@ -1,6 +1,7 @@
 import { Card } from 'basalt-ui/ui/card'
 import { Input } from 'basalt-ui/ui/input'
 import {
+  useCallback,
   useId,
   useEffect,
   useRef,
@@ -10,6 +11,7 @@ import {
   type RefObject,
 } from 'react'
 import { Icon } from '../icons.ts'
+import { takeFocus, takeHeld } from './search-focus.ts'
 import { suggest, type SearchEntry, type SearchSettings } from './search-model.ts'
 
 export type SearchProps = SearchSettings & {
@@ -24,31 +26,32 @@ function leave(link: string): void {
 }
 
 /**
- * `/` brings the reader to the field. The keyboard library comes after the first paint: nothing needs it sooner, and
- * the page's first load is bounded.
+ * The field takes typing as soon as it is there (`search-focus.ts`); `set` receives what was typed before it was.
  */
-function useSlashToFocus(input: RefObject<HTMLInputElement | null>): void {
+function useTyping(input: RefObject<HTMLInputElement | null>, set: (typed: string) => void): void {
   useEffect(() => {
+    const field = input.current
+    // The stored page is rendered off screen: it takes neither the focus nor the held keys.
+    if (field === null || !field.isConnected) return
+    takeFocus(field)
+    const held = takeHeld()
+    if (held !== '') set(held)
     let release: (() => void) | undefined
     let gone = false
-    void import('@tanstack/hotkeys').then(({ getHotkeyManager }) => {
-      if (gone) return
-      const handle = getHotkeyManager().register('/', () => input.current?.focus(), {
-        ignoreInputs: true,
-      })
-      release = () => handle.unregister()
+    void import('./follow-keys.ts').then(({ followKeys }) => {
+      if (!gone) release = followKeys()
     })
     return () => {
       gone = true
       release?.()
     }
-  }, [input])
+  }, [input, set])
 }
 
 /**
- * One field for the page and the web. Arrows choose, Enter opens the choice, the first one if none was made. It takes
- * no focus by itself: a phone would open its keyboard, and a new tab keeps the focus in Chrome's address bar. `/`
- * brings it here.
+ * One field for the page and the web. Arrows choose, Enter opens the choice, the first one if none was made. With a fine
+ * pointer it has the focus from the start, and a key typed anywhere outside a field is its; Escape on the empty field
+ * leaves it, so the keys of the pages work.
  *
  * The list is the widget's own: basalt-ui's Autocomplete alone is about two thirds of the whole first-load budget.
  */
@@ -58,7 +61,11 @@ export function SearchWidget({ entries, engine, bangs, open = leave }: SearchPro
   const [shown, setShown] = useState(false)
   const [chosen, setChosen] = useState(0)
   const input = useRef<HTMLInputElement>(null)
-  useSlashToFocus(input)
+  const resume = useCallback((typed: string) => {
+    setText(typed)
+    setShown(true)
+  }, [])
+  useTyping(input, resume)
 
   const suggestions = suggest(text, entries, { engine, bangs })
   const expanded = shown && suggestions.length > 0
@@ -69,9 +76,10 @@ export function SearchWidget({ entries, engine, bangs, open = leave }: SearchPro
     // A key that belongs to an input method being composed.
     if (event.nativeEvent.isComposing || event.keyCode === 229) return
     if (event.key === 'Escape') {
-      // Once closes the list, twice empties the field.
+      // Once closes the list, twice empties the field, then it lets go.
       if (expanded) setShown(false)
-      else setText('')
+      else if (text !== '') setText('')
+      else event.currentTarget.blur()
       event.preventDefault()
       return
     }
@@ -90,7 +98,7 @@ export function SearchWidget({ entries, engine, bangs, open = leave }: SearchPro
 
   return (
     <search
-      className="relative block w-full max-w-xl"
+      className="relative block w-full max-w-3xl"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setShown(false)
       }}
@@ -100,6 +108,7 @@ export function SearchWidget({ entries, engine, bangs, open = leave }: SearchPro
         ref={input}
         className="w-full"
         type="text"
+        data-search=""
         role="combobox"
         aria-label="Search"
         aria-expanded={expanded}

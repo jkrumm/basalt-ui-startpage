@@ -6,6 +6,7 @@ if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register()
 // After the DOM is there: the library looks for one when it loads.
 const { act, cleanup, fireEvent, render, screen } = await import('@testing-library/react')
 const { SearchWidget } = await import('../../src/react/index.ts')
+const { carryTyped } = await import('../../src/react/widgets/search-focus.ts')
 
 const ENGINE = 'https://search.example.com/?q={query}'
 const BANGS = { docs: 'https://docs.example.com/search?q={query}' }
@@ -15,7 +16,24 @@ const ENTRIES = [
   { label: 'My Photo Book', link: 'https://book.example.com' },
 ]
 
-afterEach(cleanup)
+const real = window.matchMedia
+afterEach(() => {
+  cleanup()
+  window.matchMedia = real
+})
+
+/** The listener of the whole page is loaded after the first paint. */
+const listening = () => act(() => import('../../src/react/widgets/follow-keys.ts').then(() => {}))
+
+/** A desk with a keyboard, or a phone. */
+function pointer(fine: boolean): void {
+  window.matchMedia = ((query: string) => ({
+    matches: fine && query === '(pointer: fine)',
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia
+}
 
 function open(entries = ENTRIES) {
   const opened: string[] = []
@@ -72,14 +90,77 @@ describe('what a text leads to', () => {
 })
 
 describe('the search field', () => {
-  test('does not take the focus by itself; / brings it', async () => {
+  test('takes the focus where the pointer is fine', () => {
+    pointer(true)
+    const { field } = open()
+    expect(document.activeElement).toBe(field)
+  })
+
+  test('takes none where the pointer is coarse, as a phone would open its keyboard', () => {
+    pointer(false)
     const { field } = open()
     expect(document.activeElement).not.toBe(field)
-    expect(field.autofocus).toBe(false)
-    // The keyboard library is loaded after the first paint.
-    await act(() => import('@tanstack/hotkeys'))
-    fireEvent.keyDown(document, { key: '/' })
+  })
+
+  test('a character typed outside a field is its own; shortcuts and Space are not', async () => {
+    pointer(false)
+    const { field } = open()
+    await listening()
+    for (const more of [
+      { key: 'k', ctrlKey: true },
+      { key: 'k', metaKey: true },
+      { key: ' ' },
+      { key: 'Tab' },
+    ]) {
+      fireEvent.keyDown(document.body, more)
+      expect(document.activeElement).not.toBe(field)
+    }
+    // Not prevented, so the browser writes it into the field.
+    expect(fireEvent.keyDown(document.body, { key: 'g' })).toBe(true)
     expect(document.activeElement).toBe(field)
+  })
+
+  test('/ brings the reader without being written', async () => {
+    pointer(false)
+    const { field } = open()
+    await listening()
+    expect(fireEvent.keyDown(document.body, { key: '/' })).toBe(false)
+    expect(document.activeElement).toBe(field)
+  })
+
+  test('takes over what was typed before it was there', () => {
+    pointer(true)
+    ;(window as { startpageTyped?: string }).startpageTyped = 'pho'
+    const { field, rows } = open()
+    expect(field.value).toBe('pho')
+    expect(rows()[0]).toContain('Photos')
+  })
+
+  test('carries the painted text and focus into the field that replaces it', () => {
+    pointer(false)
+    const painted = document.body.appendChild(document.createElement('input'))
+    painted.dataset['search'] = ''
+    painted.value = 'git'
+    painted.focus()
+    const restore = carryTyped()
+    painted.remove()
+    const { field } = open()
+    act(() => restore())
+    expect(field.value).toBe('git')
+    expect(document.activeElement).toBe(field)
+  })
+
+  test('Escape on the empty field lets go, and a digit that opens a page stays its key', async () => {
+    pointer(true)
+    const { field, press } = open()
+    await listening()
+    press('Escape')
+    expect(document.activeElement).not.toBe(field)
+    const tab = document.body.appendChild(document.createElement('a'))
+    tab.setAttribute('aria-keyshortcuts', '2')
+    fireEvent.keyDown(document.body, { key: '2' })
+    expect(document.activeElement).not.toBe(field)
+    tab.remove()
   })
 
   test('Enter opens the first match of an app', () => {

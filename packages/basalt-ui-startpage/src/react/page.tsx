@@ -272,10 +272,10 @@ function SentenceText({ snapshot }: { snapshot: Snapshot | undefined }): ReactEl
     time: (at) => f.time(at),
     day: (at) => f.date(at, 'short'),
   })
-  // A line that is always there, so what it says can arrive without moving the page. It is of the top line where the page
-  // is wide (`styles.css`), else a line of its own under it.
+  // A line that is always there, so what it says can arrive without moving the page: under the search, which has the
+  // first line. On a phone it shares its line with the mark.
   return (
-    <div data-startpage="sentence" className="order-1 flex min-h-8 min-w-0 basis-full items-center">
+    <div className="order-1 flex min-h-8 min-w-0 basis-full items-center @max-regular:flex-1 @max-regular:basis-40">
       <Heading level={1}>{text || '\u00a0'}</Heading>
     </div>
   )
@@ -291,7 +291,10 @@ export function StartPage({ snapshot, pageId, now, mark }: StartPageProps): Reac
       <div className="flex flex-col gap-3 p-4 @max-regular:gap-2 @max-regular:p-3">
         <header className="flex min-h-8 flex-wrap items-center gap-x-4 gap-y-1">
           {search !== undefined && page !== undefined && (
-            <div data-shot="search" className="flex min-w-0 flex-1 basis-40">
+            <div
+              data-shot="search"
+              className="flex min-w-0 flex-1 basis-40 @max-regular:basis-full"
+            >
               <SearchWidget
                 entries={entriesOf(page, snapshot!.sources)}
                 engine={search.options['engine'] as string}
@@ -301,7 +304,7 @@ export function StartPage({ snapshot, pageId, now, mark }: StartPageProps): Reac
           )}
           <Sentence snapshot={snapshot} />
           {/* A fixed box read from its start, so the word changes and nothing moves. */}
-          <div className="flex h-6 w-36 items-center">{mark}</div>
+          <div className="ml-auto flex h-6 w-36 items-center @max-regular:order-2">{mark}</div>
           {clock !== undefined && (
             <div className="@max-regular:hidden">
               <ClockWidget now={now} zones={clock.options['zones'] as readonly Zone[]} />

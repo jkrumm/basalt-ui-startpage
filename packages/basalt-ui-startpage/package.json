@@ -26,6 +26,8 @@
     "./core": "./src/core/index.ts",
     "./node": "./src/node/index.ts",
     "./react": "./src/react/index.ts",
+    "./follow-keys": "./src/react/widgets/follow-keys.ts",
+    "./search-focus": "./src/react/widgets/search-focus.ts",
     "./styles.css": "./src/react/styles.css",
     "./schema.json": "./schema/startpage.schema.json"
   },
