@@ -113,7 +113,8 @@ function Unread({ tab }: { tab: ServiceTab }): ReactElement | null {
   )
 }
 
-const waiting = ({ envelope }: ServiceTab) =>
+/** A source that has not answered yet. */
+const waiting = (envelope: ServiceTab['envelope']) =>
   envelope === undefined || (envelope.data === null && envelope.state !== 'error')
 
 function Calm({ children }: { children: string }): ReactElement {
@@ -168,7 +169,8 @@ function Alerts({
   now: number
 }): ReactElement {
   const alerts = alertsOf(monitors?.data ?? [], tabs)
-  const unread = monitors?.state === 'error' || tabs.some((tab) => tab.envelope?.state === 'error')
+  const sources = [monitors, ...tabs.map((tab) => tab.envelope)]
+  const unread = sources.some((source) => source?.state === 'error' || source?.state === 'stale')
   return (
     <>
       {tabs.map((tab) => (
@@ -180,7 +182,7 @@ function Alerts({
           hosts={new Map(alerts.map((alert) => [alert.item.id, alert.tab]))}
           now={now}
         />
-      ) : tabs.some(waiting) ? (
+      ) : sources.some(waiting) ? (
         <Skeleton height={28} />
       ) : (
         // Never said while a source could not be read.
@@ -197,7 +199,7 @@ function Panel({ tab, now }: { tab: ServiceTab; now: number }): ReactElement {
   return (
     <>
       <Unread tab={tab} />
-      {waiting(tab) ? (
+      {waiting(tab.envelope) ? (
         <Skeleton height={84} />
       ) : tab.envelope?.data?.length === 0 ? (
         <Calm>No services</Calm>
@@ -222,6 +224,8 @@ export function ServicesCard({ tabs, ...frame }: ServicesProps): ReactElement {
       expected={3}
       emptyText="The source gave no services"
       tabbed
+      // The tabs lead to their own sources, so they stand whatever the monitors give.
+      standing
       action={() => (
         // Plain buttons, as the weather's places are: the parts of real tabs would put the page over its first-load
         // budget, wherever they are used.
@@ -251,10 +255,8 @@ export function ServicesCard({ tabs, ...frame }: ServicesProps): ReactElement {
         </fieldset>
       )}
     >
-      {(_, loading) =>
-        loading ? (
-          <Skeleton height={84} />
-        ) : open === undefined ? (
+      {() =>
+        open === undefined ? (
           <Alerts monitors={frame.envelope} tabs={tabs} now={frame.now} />
         ) : (
           // Keyed, so a fold opened on one tab is not open on the next.

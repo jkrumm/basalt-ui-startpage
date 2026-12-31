@@ -51,6 +51,27 @@ describe('the card of services', () => {
     expect(markup).not.toContain('Nothing is off')
   })
 
+  test('the tabs stay while the monitors have nothing to give', () => {
+    const failed = { ...status('apps'), state: 'error', data: null, at: null, error: 'refused' }
+    for (const monitors of [
+      failed as Envelope<'status'>,
+      { ...status('apps'), data: [] } as Envelope<'status'>,
+    ]) {
+      expect(tabWords(draw(monitors))).toEqual(['Alerts1', 'Alder', 'Birch', 'Cedar1'])
+    }
+  })
+
+  test('never says nothing is off while a source is stale or has not answered', () => {
+    const quiet = tabs.map((one) => ({ ...one, envelope: up(one.envelope) }))
+    const stale = quiet.with(1, {
+      ...quiet[1]!,
+      envelope: { ...quiet[1]!.envelope, state: 'stale' } as Envelope<'status'>,
+    })
+    expect(draw(up(status('apps')), stale)).not.toContain('Nothing is off')
+    const loading = { ...status('apps'), state: 'loading', data: null, at: null, error: null }
+    expect(draw(loading as Envelope<'status'>, quiet)).not.toContain('Nothing is off')
+  })
+
   test('only the open tab is drawn', () => {
     expect(draw(status('apps'))).not.toContain('Jellyfin')
   })

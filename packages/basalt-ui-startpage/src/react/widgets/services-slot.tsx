@@ -3,7 +3,6 @@
  * first-load budget (docs/concept.md, Painting). Until then the card's body holds one empty row for each line Alerts
  * will have, so the stored page a new tab paints and the live one are the same height.
  */
-import { Skeleton } from 'basalt-ui/ui/skeleton'
 import { lazy, Suspense, type ReactElement } from 'react'
 import { Frame } from './frame.tsx'
 import { alertsOf } from './services-model.ts'
@@ -15,12 +14,10 @@ const LazyServices = lazy(() =>
 
 /** A source that could not be read takes a line of its own, as an alert does. */
 function Placeholder({ envelope, tabs }: ServicesProps): ReactElement {
-  const data = envelope?.data
-  if (data === undefined || data === null) return <Skeleton height={84} />
   const unread = tabs.filter(
     (tab) => tab.envelope?.state === 'error' || tab.envelope?.state === 'stale',
   )
-  const rows = alertsOf(data, tabs).length
+  const rows = alertsOf(envelope?.data ?? [], tabs).length
   return (
     <>
       {unread.map((tab) => (
@@ -31,6 +28,7 @@ function Placeholder({ envelope, tabs }: ServicesProps): ReactElement {
           <li key={row} className="h-7 @max-regular/page:h-10" />
         ))}
       </ul>
+      {/* The line that nothing is off, or its skeleton while a source has not answered. */}
       {rows === 0 && <div className="h-7" />}
     </>
   )

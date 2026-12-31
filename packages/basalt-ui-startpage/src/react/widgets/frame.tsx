@@ -29,6 +29,8 @@ type FrameProps<S extends Shape> = WidgetProps<S> &
     readonly flush?: boolean
     /** The action is a row of tabs (see the head). */
     readonly tabbed?: boolean
+    /** The action is there without data too, such as tabs that lead to other sources. */
+    readonly standing?: boolean
     /** Stands at the right edge of the head once there is data, given what is drawn. */
     readonly action?: (items: readonly ShapeItem<S>[]) => ReactNode
     /** An item that is `undefined` draws its placeholder in the shape of a loaded one. */
@@ -54,6 +56,7 @@ export function Frame<S extends Shape>({
   period,
   tabbed,
   action,
+  standing,
   flush,
   children,
 }: FrameProps<S>): ReactElement {
@@ -113,7 +116,7 @@ export function Frame<S extends Shape>({
             )
           )
         }
-        action={hasData && action?.(data)}
+        action={(hasData || standing) && action?.(data ?? [])}
         tabbed={tabbed}
       />
       <Body flush={flush}>
