@@ -58,6 +58,8 @@ describe('the card of services', () => {
       { ...status('apps'), data: [] } as Envelope<'status'>,
     ]) {
       expect(tabWords(draw(monitors))).toEqual(['Alerts1', 'Alder', 'Birch', 'Cedar1'])
+      // What the hosts report is drawn whatever the monitors gave.
+      expect(draw(monitors)).toContain('Mealie')
     }
   })
 

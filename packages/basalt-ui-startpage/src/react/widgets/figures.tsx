@@ -21,12 +21,6 @@ export function FiguresWidget({
   const f = useFormat()
   const given = frame.envelope?.data ?? []
   const changes = given.some((item) => item.trend !== undefined)
-  // Prices need more room than counts: their rows stand two abreast only on a wide card.
-  const long = given.some(
-    ({ value, unit = '', trend = 0 }) =>
-      f.number(value).length + unit.length > 7 || f.number(trend).length > 3,
-  )
-
   // In percent of what it was; a figure that was nothing has none, so its change is a count.
   const changeOf = (value: number, trend: number) => {
     const before = value - trend
@@ -35,6 +29,12 @@ export function FiguresWidget({
       ? `${trend > 0 ? '+' : ''}${f.number(trend)}`
       : f.percent(percent, { signDisplay: 'exceptZero', maximumFractionDigits: 0 })
   }
+
+  // Prices need more room than counts: their rows stand two abreast only on a wide card.
+  const long = given.some(
+    ({ value, unit = '', trend = 0 }) =>
+      f.number(value).length + unit.length > 7 || changeOf(value, trend).length > 4,
+  )
 
   const figure = (item: StatItem | undefined, loading: boolean) => {
     if (item === undefined) {

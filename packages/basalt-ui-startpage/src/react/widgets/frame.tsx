@@ -112,7 +112,7 @@ export function Frame<S extends Shape>({
       />
       <Body flush={flush}>
         <div aria-busy={loading} className="flex flex-1 flex-col">
-          {data?.length === 0 && error === null ? (
+          {data?.length === 0 && error === null && standing !== true ? (
             // One calm line, in the middle of whatever height the row gives the card.
             <p
               className={cn(
