@@ -1,8 +1,10 @@
 title: "Pointing at a day in the uptime shows everything that was off that day"
 name: "Shared incidents"
-seat: {"role":"lead","moveUp":true}
+seat: { "role": "lead", "moveUp": true }
 needs:
   - sp-tight
+issue: 13632
+outcome: done
 facts:
   why: |-
     The owner (2026-12-30), on the uptime strips: "shared two tips would kind of be nice. So shared incidents basically". Read as: one shared tooltip across all strips.
