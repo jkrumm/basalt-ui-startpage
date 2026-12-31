@@ -118,7 +118,7 @@ export function Frame<S extends Shape>({
               className={cn(
                 'flex min-h-7 flex-1 items-center text-sm text-muted-foreground',
                 // A flush card has no inset of its own.
-                flush === true && 'px-(--basalt-card-edge)',
+                flush === true && 'px-4 @max-regular:px-3',
               )}
             >
               {emptyText}
