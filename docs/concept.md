@@ -88,7 +88,7 @@ page.
 ## Sources and widgets
 
 A **source** runs on the server only: `{ type, settings, shapes, shapeOf?, fetch(ctx) }`, `ctx` holding an abort signal, the
-guarded `http` and the time. A type that can fill several shapes has the file name one, unless its settings settle it
+guarded `http`, the time and `shared` (see The server). A type that can fill several shapes has the file name one, unless its settings settle it
 (`shapeOf`, as a preset of `clickhouse` does). A **widget** declares the shapes it accepts. The
 checker refuses a pair that does not fit.
 
@@ -163,7 +163,10 @@ error keeps the last good data. A source that read only part of what it was aske
 ## The server
 
 One Bun process on Elysia with basalt-server, no Effect and no database service, as basalt-ui-draw opts out. It collects on its
-own clock: `every`, a timeout (5 s), one flight per source, backoff on errors. A request never waits for an upstream. The last
+own clock: `every`, a timeout (5 s), one flight per source, backoff on errors. Sources of type `http`, `command` or
+`clickhouse` whose request is the same (connection, and path, query, method and body, or command, or statement) and whose
+`every` and `timeout` are the same share one flight: the upstream is asked once and each source maps the answer for
+itself, so they never disagree, and a failure reaches each of them. They back off only when all of them fail. A request never waits for an upstream. The last
 state is on disk, in `state.json` in `STARTPAGE_STATE_DIR` (default `~/.local/state/basalt-startpage/`), so a restart or a
 changed file loses nothing.
 

@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { createHistory, type History } from '../src/history.ts'
 import type { LoadedPage } from '../src/page.ts'
 import { createPage } from '../src/page.ts'
-import type { Saved } from '../src/collector.ts'
+import type { CollectorDeps, Saved } from '../src/collector.ts'
 import type { Schedule } from '../src/schedule.ts'
 
 export const START = '2030-01-01T00:00:00.000Z'
@@ -88,6 +88,7 @@ export function testPage(
     restored?: ReadonlyMap<string, Saved>
     save?: (sources: () => Record<string, Saved>) => void
     history?: History
+    http?: CollectorDeps['http']
   } = {},
 ) {
   const registry = createRegistry({
@@ -97,7 +98,7 @@ export function testPage(
   return createPage({
     definitions: registry.sources,
     widgets: registry.widgets,
-    http: () => () => Promise.reject(new Error('no network in a test')),
+    http: options.http ?? (() => () => Promise.reject(new Error('no network in a test'))),
     restored: options.restored ?? new Map(),
     now: time.now,
     schedule: time.schedule,

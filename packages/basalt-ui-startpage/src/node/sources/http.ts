@@ -16,17 +16,21 @@ export const httpSource = defineSource({
     shape: 'list',
     map: 'jobs[].{id: id, label: title, value: state}',
   },
-  async fetch({ http, settings: { path, query, method, body, map }, shape }) {
-    const answer = await http(path ?? '', {
-      method,
-      ...(query !== undefined && {
-        query: Object.fromEntries(Object.entries(query).map(([key, value]) => [key, `${value}`])),
-      }),
-      ...(body !== undefined && { body }),
+  requestOf: ({ path, query, method, body }) => ({ path, query, method, body }),
+  async fetch({ http, shared, settings: { path, query, method, body, map }, shape }) {
+    const json = await shared(async () => {
+      const answer = await http(path ?? '', {
+        method,
+        ...(query !== undefined && {
+          query: Object.fromEntries(Object.entries(query).map(([key, value]) => [key, `${value}`])),
+        }),
+        ...(body !== undefined && { body }),
+      })
+      if (answer.status < 200 || answer.status >= 300) {
+        throw new Error(`the address answered ${answer.status}`)
+      }
+      return answer.json()
     })
-    if (answer.status < 200 || answer.status >= 300) {
-      throw new Error(`the address answered ${answer.status}`)
-    }
-    return mapAnswer(await answer.json(), map, shape)
+    return mapAnswer(json, map, shape)
   },
 })

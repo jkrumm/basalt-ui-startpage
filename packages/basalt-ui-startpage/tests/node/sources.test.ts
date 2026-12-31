@@ -43,6 +43,7 @@ async function read(config: SourceConfig, connection?: Connection): Promise<read
     signal,
     timeoutMs: 5000,
     partial: () => {},
+    shared: (ask) => ask(),
     http: guardedFetch({ connection, signal }),
     now: new Date(),
     settings: settings.data,

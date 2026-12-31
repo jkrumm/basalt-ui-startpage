@@ -38,44 +38,70 @@ function itemsOf(shape: Shape, answer: unknown): readonly ShapeItem[] {
   )
 }
 
+/** What one source of a flight brings along; the rest of a read is the same for all of them. */
+export type SourceMember = Pick<SourceRead, 'definition' | 'config' | 'shape'>
+
+export interface SourceAnswer {
+  readonly items: Promise<readonly ShapeItem[]>
+  /** What the source said it could not read, once `items` is there. */
+  readonly missing: () => string | undefined
+}
+
 /**
- * `items` fails at the timeout even when the source does not heed its signal; `flight` ends when the source itself
- * does. `missing` is what the source said it could not read, once `items` is there.
+ * One flight for sources whose request is the same: one signal, one timeout, one `now`, and one upstream question
+ * through `shared`. Each maps the answer for itself. `items` fails at the timeout even when a source does not heed its
+ * signal; `flight` ends when the sources themselves do.
  */
-export function readSource(read: SourceRead): {
-  items: Promise<readonly ShapeItem[]>
-  flight: Promise<unknown>
-  abort: () => void
-  missing: () => string | undefined
-} {
-  const { definition, config, shape, connection, timeout } = read
+export function readTogether(
+  read: Omit<SourceRead, keyof SourceMember>,
+  members: readonly SourceMember[],
+): { answers: readonly SourceAnswer[]; flight: Promise<unknown>; abort: () => void } {
+  const { connection, timeout } = read
   const stop = new AbortController()
   const late = Promise.withResolvers<never>()
-  let missing: string | undefined
   const cancel = read.schedule(() => {
     stop.abort()
     late.reject(new Error(`no answer within ${timeout / 1000} s`))
   }, timeout)
+  let asked: Promise<unknown> | undefined
+  const shared = <T>(ask: () => Promise<T>): Promise<T> => (asked ??= ask()) as Promise<T>
 
-  const flight = (async () => {
-    const settings = parseSettings(config, definition)
-    if (!settings.success) throw new Error('the settings of this source are not valid')
-    return definition.fetch({
-      signal: stop.signal,
-      timeoutMs: timeout,
-      partial: (message) => {
-        missing = message
-      },
-      http: read.http(connection, stop.signal, definition.origins?.(settings.data) ?? []),
-      now: read.now,
-      settings: settings.data,
-      shape,
-      connection,
-    })
-  })()
+  const fetches = members.map(({ definition, config, shape }) => {
+    let missing: string | undefined
+    const fetched = (async () => {
+      const settings = parseSettings(config, definition)
+      if (!settings.success) throw new Error('the settings of this source are not valid')
+      return definition.fetch({
+        signal: stop.signal,
+        timeoutMs: timeout,
+        partial: (message) => {
+          missing = message
+        },
+        http: read.http(connection, stop.signal, definition.origins?.(settings.data) ?? []),
+        shared,
+        now: read.now,
+        settings: settings.data,
+        shape,
+        connection,
+      })
+    })()
+    const items = Promise.race([fetched, late.promise]).then((answer) => itemsOf(shape, answer))
+    return { fetched, items, missing: () => missing }
+  })
 
-  const items = Promise.race([flight, late.promise])
-    .then((answer) => itemsOf(shape, answer))
-    .finally(cancel)
-  return { items, flight, abort: () => stop.abort(), missing: () => missing }
+  void Promise.allSettled(fetches.map(({ items }) => items)).then(cancel)
+  return {
+    answers: fetches.map(({ items, missing }) => ({ items, missing })),
+    flight: Promise.allSettled(fetches.map(({ fetched }) => fetched)),
+    abort: () => stop.abort(),
+  }
+}
+
+/** A flight of one. */
+export function readSource(read: SourceRead): SourceAnswer & {
+  flight: Promise<unknown>
+  abort: () => void
+} {
+  const { answers, flight, abort } = readTogether(read, [read])
+  return { ...(answers[0] as SourceAnswer), flight, abort }
 }

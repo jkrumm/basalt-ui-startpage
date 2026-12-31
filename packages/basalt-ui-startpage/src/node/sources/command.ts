@@ -106,18 +106,21 @@ export function commandSource(allowed: boolean) {
       shape: 'meter',
       map: 'limits[].{id: id, label: name, value: used, max: quota}',
     },
-    async fetch({ signal, settings: { map }, shape, connection }) {
+    // The connection holds the whole request.
+    requestOf: () => null,
+    async fetch({ signal, shared, settings: { map }, shape, connection }) {
       if (!allowed) throw new Error('commands are off: start the server with --allow-commands')
       if (connection?.type !== 'command') {
         throw new Error('a command source needs a command connection')
       }
-      const text = await runCommand(connection, signal)
-      let answer: unknown
-      try {
-        answer = JSON.parse(text)
-      } catch {
-        throw new Error('the output is not JSON')
-      }
+      const answer = await shared(async () => {
+        const text = await runCommand(connection, signal)
+        try {
+          return JSON.parse(text) as unknown
+        } catch {
+          throw new Error('the output is not JSON')
+        }
+      })
       return mapAnswer(answer, map, shape)
     },
   })

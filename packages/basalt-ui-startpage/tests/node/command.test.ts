@@ -35,6 +35,7 @@ async function read(
     signal,
     timeoutMs: 5000,
     partial: () => {},
+    shared: (ask) => ask(),
     http: () => Promise.reject(new Error('a command makes no request')),
     now: new Date(),
     settings: settings.data,

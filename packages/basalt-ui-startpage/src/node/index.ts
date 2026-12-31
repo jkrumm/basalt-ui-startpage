@@ -30,7 +30,7 @@ export {
   readForecasts,
 } from './sources/open-meteo.ts'
 export { DEFAULT_HOST, DEFAULT_PORT, LOOPBACK } from './listen.ts'
-export { readSource } from './read-source.ts'
+export { readSource, readTogether, type SourceAnswer } from './read-source.ts'
 export type { SourceRead } from './read-source.ts'
 export { createIcons, iconFile } from './icons.ts'
 export { STATE_FILE, stateFileSchema } from './state-file.ts'

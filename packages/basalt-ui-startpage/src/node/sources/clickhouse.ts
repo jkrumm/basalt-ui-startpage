@@ -77,6 +77,19 @@ function presetShape({ preset }: SourceConfig): Shape | undefined {
   return preset === 'hosts' || preset === 'errors' ? PRESET_SHAPES[preset] : undefined
 }
 
+/** The row limit of a read: names picked from the file must not fall behind it. */
+function rowsOf({
+  hosts,
+  services,
+  limit,
+}: {
+  hosts?: unknown
+  services?: unknown
+  limit: number
+}) {
+  return hosts === undefined && services === undefined ? limit : MAX_ROWS
+}
+
 export const clickhouseSource = defineSource({
   type: 'clickhouse',
   shapes: SHAPES,
@@ -85,12 +98,20 @@ export const clickhouseSource = defineSource({
   settings: clickhouseSettings,
   every: '60s',
   example: { type: 'clickhouse', use: 'telemetry', preset: 'hosts' },
-  async fetch({ http, now, settings: { preset, query, hosts, services, window, limit }, shape }) {
+  requestOf: (settings) => ({
+    preset: settings.preset,
+    query: settings.query,
+    window: settings.window,
+    rows: rowsOf(settings),
+  }),
+  async fetch({ http, shared, now, settings, shape }) {
+    const { preset, query, hosts, services, window } = settings
     const time = now.getTime()
-    // Names picked from the file must not fall behind the row limit.
-    const rows = hosts === undefined && services === undefined ? limit : MAX_ROWS
+    const rows = rowsOf(settings)
+    const ask = (sql: string, params: Record<string, number>) =>
+      shared(() => select(http, sql, params))
     if (preset === 'hosts') {
-      const answer = await select(http, HOSTS_SQL, {
+      const answer = await ask(HOSTS_SQL, {
         from: time - HOSTS_KEPT_MS,
         recent: time - SILENT_AFTER_MS,
         limit: rows,
@@ -99,7 +120,7 @@ export const clickhouseSource = defineSource({
     }
     if (preset === 'errors') {
       const length = durationMs(window ?? '24h')
-      const answer = await select(http, ERRORS_SQL, {
+      const answer = await ask(ERRORS_SQL, {
         from: time - 2 * length,
         since: time - length,
         now: time,
@@ -108,6 +129,6 @@ export const clickhouseSource = defineSource({
       return errorStats(answer.data as unknown as ErrorRow[], services)
     }
     // The settings hold a query where they hold no preset.
-    return itemsOf(shape, await select(http, limited(query as string), { limit }))
+    return itemsOf(shape, await ask(limited(query as string), { limit: rows }))
   },
 })

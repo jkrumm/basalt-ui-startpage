@@ -50,6 +50,11 @@ export interface SourceContext<
   readonly settings: z.output<Settings>
   /** The shape this source has to fill. */
   readonly shape: S
+  /**
+   * Asks the upstream once for every source read in this flight (see `requestOf`): the first caller's `ask` runs and the
+   * others get its answer or its failure. A source that reads alone runs its own.
+   */
+  readonly shared: <T>(ask: () => Promise<T>) => Promise<T>
   /** The connection named by `use`, its secrets filled in. For `command`; `http` already adds the auth. */
   readonly connection: Connection | undefined
 }
@@ -77,6 +82,11 @@ export interface SourceDefinition<
    * it, so no past is kept or derived for it; what the items say themselves stays.
    */
   filtersByState?(settings: z.output<Settings>): boolean
+  /**
+   * What of the settings decides the request to the connection. Sources of one type that give equal values here, on one
+   * connection and one clock, are read in one flight and ask once, through `shared`. Left out: each asks for itself.
+   */
+  requestOf?(settings: z.output<Settings>): unknown
   /** Throws on a failure; the message reaches the page, so it holds no secret. */
   fetch(context: SourceContext<S, Settings>): Promise<readonly ShapeItem<S>[]>
 }

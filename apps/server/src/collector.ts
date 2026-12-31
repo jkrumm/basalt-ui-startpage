@@ -1,6 +1,7 @@
 /**
  * Reads every source on its own clock. A request never calls in here for new data: it reads what the last attempt left.
- * Per source: one flight at a time, a timeout, backoff with a cap, and the last good data kept beside an error.
+ * Per source: one flight at a time, a timeout, backoff with a cap, and the last good data kept beside an error. Sources
+ * whose request and clock are the same are one group: one timer, one question upstream, each with its own answer.
  */
 import {
   dataSchemas,
@@ -16,7 +17,7 @@ import {
   type SourceConfig,
   type SourceDefinition,
 } from 'basalt-ui-startpage/core'
-import { readSource, type SourceRead } from 'basalt-ui-startpage/node'
+import { readTogether, type SourceAnswer, type SourceRead } from 'basalt-ui-startpage/node'
 import type { History } from './history.ts'
 import type { Schedule } from './schedule.ts'
 
@@ -69,13 +70,25 @@ type Entry = {
   at: string | null
   error: string | null
   failures: number
-  flying: boolean
   dropped: boolean
   published: string | undefined
-  /** Ends the flight that is out. */
-  abort: (() => void) | undefined
-  cancelNext: (() => void) | undefined
+  group: Group | undefined
+  /** The flight that is out for this source. */
+  flight: Flight | undefined
   cancelStale: (() => void) | undefined
+}
+
+/** Sources that are read together. */
+type Group = {
+  readonly key: string
+  readonly members: Set<Entry>
+  flying: boolean
+  cancelNext: (() => void) | undefined
+}
+
+type Flight = {
+  readonly entries: readonly Entry[]
+  readonly abort: () => void
 }
 
 /** The same value whatever order its keys were written in. */
@@ -122,6 +135,7 @@ function dated(entry: Entry, items: readonly ShapeItem[], now: Date): readonly S
 
 export function createCollector(deps: CollectorDeps) {
   const entries = new Map<string, Entry>()
+  const groups = new Map<string, Group>()
   let running = false
 
   /**
@@ -169,11 +183,12 @@ export function createCollector(deps: CollectorDeps) {
     if (left > 0) entry.cancelStale = deps.schedule(() => publish(entry), left)
   }
 
-  function next(entry: Entry, ms: number): void {
-    entry.cancelNext?.()
-    entry.cancelNext = undefined
-    if (!running || entry.dropped) return
-    entry.cancelNext = deps.schedule(() => void attempt(entry), ms)
+  /** A group that is gone gets no timer. */
+  function next(group: Group, ms: number): void {
+    group.cancelNext?.()
+    group.cancelNext = undefined
+    if (!running || groups.get(group.key) !== group) return
+    group.cancelNext = deps.schedule(() => void attempt(group), ms)
   }
 
   function delayAfter({ timing: { every }, failures }: Entry): number {
@@ -181,32 +196,18 @@ export function createCollector(deps: CollectorDeps) {
     return Math.min(every * 2 ** failures, Math.max(every, BACKOFF_CAP_MS))
   }
 
-  async function attempt(entry: Entry): Promise<void> {
-    if (entry.flying || entry.dropped || !running) return
-    entry.flying = true
-    let flight: Promise<unknown> | undefined
+  /** Takes what the flight brought to one source. */
+  async function land(entry: Entry, answer: SourceAnswer): Promise<void> {
     try {
-      const { definition, config, shape, connection, timing } = entry
-      const read = readSource({
-        definition,
-        config,
-        shape,
-        connection,
-        http: deps.http,
-        now: deps.now(),
-        timeout: timing.timeout,
-        schedule: deps.schedule,
-      })
-      flight = read.flight
-      entry.abort = read.abort
-      const items = await read.items
+      const items = await answer.items
+      if (entry.dropped) return
       entry.data = dated(entry, items, deps.now())
       entry.at = deps.now().toISOString()
       if (!entry.filtered) {
         deps.history.record(historyKey(entry), entry.shape, entry.data, deps.now())
       }
       // Part of the answer is missing: said beside what came, and asked again on the usual clock.
-      entry.error = read.missing()?.slice(0, ERROR_MAX) ?? null
+      entry.error = answer.missing()?.slice(0, ERROR_MAX) ?? null
       entry.failures = 0
       watchAge(entry)
     } catch (error) {
@@ -219,29 +220,99 @@ export function createCollector(deps: CollectorDeps) {
     // Also after a failure: a day without an answer moves into the strip.
     if (!entry.dropped) show(entry)
     publish(entry)
-    // One flight: a source that does not heed its signal is not asked again until it has ended.
-    await Promise.allSettled([flight])
-    entry.flying = false
-    next(entry, delayAfter(entry))
   }
 
-  function halt(entry: Entry): void {
-    entry.cancelNext?.()
-    entry.cancelStale?.()
-    entry.abort?.()
+  async function attempt(group: Group): Promise<void> {
+    // A source that just moved here may still be out with its old group; that flight's end schedules this one.
+    const batch = [...group.members].filter((entry) => entry.flight === undefined)
+    const [first] = batch
+    if (group.flying || first === undefined || !running) return
+    group.flying = true
+    let ended: Promise<unknown> | undefined
+    try {
+      // The group's key holds the connection and the clock, so the first speaks for all.
+      const { connection, timing } = first
+      const { answers, flight, abort } = readTogether(
+        {
+          connection,
+          http: deps.http,
+          now: deps.now(),
+          timeout: timing.timeout,
+          schedule: deps.schedule,
+        },
+        batch,
+      )
+      ended = flight
+      for (const entry of batch) entry.flight = { entries: batch, abort }
+      await Promise.all(batch.map((entry, index) => land(entry, answers[index] as SourceAnswer)))
+    } finally {
+      // One flight: a source that does not heed its signal is not asked again until it has ended.
+      await Promise.allSettled([ended])
+      group.flying = false
+      for (const entry of batch) entry.flight = undefined
+      for (const each of new Set([group, ...batch.map((entry) => entry.group)])) {
+        if (each !== undefined && !each.flying) next(each, dueIn(each, batch))
+      }
+    }
+  }
+
+  /** How long until a group is read: as soon as the first of its sources is due. */
+  function dueIn({ members }: Group, justRead: readonly Entry[] = []): number {
+    return Math.min(
+      ...[...members].map((entry) =>
+        justRead.includes(entry) ? delayAfter(entry) : firstDelay(entry),
+      ),
+    )
+  }
+
+  /** The first read: at once, unless what was restored is younger than one interval. */
+  function firstDelay({ at, error, timing: { every } }: Entry): number {
+    if (error !== null) return 0
+    const age = at === null ? Infinity : deps.now().getTime() - Date.parse(at)
+    return Math.min(every, Math.max(0, every - age))
+  }
+
+  /** What two sources must have in common to share a flight; a type that names no request shares with none. */
+  function groupKey({ id, config, definition, connection, timing }: Entry): string {
+    const settings = parseSettings(config, definition)
+    if (definition.requestOf === undefined || !settings.success) return stable(['alone', id])
+    const request = definition.requestOf(settings.data)
+    return stable([config.type, connection ?? null, request, timing.every, timing.timeout])
+  }
+
+  function leave(entry: Entry): void {
+    const { group } = entry
+    if (group === undefined) return
+    entry.group = undefined
+    group.members.delete(entry)
+    if (group.members.size > 0) return
+    group.cancelNext?.()
+    groups.delete(group.key)
+  }
+
+  /** Puts the source into the group its request and clock name; the group it is new to is returned. */
+  function join(entry: Entry): Group | undefined {
+    const key = groupKey(entry)
+    if (entry.group?.key === key) return undefined
+    leave(entry)
+    const group = groups.get(key) ?? {
+      key,
+      members: new Set<Entry>(),
+      flying: false,
+      cancelNext: undefined,
+    }
+    groups.set(key, group)
+    group.members.add(entry)
+    entry.group = group
+    return group
   }
 
   function drop(entry: Entry): void {
     entry.dropped = true
-    halt(entry)
-  }
-
-  /** The first read: at once, unless what was restored is younger than one interval. */
-  function begin(entry: Entry): void {
-    watchAge(entry)
-    const age = entry.at === null ? Infinity : deps.now().getTime() - Date.parse(entry.at)
-    const { every } = entry.timing
-    next(entry, entry.error === null ? Math.min(every, Math.max(0, every - age)) : 0)
+    entry.cancelStale?.()
+    leave(entry)
+    // A flight nobody waits for any more is ended.
+    if (entry.flight?.entries.every((other) => other.dropped)) entry.flight.abort()
   }
 
   function create(
@@ -269,11 +340,10 @@ export function createCollector(deps: CollectorDeps) {
       at: null,
       error: null,
       failures: 0,
-      flying: false,
       dropped: false,
       published: undefined,
-      abort: undefined,
-      cancelNext: undefined,
+      group: undefined,
+      flight: undefined,
       cancelStale: undefined,
     }
     const saved = deps.restored.get(id)
@@ -294,6 +364,8 @@ export function createCollector(deps: CollectorDeps) {
       { connections }: Connections,
       points: ReadonlyMap<string, number>,
     ): void {
+      // The groups with a source that is new to them or has a new clock or secret.
+      const due = new Set<Group>()
       for (const [id, entry] of entries) {
         if (Object.hasOwn(sources, id)) continue
         drop(entry)
@@ -315,6 +387,8 @@ export function createCollector(deps: CollectorDeps) {
           const redrawn = wanted !== before.points
           before.points = wanted
           if (redrawn) show(before)
+          const joined = join(before)
+          if (joined !== undefined) due.add(joined)
           if (!moved) {
             if (redrawn) publish(before)
             continue
@@ -322,7 +396,7 @@ export function createCollector(deps: CollectorDeps) {
           before.failures = 0
           publish(before)
           watchAge(before)
-          if (!before.flying) begin(before)
+          if (before.group !== undefined) due.add(before.group)
           continue
         }
         if (before !== undefined) drop(before)
@@ -331,17 +405,26 @@ export function createCollector(deps: CollectorDeps) {
         entry.points = points.get(id) ?? 0
         show(entry)
         publish(entry)
-        begin(entry)
+        watchAge(entry)
+        const joined = join(entry)
+        if (joined !== undefined) due.add(joined)
       }
+      // A group that is flying is scheduled when its flight ends.
+      for (const group of due) if (!group.flying) next(group, dueIn(group))
     },
     start(): void {
       if (running) return
       running = true
-      for (const entry of entries.values()) begin(entry)
+      for (const entry of entries.values()) watchAge(entry)
+      for (const group of groups.values()) next(group, dueIn(group))
     },
     stop(): void {
       running = false
-      for (const entry of entries.values()) halt(entry)
+      for (const group of groups.values()) group.cancelNext?.()
+      for (const entry of entries.values()) {
+        entry.cancelStale?.()
+        entry.flight?.abort()
+      }
     },
     /** Every source as it is now. */
     envelopes(): Record<string, Envelope> {

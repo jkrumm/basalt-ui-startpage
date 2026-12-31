@@ -95,6 +95,7 @@ test('fetch gets typed settings and the signal of the runtime', async () => {
     signal: AbortSignal.timeout(1000),
     timeoutMs: 1000,
     partial: () => {},
+    shared: (ask) => ask(),
     http: () => Promise.resolve(new Response('', { status: 204 })),
     now: new Date(0),
     settings: { path: '/v1' },

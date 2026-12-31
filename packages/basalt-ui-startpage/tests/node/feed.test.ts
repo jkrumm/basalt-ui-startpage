@@ -76,6 +76,7 @@ function reader(replies: Record<string, Reply>) {
         missing = message
       },
       http,
+      shared: (ask) => ask(),
       now: new Date(),
       settings: parsed.data as Parameters<typeof source.fetch>[0]['settings'],
       shape: 'list',
