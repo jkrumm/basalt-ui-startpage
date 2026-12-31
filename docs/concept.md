@@ -206,14 +206,15 @@ without root on a read-only file system with two mounts, `/config` (read only) a
 One static client, built once: the server serves it, the browser extension packs it, the public demo feeds it invented data.
 
 1. `paint.js`, small and without React, puts the last rendered page from local storage on the screen.
-2. React takes over with the last snapshot from the same store.
+2. After that frame, React takes over with the last snapshot from the same store. `paint.js` loads it: the build leaves
+   the client's entry as a preload, since a script tag ran React before the first frame.
 3. The client fetches `/api/snapshot`, then listens to events. A value changes in place; nothing moves.
 
 Goal on a Mac: first content under 100 ms after the tab opens, measured in a test. On a phone's cold start it is measured
 and written down, not promised. Data older than its `staleAfter` says its age. With the server away the page stays, says
 once how old it is, and links and search work. JavaScript before the first live value: at most 130 KB gzip.
 
-The client paints a new tab from the markup and data of the last page, which it stored, then turns live. The stored page names no age: ages, reset times and relative times appear once the page knows the time. Four chunks are not part of the first load: the event stream, since the snapshot brings the first live value, the small charts of figures and uptime, the weather widget and the market table, each in a box of fixed height. A service worker serves the client's own files cache first, so a new tab never waits for the server. `/api` and any address with a query string go to the network. A hidden page closes its event stream, because over plain HTTP a browser allows six connections per origin. To keep the first load small, the client checks only a snapshot's structure, and the full schemas stay on the server. The build fails when first-load JavaScript exceeds 130 KB gzip. `make browser`, separate from `make check`, checks paint time in a real Chrome and that nothing moves. It judges the second fastest of ten loads against 90 ms: a loaded host stretches loads and never shortens one.
+The client paints a new tab from the markup and data of the last page, which it stored, then turns live. The stored page names no age: ages, reset times and relative times appear once the page knows the time. Four chunks are not part of the first load: the event stream, since the snapshot brings the first live value, the small charts of figures and uptime, the weather widget and the market table, each in a box of fixed height. A service worker serves the client's own files cache first, so a new tab never waits for the server. `/api` and any address with a query string go to the network. A hidden page closes its event stream, because over plain HTTP a browser allows six connections per origin. To keep the first load small, the client checks only a snapshot's structure, and the full schemas stay on the server. The build fails when first-load JavaScript exceeds 130 KB gzip. `make browser`, separate from `make check`, checks paint time in a real Chrome and that nothing moves. It judges the second fastest of ten loads against 90 ms: a loaded host stretches loads and never shortens one. A bar on the second fastest load tells a slow client from a busy host only while the first frame waits for no React: with it, an unchanged client measured 96 to 128 ms on a loaded mini, without it 80 to 84.
 
 ## The market table
 

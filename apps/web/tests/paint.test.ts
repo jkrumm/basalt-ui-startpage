@@ -9,6 +9,7 @@ async function painted(entry: string | null, run: string, hash = ''): Promise<st
   Object.assign(globalThis, {
     document: {
       getElementById: () => root,
+      querySelector: () => null,
       addEventListener: (type: string) => (listens ||= type === 'keydown'),
     },
     window: {

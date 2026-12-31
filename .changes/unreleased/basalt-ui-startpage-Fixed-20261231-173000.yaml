@@ -1,0 +1,4 @@
+project: basalt-ui-startpage
+kind: Fixed
+body: A new tab now shows the last page before the app runs, so it appears sooner, especially on a busy machine.
+time: 2026-12-31T17:30:00Z
