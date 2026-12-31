@@ -112,7 +112,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Heatmap` (`basalt-ui/charts`): two ordered categories cross (weekday by hour, service by day) and the cell value is the answer
 - `IntervalTrack` (`basalt-ui/charts`): spans or dated points sit on rows over time: a calendar week by the hour, the steps of a run, outages by day, shifts by person, items that wait for a date (no `getEnd`, no value)
 - `Lines` (`basalt-ui/charts`): a metric over time or an ordered axis reads as one or more lines
-- `MiniBars` (`basalt-ui/charts`): a card, a table row or a strip shows a state or a count per item: runs, hosts, days
+- `MiniBars` (`basalt-ui/charts`): a card, a table row or a strip shows a state or a count per item: runs, hosts, days; rows of counts under a chart's hours
 - `RangeNavigator` (`basalt-ui/charts`): a series spans far more time than one plot can show (years of daily data) and the reader picks the window
 - `Sankey` (`basalt-ui/charts`): a total flows through stages into many groups and the sizes of the flows, not their order, are the answer
 - `Scatter` (`basalt-ui/charts`): two measures of the same things are compared, and which thing is which matters
@@ -161,7 +161,14 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Message` (`basalt-ui/ai`): one turn of a chat thread, the person's or the assistant's
 - `MessageActions` (`basalt-ui/ai`): the copy, regenerate, feedback and edit buttons of a message the app draws itself
 - `ModelPicker` (`basalt-ui/ai`): a person picks the model, or several to compare, that answers a prompt; it sits in the Composer's footer through `model`
+- `QuestionCard` (`basalt-ui/ai`): a model or an agent asks the person to choose, and can propose one answer
 - `ReasoningTrace` (`basalt-ui/ai`): the reasoning and tool calls behind a model reply, from another runtime than partView reads
+
+## Show, select, drag, zoom and browse photos
+
+- `PhotoGrid` (`basalt-ui/photos`): people look through, select, drag and open many photos of mixed shapes
+- `PhotoStage` (`basalt-ui/photos`): a page shows large photos one after another, or a few to choose between: culling, review, an editor
+- `PhotoStrip` (`basalt-ui/photos`): a viewer shows one photo and offers the rest of a long set underneath it
 
 ## Check the shipped surface in a test
 
@@ -173,9 +180,11 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/alert` (`Alert`): the page must say something about its own state next to the content it concerns: a failed sync, a warning
 - `basalt-ui/ui/avatar` (`Avatar`): a person or a company needs a face in a table cell, a record header, a row or a card: round for a person, a rounded square for an object
 - `basalt-ui/ui/badge` (`Badge`, `CountBadge`, `DeltaBadge`): a state, a count or a change needs a small chip beside a label: `Badge` for a word, `CountBadge` for a number, `DeltaBadge` for a change against a period
+- `basalt-ui/ui/belt` (`Belt`): items move through a fixed order of steps and the reader asks how many stand where, and which
 - `basalt-ui/ui/button` (`Button`, `Pressable`): an action the user takes: save, delete, open
 - `basalt-ui/ui/calendar` (`Calendar`): a month is shown inline: a mini month beside a schedule, or a page's day picker with no field
 - `basalt-ui/ui/card` (`Card`, `IconTile`, `Inset`): a group of content needs a surface of its own in a hand-built layout
+- `basalt-ui/ui/change-mark` (`ChangeMark`): one change (a ticket, a task, a run) appears in several parts of a page and the reader should follow it
 - `basalt-ui/ui/checkbox` (`Checkbox`): a yes or no the user sets, or several independent choices in a `CheckboxGroup`
 - `basalt-ui/ui/checkbox-matrix` (`CheckboxMatrix`): a permission or notification grid, where rows and columns are known and each cell is a yes or no
 - `basalt-ui/ui/choice-card` (`ChoiceCard`): a choice carries a description, a price or a picture and the options sit side by side
@@ -204,7 +213,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/one-time-code` (`OneTimeCode`): a short code the user receives and types: a sign-in or verification code, a PIN
 - `basalt-ui/ui/password-input` (`PasswordInput`): a password to sign in with or to set
 - `basalt-ui/ui/photo` (`Photo`): a picture comes from a URL that may be missing or fail: a cover, a poster, a course card, a journal entry
-- `basalt-ui/ui/popover` (`Popover`): a panel of any content hangs off one trigger and is not a decision (a filter pill, a rich hover card, a small form)
+- `basalt-ui/ui/popover` (`Popover`): a panel of any content hangs off one trigger, is not a decision and the reader travels into it (a filter pill, a rich hover panel, a small form)
 - `basalt-ui/ui/progress` (`Progress`, `Ring`): a task has a measure (an upload, an import) or is running with an unknown end (`value={null}`)
 - `basalt-ui/ui/quick-picks` (`QuickPicks`): a field has a few common values worth one click: dates, durations, amounts
 - `basalt-ui/ui/radio-group` (`Radio`): one value of a few (up to about five) that the user should see all at once
@@ -220,6 +229,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/smart-input` (`SmartInput`): one line the app parses as it is typed (a quick add with a list, a priority and a date) and the recognised words should read differently inside the field
 - `basalt-ui/ui/sortable-list` (`SortableList`): the user sets an order by hand: a settings list, the order of tabs or columns
 - `basalt-ui/ui/status` (`Status`, `Swatch`): one entity has a verdict word with a dot (Healthy, Degraded) in a row or a header
+- `basalt-ui/ui/suggest-input` (`SuggestInput`): a search or launcher field suggests rows the app filters itself and free text is a valid answer
 - `basalt-ui/ui/swatch-picker` (`SwatchPicker`): the user tags a record with one color of the palette: a stage, a label, a calendar
 - `basalt-ui/ui/switch` (`Switch`): a setting turns on or off and takes effect at once
 - `basalt-ui/ui/table` (`StaticTable`, `Table`): the rows are static and need no sort, filter, paging or selection: a short list, a spec sheet, a receipt

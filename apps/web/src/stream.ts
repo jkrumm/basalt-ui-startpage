@@ -11,36 +11,7 @@ import { snapshotQuery } from './queries/snapshot.ts'
 
 type Frame = { event: string; id?: string; data: SnapshotEvent }
 
-// The channel closes a stream nobody listens to on a timer of this length. A page that is navigated
-// away is frozen in the back/forward cache, where no timer runs, and would keep its connection: these
-// timers are kept so `followVisibility` can run them at once. Filed on basalt-ui.
-const CLOSE_MS = 1_000
-const closing = new Map<ReturnType<typeof setTimeout>, () => void>()
-
-function closeNow(): void {
-  for (const [timer, close] of closing) {
-    clearTimeout(timer)
-    close()
-  }
-  closing.clear()
-}
-
 const channel = createChannel<Frame>({
-  scheduler: {
-    now: () => Date.now(),
-    set(run, ms) {
-      const timer = setTimeout(() => {
-        closing.delete(timer)
-        run()
-      }, ms)
-      if (ms === CLOSE_MS) closing.set(timer, run)
-      return timer
-    },
-    clear(timer) {
-      clearTimeout(timer as ReturnType<typeof setTimeout>)
-      closing.delete(timer as ReturnType<typeof setTimeout>)
-    },
-  },
   url: '/api/events',
   resume: 'header',
   schema: {
@@ -102,7 +73,6 @@ export function followVisibility(onShown: (at: number) => void): () => void {
     hidden = true
     stop?.()
     stop = undefined
-    closeNow()
   }
   document.addEventListener('visibilitychange', follow)
   follow()

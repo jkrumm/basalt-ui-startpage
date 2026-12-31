@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.9",
-    "basalt-ui": "3.73.0",
+    "basalt-ui": "3.90.0",
     "basalt-ui-startpage": "workspace:*",
     "lucide-react": "1.95.0",
     "react": "19.3.1",

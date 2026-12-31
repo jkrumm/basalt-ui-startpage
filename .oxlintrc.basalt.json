@@ -39,6 +39,7 @@
         "Avatar": "div",
         "AvatarStack": "div",
         "Badge": "div",
+        "Belt": "div",
         "Button": "button",
         "ButtonGroup": "div",
         "Calendar": "div",
@@ -46,6 +47,7 @@
         "CardBand": "div",
         "CardLink": "div",
         "CardPhase": "div",
+        "ChangeMark": "button",
         "Checkbox": "Checkbox",
         "CheckboxGroup": "div",
         "CheckboxMatrix": "div",
@@ -144,6 +146,7 @@
         "Spinner": "div",
         "StaticTable": "div",
         "Status": "div",
+        "SuggestInput": "div",
         "Swatch": "div",
         "SwatchButton": "button",
         "SwatchPicker": "div",
@@ -402,6 +405,7 @@
               "rounded-chip",
               "rounded-ctrl",
               "rounded-inset",
+              "scroll-more",
               "scroll-stagger",
               "shadow-card",
               "site-band",
@@ -538,6 +542,19 @@
                 "message": "DeltaBadge owns its height and display: eject it (basalt-ui eject badge) to change them."
               },
               {
+                "pattern": "^Belt$",
+                "allow": [
+                  "layout"
+                ],
+                "deny": [
+                  "h-*",
+                  "min-h-*",
+                  "size-*",
+                  "display"
+                ],
+                "message": "Belt owns its height and display: eject it (basalt-ui eject belt) to change them."
+              },
+              {
                 "pattern": "^Button$",
                 "allow": [
                   "layout"
@@ -590,6 +607,19 @@
                   "display"
                 ],
                 "message": "Card owns its height and display: pass fill={false} to keep its content height, or eject it (basalt-ui eject card)."
+              },
+              {
+                "pattern": "^ChangeMark$",
+                "allow": [
+                  "layout"
+                ],
+                "deny": [
+                  "h-*",
+                  "min-h-*",
+                  "size-*",
+                  "display"
+                ],
+                "message": "ChangeMark owns its height and display: eject it (basalt-ui eject change-mark) to change them."
               },
               {
                 "pattern": "^CheckboxMatrix$",
@@ -1355,7 +1385,7 @@
                   "size-*",
                   "display"
                 ],
-                "message": "Status owns its height and display: eject it (basalt-ui eject status) to change them."
+                "message": "Status owns its height and display: use size (md, sm), or eject it (basalt-ui eject status)."
               },
               {
                 "pattern": "^Swatch$",
@@ -1382,6 +1412,19 @@
                   "display"
                 ],
                 "message": "SwatchButton owns its height and display: eject it (basalt-ui eject status) to change them."
+              },
+              {
+                "pattern": "^SuggestInput$",
+                "allow": [
+                  "layout"
+                ],
+                "deny": [
+                  "h-*",
+                  "min-h-*",
+                  "size-*",
+                  "display"
+                ],
+                "message": "SuggestInput owns its height and display: eject it (basalt-ui eject suggest-input) to change them."
               },
               {
                 "pattern": "^SwatchPicker$",

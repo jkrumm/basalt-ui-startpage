@@ -1,7 +1,6 @@
 /**
  * The head of a card, one line of 32 px: title, facts and a mark side by side, built from the parts basalt-ui's card docs allow in place of
- * `CardBand`. `CardBand` brings the card menu and the info popover with it, which no widget here has and which alone
- * would put the page over its first-load budget (docs/concept.md, Painting).
+ * `CardBand`. `CardBand` takes its title as a string, and the title here is a link.
  */
 import { cn } from 'basalt-ui'
 import { Heading } from 'basalt-ui/page'

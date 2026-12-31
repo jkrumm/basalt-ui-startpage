@@ -29,8 +29,7 @@ build and reads the seed.
 `make image` builds the Docker image and runs it through `compose.yaml` (`docs/install.md`); it needs Docker, which
 `image.yml` has in CI. Run it after a change of the image, or of how the server starts.
 Widgets are shot from `apps/web/gallery.html` (every widget from the seed, `?state=loading|stale|error|empty`): in `apps/web`,
-`bun run gallery`, then `basalt-ui shot "/gallery.html" --dist dist-gallery --out .basalt/shots/<round>`. That server gives the icon
-files no type, so their marks stay blank unless the round takes `--api /api/icons=` a server answering them as SVG.
+`bun run gallery`, then `basalt-ui shot "/gallery.html" --dist dist-gallery --out .basalt/shots/<round>`.
 
 ## Deploy
 
@@ -60,7 +59,7 @@ directory gets its row there and here.
 
 A test sits in a workspace's `tests/`, never beside its source.
 
-<!-- basalt:begin 3.73.0 -->
+<!-- basalt:begin 3.90.0 -->
 
 ## basalt-ui (managed — do not hand-edit)
 

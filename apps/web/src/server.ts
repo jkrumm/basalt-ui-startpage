@@ -54,9 +54,8 @@ export function connect(): boolean {
   }
   connected = known.server
   setServerOrigin(known.server)
-  // The snapshot, the event stream and the paint timing are all relative requests of this client. The stream is
-  // basalt-ui's channel, which takes no credentials option (filed on basalt-ui, issue_12911), so all of them are sent
-  // on from here.
+  // The snapshot, the event stream and the paint timing are all relative requests of this client, so one wrapper sends
+  // all of them on, the stream too: it needs no address or `credentials` of its own.
   const send = window.fetch.bind(window)
   window.fetch = ((input: RequestInfo | URL, init?: RequestInit) =>
     typeof input === 'string' && input.startsWith('/api/')

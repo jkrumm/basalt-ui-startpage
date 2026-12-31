@@ -153,7 +153,10 @@
         "ToolbarSeparator": "div",
         "Tooltip": "div",
         "Tree": "div",
-        "VirtualList": "div"
+        "VirtualList": "div",
+        "Belt": "div",
+        "ChangeMark": "button",
+        "SuggestInput": "div"
       }
     }
   }
