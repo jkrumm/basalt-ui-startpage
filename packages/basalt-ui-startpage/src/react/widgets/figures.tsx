@@ -1,4 +1,4 @@
-import { useFormat } from 'basalt-ui'
+import { cn, useFormat } from 'basalt-ui'
 import { DeltaBadge } from 'basalt-ui/ui/badge'
 import type { ReactElement } from 'react'
 import type { StatItem } from '../../core/shapes.ts'
@@ -19,6 +19,13 @@ export function FiguresWidget({
   ...frame
 }: FiguresProps): ReactElement {
   const f = useFormat()
+  const given = frame.envelope?.data ?? []
+  const changes = given.some((item) => item.trend !== undefined)
+  // Prices need more room than counts: their rows stand two abreast only on a wide card.
+  const long = given.some(
+    ({ value, unit = '', trend = 0 }) =>
+      f.number(value).length + unit.length > 7 || f.number(trend).length > 3,
+  )
 
   const figure = (item: StatItem | undefined, loading: boolean) => {
     if (item === undefined) {
@@ -48,12 +55,14 @@ export function FiguresWidget({
             <span className="text-xs text-muted-foreground">{item.unit}</span>
           )}
         </span>
-        <span className="flex w-13 shrink-0">
-          {item.trend !== undefined && (
-            <DeltaBadge polarity="neutral" value={`${sign}${f.number(item.trend)}`} />
-          )}
-        </span>
-        <span data-startpage="line" className="h-5 w-20 shrink-0">
+        {changes && (
+          <span className={cn('flex shrink-0', long ? 'w-24' : 'w-13')}>
+            {item.trend !== undefined && (
+              <DeltaBadge polarity="neutral" value={`${sign}${f.number(item.trend)}`} />
+            )}
+          </span>
+        )}
+        <span data-startpage="line" className={cn('h-5 shrink-0', long ? 'w-9' : 'w-20')}>
           {item.series !== undefined && item.series.length > 1 && (
             <Sparkline
               height={20}
@@ -70,7 +79,11 @@ export function FiguresWidget({
   return (
     <Frame {...frame} expected={expected} period={period} emptyText="The source gave no figures">
       {(items, loading) => (
-        <ul aria-label={frame.title} data-startpage="figures" className="grid gap-x-4 gap-y-1.5">
+        <ul
+          aria-label={frame.title}
+          data-startpage={long ? 'long-figures' : 'figures'}
+          className="grid gap-x-4 gap-y-1.5"
+        >
           {items.map((item, index) => (
             <li key={item?.id ?? index} className="flex h-8 min-w-0 items-center gap-2">
               {figure(item, loading)}

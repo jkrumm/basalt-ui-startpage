@@ -69,17 +69,20 @@ export function FeedWidget({ limit, picture, ...props }: FeedProps): ReactElemen
           // The whole entry is the target, its source and age included.
           <PageLink
             href={item.link ?? ''}
-            className="min-w-0 flex-1 truncate text-sm leading-6 after:absolute after:inset-0 "
+            className="min-w-0 flex-auto truncate text-sm leading-6 after:absolute after:inset-0"
           >
             {item.label}
           </PageLink>
         )}
-        <span className="flex h-4 max-w-1/2 shrink-0 gap-2 text-xs text-muted-foreground @max-regular/page:max-w-full">
+        <span
+          data-startpage="source"
+          className="flex h-4 max-w-1/2 min-w-32 shrink-0 justify-end gap-2 text-xs text-muted-foreground @max-regular/page:max-w-full @max-regular/page:justify-start"
+        >
           {item === undefined ? (
             <Hold loading={loading} className="w-24" />
           ) : (
             <>
-              <span className="truncate">{item.detail}</span>
+              <span className="min-w-0 truncate">{item.detail}</span>
               {item.at !== undefined && props.now !== 0 && (
                 <span className="w-14 shrink-0 text-right tabular-nums @max-regular/page:w-auto">
                   {f.relative(Date.parse(item.at), frame.now, { style: 'compact' })}

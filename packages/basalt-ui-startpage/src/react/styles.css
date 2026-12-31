@@ -13,23 +13,38 @@
   );
 }
 
-/* Two figures side by side need 32 rem; their lines give way first. */
+/* Two figures side by side need 32 rem, two long ones 56 rem; their lines give way first. */
 @container (width >= 32rem) {
   [data-startpage='figures'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  [data-startpage='line'] {
+  [data-startpage='figures'] [data-startpage='line'] {
     width: calc(var(--basalt-space) * 9);
+  }
+  [data-startpage='long-figures'] [data-startpage='line'] {
+    width: calc(var(--basalt-space) * 32);
   }
 }
 @container (width >= 36rem) {
-  [data-startpage='line'] {
+  [data-startpage='figures'] [data-startpage='line'] {
     width: calc(var(--basalt-space) * 14);
   }
 }
 @container (width >= 50rem) {
-  [data-startpage='line'] {
+  [data-startpage='figures'] [data-startpage='line'] {
     width: calc(var(--basalt-space) * 32);
+  }
+}
+@container (width >= 56rem) {
+  [data-startpage='long-figures'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Beside a long title the source of an entry gives way first, down to its first words. */
+@container page (width >= 30rem) {
+  [data-startpage='source'] {
+    flex-shrink: 8;
   }
 }
 

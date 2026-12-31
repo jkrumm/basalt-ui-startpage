@@ -172,6 +172,15 @@ describe('every widget', () => {
     expect(draw('error')).not.toContain('Last 24 hours')
   })
 
+  test('prices stand in one column until the card is wide, counts in two', () => {
+    const queue = envelope('queue', 'stat')
+    const draw = (given: typeof queue) =>
+      renderToStaticMarkup(<FiguresWidget title="Figures" now={now} envelope={given} />)
+    const price = { id: 'a', label: 'A', value: 50_889.57, unit: 'USD', trend: 2856.49 }
+    expect(draw(queue)).toContain('data-startpage="figures"')
+    expect(draw({ ...queue, data: [price] } as typeof queue)).toContain('"long-figures"')
+  })
+
   test('a source that never answered says why and keeps no old data', () => {
     const never = envelope('news', 'list', 'error')
     const page = text(<ListWidget title="News" now={now} envelope={never} />)

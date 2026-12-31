@@ -83,7 +83,7 @@ export function MachinesWidget({ expected = 4, ...frame }: MachinesProps): React
                 max={100}
                 sentence={`${item.label} ${name} ${text}`}
               />
-              <span className="w-7 shrink-0 text-right text-xs tabular-nums">{text}</span>
+              <span className="w-8 shrink-0 text-right text-xs tabular-nums">{text}</span>
             </span>
           )
         })}
