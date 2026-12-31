@@ -161,6 +161,19 @@ describe('a command source', () => {
     expect(await failure(read(definition, connection))).toBe('the command exited with code 3')
   })
 
+  test('a hint of the exit code says what to do', async () => {
+    const connection: Connection = {
+      type: 'command',
+      command: ['/bin/sh', '-c', 'exit 3'],
+      exitHints: { '3': 'sign in again with tool login' },
+    }
+    expect(await failure(read(definition, connection))).toBe(
+      'sign in again with tool login (exit code 3)',
+    )
+    const other: Connection = { ...connection, command: ['/bin/sh', '-c', 'exit 2'] }
+    expect(await failure(read(definition, other))).toBe('the command exited with code 2')
+  })
+
   test('a program that does not exist is named by its error code alone', async () => {
     const connection: Connection = { type: 'command', command: ['/nonexistent/private-program'] }
     const said = await failure(read(definition, connection))

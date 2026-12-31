@@ -58,6 +58,15 @@ const commandConnectionSchema = z.strictObject({
   type: z.literal('command').describe('A program the server runs'),
   command: z.array(z.string()).min(1).describe('Program and arguments; no shell reads them'),
   env: z.record(z.string(), z.string()).optional().describe('A value may be a secret by reference'),
+  exitHints: z
+    .record(
+      z.string().regex(/^[1-9][0-9]{0,2}$/, 'must be an exit code from 1 to 999'),
+      z.string().min(1).max(120),
+    )
+    .optional()
+    .describe(
+      'By exit code, what to do when the program ends with it; shown in place of the code alone',
+    ),
 })
 
 export const connectionSchema = z.discriminatedUnion('type', [

@@ -28,9 +28,15 @@ function killGroup(child: ChildProcess): void {
   }
 }
 
+/** The hint leads: a card cuts a long line at its end. */
+function failureOf(code: number, hint: string | undefined): string {
+  if (hint === undefined) return `the command exited with code ${code}`
+  return `${hint} (exit code ${code})`
+}
+
 /** The output of the program. Its stderr is dropped: it can quote the environment. */
 function runCommand(
-  { command, env = {} }: CommandConnection,
+  { command, env = {}, exitHints = {} }: CommandConnection,
   signal: AbortSignal,
 ): Promise<string> {
   const [program = '', ...args] = command
@@ -80,7 +86,7 @@ function runCommand(
     })
     child.on('close', (code, closedBy) => {
       if (code === null) return settle(new Error(`the command was stopped by ${closedBy}`))
-      if (code !== 0) return settle(new Error(`the command exited with code ${code}`))
+      if (code !== 0) return settle(new Error(failureOf(code, exitHints[String(code)])))
       settle()
     })
   })

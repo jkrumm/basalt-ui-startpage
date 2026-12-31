@@ -109,7 +109,9 @@ an argument list, no shell, defined in `connections.yaml`). Widgets with no sour
 `http` takes `path`, `query`, `method` (`GET` or `POST`), `body` and `map`; `file` takes `path` (absolute or `~/…`) and `map`,
 and reads only a file that holds an object or a list. A request over HTTP names its client `basalt-ui-startpage` unless the source names one. `command` takes `map` alone: its connection holds the program, its
 arguments and its environment, and no shell reads them; the source's `timeout` ends the command and the children in its
-process group, and a child that leaves the group keeps running; the output is 10 MB at most. A `map` gives the list of items, a key that comes out `null` is left
+process group, and a child that leaves the group keeps running; the output is 10 MB at most. A program that fails shows as its exit code, since its stderr is
+dropped; the connection's `exitHints` can say for a code what to do (a login that ran out), and that line stands
+over the last data. A `map` gives the list of items, a key that comes out `null` is left
 out, and a map that misses names the keys the answer has at that place, never a value. A filter that compares a key no
 element has is such a miss; `not_null(key, '')` compares one that is only sometimes there. The types are listed in
 `packages/basalt-ui-startpage/src/node/sources/index.ts`.
