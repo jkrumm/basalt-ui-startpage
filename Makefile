@@ -18,8 +18,9 @@ build: ## Build the web client and the demo with its gate on names. Needs make i
 extension: ## The browser extension: apps/extension/dist/unpacked and its zip. Needs make install first
 	$(call slot,extension) bun run --cwd apps/extension build
 
+# --mac: the step hosts have no Chrome.
 browser: build extension ## The painting's and the extension's acceptance in a real Chrome. Not part of check
-	$(call slot,browser) sh -c 'bun run --cwd apps/web browser && bun run --cwd apps/extension browser'
+	$(subst slot run,slot run --mac,$(call slot,browser)) sh -c 'bun run --cwd apps/web browser && bun run --cwd apps/extension browser'
 
 image: ## The Docker image through compose.yaml: build, start, token, restart, size. Needs Docker and a Chrome
 	$(call slot,image) bun run --cwd apps/web compose
