@@ -7,27 +7,6 @@
 /** The page's search field, in the painted markup as in the live page. */
 export const SEARCH_FIELD = '[data-search]'
 
-/** Keys typed while the page had no field yet, kept on the window: the painting script and the client are two bundles. */
-export type Held = Window & { startpageTyped?: string }
-
-/**
- * Gives the field the focus where the pointer is fine and nothing else has it. A phone or tablet would open its
- * keyboard over the page, so it gets none.
- */
-export function takeFocus(field: HTMLInputElement): void {
-  const active = document.activeElement
-  if (active !== null && active !== document.body) return
-  if (window.matchMedia('(pointer: fine)').matches) field.focus({ preventScroll: true })
-}
-
-/** What was typed before there was a field, once. */
-export function takeHeld(): string {
-  const held = window as Held
-  const typed = held.startpageTyped ?? ''
-  delete held.startpageTyped
-  return typed
-}
-
 /**
  * For the moment the client replaces the painted page: reads the painted field and returns what puts its text and focus
  * into the new one. Call both in one task around a synchronous render, so no key falls between them.

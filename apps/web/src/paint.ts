@@ -4,8 +4,8 @@
  * empty. It reads the entry `persisted` writes (`basalt:<key>`, `{ v, value }`), because no library
  * is loaded yet.
  */
-import { followKeys } from 'basalt-ui-startpage/follow-keys'
-import { SEARCH_FIELD, takeFocus } from 'basalt-ui-startpage/search-focus'
+import { followKeys, takeFocus } from 'basalt-ui-startpage/follow-keys'
+import { SEARCH_FIELD } from 'basalt-ui-startpage/search-focus'
 import { STORE_KEY, STORE_VERSION } from './stored.ts'
 
 function paint(): void {

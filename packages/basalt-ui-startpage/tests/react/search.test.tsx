@@ -90,15 +90,17 @@ describe('what a text leads to', () => {
 })
 
 describe('the search field', () => {
-  test('takes the focus where the pointer is fine', () => {
+  test('takes the focus where the pointer is fine', async () => {
     pointer(true)
     const { field } = open()
+    await listening()
     expect(document.activeElement).toBe(field)
   })
 
-  test('takes none where the pointer is coarse, as a phone would open its keyboard', () => {
+  test('takes none where the pointer is coarse, as a phone would open its keyboard', async () => {
     pointer(false)
     const { field } = open()
+    await listening()
     expect(document.activeElement).not.toBe(field)
   })
 
@@ -128,12 +130,22 @@ describe('the search field', () => {
     expect(document.activeElement).toBe(field)
   })
 
-  test('takes over what was typed before it was there', () => {
+  test('takes over what was typed before it was there', async () => {
     pointer(true)
     ;(window as { startpageTyped?: string }).startpageTyped = 'pho'
     const { field, rows } = open()
+    await listening()
     expect(field.value).toBe('pho')
     expect(rows()[0]).toContain('Photos')
+  })
+
+  test('keeps the order when keys reach the field before its code is there', async () => {
+    pointer(true)
+    ;(window as { startpageTyped?: string }).startpageTyped = 'g'
+    const { field, type } = open()
+    type('it')
+    await listening()
+    expect(field.value).toBe('git')
   })
 
   test('carries the painted text and focus into the field that replaces it', () => {

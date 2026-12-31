@@ -1,7 +1,6 @@
 import { Card } from 'basalt-ui/ui/card'
 import { Input } from 'basalt-ui/ui/input'
 import {
-  useCallback,
   useId,
   useEffect,
   useRef,
@@ -11,7 +10,6 @@ import {
   type RefObject,
 } from 'react'
 import { Icon } from '../icons.ts'
-import { takeFocus, takeHeld } from './search-focus.ts'
 import { suggest, type SearchEntry, type SearchSettings } from './search-model.ts'
 
 export type SearchProps = SearchSettings & {
@@ -26,20 +24,15 @@ function leave(link: string): void {
 }
 
 /**
- * The field takes typing as soon as it is there (`search-focus.ts`); `set` receives what was typed before it was.
+ * The field takes typing as soon as it is there; `set` receives what was typed before it was. The code comes after the
+ * first paint, whose bytes are bounded: until then the painting script has the page (`follow-keys.ts`).
  */
 function useTyping(input: RefObject<HTMLInputElement | null>, set: (typed: string) => void): void {
   useEffect(() => {
-    const field = input.current
-    // The stored page is rendered off screen: it takes neither the focus nor the held keys.
-    if (field === null || !field.isConnected) return
-    takeFocus(field)
-    const held = takeHeld()
-    if (held !== '') set(held)
     let release: (() => void) | undefined
     let gone = false
-    void import('./follow-keys.ts').then(({ followKeys }) => {
-      if (!gone) release = followKeys()
+    void import('./follow-keys.ts').then(({ attach }) => {
+      if (!gone) release = attach(input.current!, set)
     })
     return () => {
       gone = true
@@ -61,11 +54,8 @@ export function SearchWidget({ entries, engine, bangs, open = leave }: SearchPro
   const [shown, setShown] = useState(false)
   const [chosen, setChosen] = useState(0)
   const input = useRef<HTMLInputElement>(null)
-  const resume = useCallback((typed: string) => {
-    setText(typed)
-    setShown(true)
-  }, [])
-  useTyping(input, resume)
+  // Held text shows its results: the field has the focus, which opens the list.
+  useTyping(input, setText)
 
   const suggestions = suggest(text, entries, { engine, bangs })
   const expanded = shown && suggestions.length > 0
