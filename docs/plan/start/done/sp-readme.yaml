@@ -5,6 +5,8 @@ needs:
   - sp-image
   - sp-render
   - sp-ext
+issue: 12941
+outcome: done
 facts:
   why: |-
     An open project without this stays his alone.
