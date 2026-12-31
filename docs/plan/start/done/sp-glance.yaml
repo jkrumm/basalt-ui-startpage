@@ -1,6 +1,9 @@
 title: "The old Glance page is off, with its public address and its sign-in"
 name: "Old Glance page switched off"
 repo: homelab
+issue: 12839
+outcome: done
+closed: 2026-12-30T10:43:51.325Z
 facts:
   why: |-
     The owner (2026-12-29): "we can definitely shut down the old glance page and this cloud for the tunnel stuff and everything for that and the authorization and everything". The new page answers in the tailnet alone.
