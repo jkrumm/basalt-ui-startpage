@@ -54,16 +54,13 @@ function cellsOf(f: Format, item: QuoteItem | undefined, loading: boolean): Reac
     item === undefined ? (
       <Hold key="name" loading={loading} className="w-16" />
     ) : (
-      <span key="name" className="flex min-w-0 flex-col leading-5">
+      <span key="name" className="flex min-w-0 flex-col leading-5 whitespace-normal">
         {/* The link of the name reaches over its whole row. */}
-        <PageLink
-          href={item.link ?? ''}
-          className="truncate leading-6 after:absolute after:inset-0"
-        >
+        <PageLink href={item.link ?? ''} className="py-0.5 after:absolute after:inset-0">
           {item.label}
         </PageLink>
         {item.detail !== undefined && (
-          <span className="truncate text-xs leading-4 text-muted-foreground">{item.detail}</span>
+          <span className="text-xs leading-4 text-muted-foreground">{item.detail}</span>
         )}
       </span>
     ),

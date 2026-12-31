@@ -215,7 +215,7 @@ The client paints a new tab from the markup and data of the last page, which it 
 
 ## The market table
 
-The market table is one card with one table and one row per market. A row shows the name (with a second line where a source gives one), the last price in its currency (an index has none), a line of the closes since January, and the change over a day, a week and since January, always in percent, never in points, with the sign and colour of its direction. A row opens its link. basalt-ui's `StaticTable` draws it without sorting, filtering, paging or column menus, because `DataTable` would add about 11 KB to the first load.
+The market table is one card with one table and one row per market. A row shows the name (with a second line where a source gives one), the last price in its currency (an index has none), a line of the closes since January, and the change over a day, a week and since January, always in percent, never in points, with the sign and colour of its direction. A long name wraps at its spaces. A row opens its link. basalt-ui's `StaticTable` draws it without sorting, filtering, paging or column menus, because `DataTable` would add about 11 KB to the first load.
 
 A table can read several sources, `source` and then those of `with`, each handing on numbers, never text. A row stands where its id is first given, and later sources fill only what it lacks, so one can give prices and closes and another finished figures or a second line. The card takes the worst state of its sources and the age of the one that gets old first. A narrow card drops the line first, then the price, and always keeps the three changes.
 
