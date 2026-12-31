@@ -1,3 +1,4 @@
+import { cn } from 'basalt-ui'
 /**
  * Every widget in one state of the invented page, for screenshots: `/gallery.html?state=stale`. Built by
  * `bun run gallery` into `dist-gallery`, never part of the client.
@@ -15,6 +16,7 @@ import {
   SearchWidget,
   ListWidget,
   MachinesWidget,
+  MarketsWidget,
   UptimeWidget,
   WeatherWidget,
 } from 'basalt-ui-startpage/react'
@@ -139,6 +141,23 @@ function Gallery(): ReactElement {
       'list',
       <ListWidget key="w" title="Jobs" envelope={envelope('jobs', 'list')} now={now} limit={5} />,
     ],
+    [
+      'markets',
+      <MarketsWidget
+        key="w"
+        title="Markets"
+        envelopes={[envelope('markets', 'quote')]}
+        now={now}
+      />,
+    ],
+    // The narrow, regular and wide card, whatever the window.
+    // oxlint-disable-next-line basalt/tw-off-law -- gallery frames of fixed card widths, no basalt-ui gap
+    ...(['w-90', 'w-120', 'w-160'] as const).map((width): [string, ReactElement] => [
+      `markets-${width}`,
+      <div key="w" className={cn('max-w-full', width)}>
+        <MarketsWidget title="Markets" envelopes={[envelope('markets', 'quote')]} now={now} />
+      </div>,
+    ]),
     [
       'uptime',
       <UptimeWidget key="w" title="Uptime" envelope={envelope('apps', 'status')} now={now} />,

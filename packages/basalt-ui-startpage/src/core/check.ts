@@ -246,6 +246,12 @@ function checkWidget(
     findings.push(
       ...schemaFindings(options.error, { file: DASHBOARD_FILE, input: widget, parent: path }),
     )
+  else
+    for (const [index, source] of (definition.alsoReads?.(options.data) ?? []).entries()) {
+      const also = checkWidgetSource({ ...widget, source }, definition, path, dashboard, registry)
+      // The finding names the entry of the list, not the key `source`.
+      findings.push(...also.map((found) => ({ ...found, path: [...path, 'with', index] })))
+    }
   return findings
 }
 

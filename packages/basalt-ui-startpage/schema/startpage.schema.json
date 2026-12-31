@@ -54,7 +54,8 @@
                   "meter",
                   "stat",
                   "list",
-                  "weather"
+                  "weather",
+                  "quote"
                 ]
               }
             },
@@ -236,6 +237,31 @@
                                   "default": false,
                                   "description": "Draw the picture of an entry",
                                   "type": "boolean"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "type": {
+                                  "const": "markets"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "with": {
+                                  "default": [],
+                                  "description": "Further sources whose rows stand in the same table: a row with the id of one already there fills in what that one lacks",
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
                                 }
                               }
                             }

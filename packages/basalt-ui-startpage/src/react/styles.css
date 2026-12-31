@@ -72,6 +72,31 @@ stop[data-weather] {
   background-color: var(--basalt-weather-rain, currentColor);
 }
 
+/* A market table: the name takes what the figures leave, and a row is as high as a name with a second line. */
+[data-startpage='markets'] tbody tr {
+  position: relative;
+  height: calc(var(--basalt-space) * 10);
+}
+/* The line is drawn over the row's link: a press on it reaches the link. */
+[data-startpage='markets'] td:nth-child(3) * {
+  pointer-events: none;
+}
+[data-startpage='markets'] td:first-child {
+  width: 100%;
+  max-width: 0;
+}
+/* A narrow card loses the line first, then the price; the three changes stay. */
+@container (width < 30rem) {
+  [data-startpage='markets'] :is(th, td):nth-child(3) {
+    display: none;
+  }
+}
+@container (width < 26rem) {
+  [data-startpage='markets'] :is(th, td):nth-child(2) {
+    display: none;
+  }
+}
+
 /* As many tiles as fit; 156 px holds a state, a response time and an uptime in one line. */
 [data-startpage='apps'] {
   grid-template-columns: repeat(auto-fill, minmax(calc(var(--basalt-space) * 39), 1fr));

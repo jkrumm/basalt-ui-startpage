@@ -19,6 +19,7 @@ import { FeedWidget, picturePath } from './widgets/feed.tsx'
 import { FiguresWidget } from './widgets/figures.tsx'
 import { LimitsWidget } from './widgets/limits.tsx'
 import { LinksWidget, type LinkItem } from './widgets/links.tsx'
+import { MarketsWidget } from './widgets/markets-slot.tsx'
 import { ListWidget } from './widgets/list.tsx'
 import { MachinesWidget } from './widgets/machines.tsx'
 import type { SearchEntry } from './widgets/search-model.ts'
@@ -142,6 +143,16 @@ function Widget({
           now={now}
           envelope={envelopeOf(widget, sources, 'weather')}
           source={source}
+        />
+      )
+    case 'markets':
+      return (
+        <MarketsWidget
+          {...head}
+          now={now}
+          envelopes={[source, ...(options['with'] as readonly string[])].map((id) =>
+            envelopeOf({ ...widget, source: id }, sources, 'quote'),
+          )}
         />
       )
     case 'links':

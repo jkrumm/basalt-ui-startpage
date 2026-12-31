@@ -112,6 +112,19 @@ const CASES: Record<
   ],
   'shape-mismatch': [
     [
+      'a further source of a market table does not fit',
+      (d) => {
+        d.sources['markets'] = { ...d.sources['jobs']!, shape: 'quote' }
+        d.pages[0]!.sections[1]!.widgets.push({
+          id: 'markets',
+          type: 'markets',
+          source: 'markets',
+          with: ['jobs'],
+        })
+      },
+      ['pages', 0, 'sections', 1, 'widgets', 1, 'with', 0],
+    ],
+    [
       'the widget does not accept it',
       (d) => (d.pages[0]!.sections[0]!.widgets[0]!.source = 'jobs'),
       [...firstWidget, 'source'],

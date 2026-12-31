@@ -100,6 +100,7 @@ checker refuses a pair that does not fit.
 | `stat` | id, label, value, unit, trend, link, series | figures |
 | `list` | id, label, value, state, detail, link, at, image | list, feed |
 | `weather` | id, label, zone, units, credit, here, now, hours (48), days (8) | weather |
+| `quote` | id, label, detail, link, price, currency, day, week, year (percent since January), series (400 closes) | markets |
 
 Source types: `http` (JSON, mapped with JMESPath), `file`, `feed` (RSS and Atom), `probe`, `uptime-kuma`,
 `prometheus`, `clickhouse` (OpenTelemetry tables), `open-meteo` and `command` (off unless the server starts with `--allow-commands`;
@@ -151,7 +152,7 @@ full public address that needs no connection. A redirect counts as an answer.
 `series` is a short run of past values, there only when a widget draws it: `uptime` always, `figures` with `series: true`.
 `limits` draws the meters of one `group`, such as the windows of a subscription, as one block under its mark and name.
 `apps` takes `pinned`, the ids a phone shows first, followed by whatever is off; the rest is behind one press. It draws
-`latency` and `uptime` where a source gives them. `search` takes `engine` and `bangs`, addresses with `{query}` in them. `figures` takes `period`, what its line and change cover, where a source brings its own past.
+`latency` and `uptime` where a source gives them. `search` takes `engine` and `bangs`, addresses with `{query}` in them. `markets` takes `with`, further sources of quotes for the same table (see The market table). `figures` takes `period`, what its line and change cover, where a source brings its own past.
 
 Every source result travels in one envelope: `{ shape, data, at, state: loading | fresh | stale | error, error, staleAfter }`. An
 error keeps the last good data. A source that read only part of what it was asked for gives what it has with state
@@ -210,7 +211,13 @@ Goal on a Mac: first content under 100 ms after the tab opens, measured in a tes
 and written down, not promised. Data older than its `staleAfter` says its age. With the server away the page stays, says
 once how old it is, and links and search work. JavaScript before the first live value: at most 130 KB gzip.
 
-The client paints a new tab from the markup and data of the last page, which it stored, then turns live. The stored page names no age: ages, reset times and relative times appear once the page knows the time. Three chunks are not part of the first load: the event stream, since the snapshot brings the first live value, the small charts of figures and uptime, and the weather widget, each in a box of fixed height. A service worker serves the client's own files cache first, so a new tab never waits for the server. `/api` and any address with a query string go to the network. A hidden page closes its event stream, because over plain HTTP a browser allows six connections per origin. To keep the first load small, the client checks only a snapshot's structure, and the full schemas stay on the server. The build fails when first-load JavaScript exceeds 130 KB gzip. `make browser`, separate from `make check`, checks paint time in a real Chrome and that nothing moves. It judges the second fastest of ten loads against 90 ms: a loaded host stretches loads and never shortens one.
+The client paints a new tab from the markup and data of the last page, which it stored, then turns live. The stored page names no age: ages, reset times and relative times appear once the page knows the time. Four chunks are not part of the first load: the event stream, since the snapshot brings the first live value, the small charts of figures and uptime, the weather widget and the market table, each in a box of fixed height. A service worker serves the client's own files cache first, so a new tab never waits for the server. `/api` and any address with a query string go to the network. A hidden page closes its event stream, because over plain HTTP a browser allows six connections per origin. To keep the first load small, the client checks only a snapshot's structure, and the full schemas stay on the server. The build fails when first-load JavaScript exceeds 130 KB gzip. `make browser`, separate from `make check`, checks paint time in a real Chrome and that nothing moves. It judges the second fastest of ten loads against 90 ms: a loaded host stretches loads and never shortens one.
+
+## The market table
+
+The market table is one card with one table and one row per market. A row shows the name (with a second line where a source gives one), the last price in its currency (an index has none), a line of the closes since January, and the change over a day, a week and since January, always in percent, never in points, with the sign and colour of its direction. A row opens its link. basalt-ui's `StaticTable` draws it without sorting, filtering, paging or column menus, because `DataTable` would add about 11 KB to the first load.
+
+A table can read several sources, `source` and then those of `with`, each handing on numbers, never text. A row stands where its id is first given, and later sources fill only what it lacks, so one can give prices and closes and another finished figures or a second line. The card takes the worst state of its sources and the age of the one that gets old first. A narrow card drops the line first, then the price, and always keeps the three changes.
 
 ## The weather
 

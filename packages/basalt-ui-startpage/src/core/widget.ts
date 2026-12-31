@@ -14,6 +14,8 @@ export interface WidgetDefinition<
   readonly options: Options
   /** A whole entry of `widgets`. */
   readonly example: WidgetConfig
+  /** Further sources it draws beside `source`, each of one of its shapes. */
+  alsoReads?(options: z.output<Options>): readonly string[]
   /** How many past points of each item it draws. Left out: none, and the snapshot carries none for it. */
   seriesPoints?(options: z.output<Options>): number
 }
@@ -137,6 +139,21 @@ export const weatherWidget = defineWidget({
   example: { id: 'weather', type: 'weather', source: 'weather' },
 })
 
+export const marketsWidget = defineWidget({
+  type: 'markets',
+  shapes: ['quote'],
+  options: z.object({
+    with: z
+      .array(z.string().min(1))
+      .default([])
+      .describe(
+        'Further sources whose rows stand in the same table: a row with the id of one already there fills in what that one lacks',
+      ),
+  }),
+  alsoReads: (options) => options.with,
+  example: { id: 'markets', type: 'markets', source: 'markets' },
+})
+
 export const searchWidget = defineWidget({
   type: 'search',
   shapes: [],
@@ -205,6 +222,7 @@ export const widgetTypes = [
   listWidget,
   feedWidget,
   weatherWidget,
+  marketsWidget,
   searchWidget,
   linksWidget,
   clockWidget,

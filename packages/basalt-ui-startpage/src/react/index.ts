@@ -11,6 +11,8 @@ export type { WidgetProps } from './widgets/frame.tsx'
 export { LimitsWidget, tightestFirst, type LimitsProps } from './widgets/limits.tsx'
 export { LinksWidget, type LinkItem, type LinksProps } from './widgets/links.tsx'
 export { ListWidget, type ListProps } from './widgets/list.tsx'
+export { MarketsWidget } from './widgets/markets-slot.tsx'
+export type { MarketsProps } from './widgets/markets.tsx'
 export { MachinesWidget, type MachinesProps } from './widgets/machines.tsx'
 export {
   suggest,

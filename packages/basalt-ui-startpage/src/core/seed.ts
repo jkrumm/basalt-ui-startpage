@@ -7,6 +7,7 @@ import type {
   ListItem,
   MachineItem,
   MeterItem,
+  QuoteItem,
   StatItem,
   StatusItem,
   WeatherCondition,
@@ -88,6 +89,15 @@ const dashboard: Dashboard = {
       map: 'jobs[].{id: id, label: title, value: state, at: started}',
     },
     news: { type: 'feed', every: '15m', feeds: ['https://news.example.com/feed.xml'] },
+    markets: {
+      type: 'http',
+      use: 'queue',
+      path: '/v1/markets',
+      every: '5m',
+      staleAfter: '30m',
+      shape: 'quote',
+      map: 'markets[].{id: id, label: name, price: last, currency: currency, day: day, week: week, year: year, series: closes}',
+    },
     weather: {
       type: 'open-meteo',
       every: '15m',
@@ -333,6 +343,7 @@ function seedSources(now: number, state: SourceState): Snapshot['sources'] {
       state === 'error'
         ? { shape: 'list', staleAfter: 45 * MINUTE, state, data: null, at: null, error: cause }
         : envelope('list', 45 * MINUTE, seedNews(read)),
+    markets: envelope('quote', 30 * MINUTE, seedMarkets()),
     weather: envelope('weather', 45 * MINUTE, seedWeather(read)),
   }
 }
@@ -478,6 +489,61 @@ function seedJobs(now: number): ListItem[] {
     link: `https://queue.example.com/jobs/${index + 1}`,
     at: iso(now - age),
   }))
+}
+
+/** Widely known public markets with invented figures: one with a second line, one without a line, one without a price. */
+function seedMarkets(): QuoteItem[] {
+  const since = (start: number, end: number) =>
+    Array.from({ length: 120 }, (_, step) => {
+      const wave = Math.sin(step / 9) * 0.04 + Math.sin(step / 3) * 0.012
+      return Math.round((start + ((end - start) * step) / 119) * (1 + (step === 119 ? 0 : wave)))
+    })
+  const at = (path: string) => `https://markets.example.com/${path}`
+  return [
+    {
+      id: 'btc',
+      label: 'Bitcoin',
+      detail: 'Cycle 42 of 100',
+      link: at('btc'),
+      price: 61_250,
+      currency: 'USD',
+      day: 1.2,
+      week: -3.4,
+      year: -12.6,
+      series: since(70_000, 61_250),
+    },
+    {
+      id: 'sp500',
+      label: 'S&P 500',
+      link: at('sp500'),
+      price: 6120.4,
+      day: -0.3,
+      week: 0.8,
+      year: 14.2,
+      series: since(5360, 6120),
+    },
+    {
+      id: 'dax',
+      label: 'DAX',
+      link: at('dax'),
+      price: 24_310,
+      day: 0,
+      week: 1.9,
+      year: 108.4,
+      series: since(11_660, 24_310),
+    },
+    {
+      id: 'world',
+      label: 'All-world',
+      link: at('world'),
+      price: 148.62,
+      currency: 'EUR',
+      day: 0.4,
+      week: 1.1,
+      year: 9.7,
+    },
+    { id: 'gold', label: 'Gold', link: at('gold'), day: -1.1, week: 2.3, year: 31.5 },
+  ]
 }
 
 function seedNews(now: number): ListItem[] {

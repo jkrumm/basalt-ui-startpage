@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { WEB_LINK } from './link.ts'
 
-export const SHAPES = ['status', 'machine', 'meter', 'stat', 'list', 'weather'] as const
+export const SHAPES = ['status', 'machine', 'meter', 'stat', 'list', 'weather', 'quote'] as const
 export const shapeSchema = z.enum(SHAPES)
 export type Shape = z.infer<typeof shapeSchema>
 
@@ -105,6 +105,30 @@ export const listItemSchema = z.object({
   image: webLinkSchema.optional(),
 })
 
+/** The most closes a line of a quote holds: a year of daily ones, weekends included. */
+export const QUOTE_SERIES_MAX = 400
+
+export const quoteItemSchema = z.object({
+  id: text,
+  label: text,
+  detail: z.string().optional().describe('A quiet line under the name'),
+  link: webLinkSchema.optional(),
+  price: z.number().optional().describe('The last price'),
+  currency: z
+    .string()
+    .regex(/^[A-Z]{3}$/, 'must be a currency code such as USD')
+    .optional()
+    .describe('Of the price; left out, a plain number such as the points of an index'),
+  day: z.number().optional().describe('Change over a day, in percent'),
+  week: z.number().optional().describe('Change over a week, in percent'),
+  year: z.number().optional().describe('Change since January, in percent'),
+  series: z
+    .array(z.number())
+    .max(QUOTE_SERIES_MAX)
+    .optional()
+    .describe('Closes since January, oldest first'),
+})
+
 /** The weather in words; a source never hands on the numbers of its service. */
 export const WEATHER_CONDITIONS = [
   'clear',
@@ -198,6 +222,7 @@ export type MachineItem = z.infer<typeof machineItemSchema>
 export type MeterItem = z.infer<typeof meterItemSchema>
 export type StatItem = z.infer<typeof statItemSchema>
 export type ListItem = z.infer<typeof listItemSchema>
+export type QuoteItem = z.infer<typeof quoteItemSchema>
 
 interface Items {
   status: StatusItem
@@ -206,6 +231,7 @@ interface Items {
   stat: StatItem
   list: ListItem
   weather: WeatherItem
+  quote: QuoteItem
 }
 
 /** One item of a shape. */
@@ -232,9 +258,22 @@ export const dataSchemas = {
   stat: itemsOf(statItemSchema),
   list: itemsOf(listItemSchema),
   weather: itemsOf(weatherItemSchema),
+  quote: itemsOf(quoteItemSchema),
 }
 
 export const shapeExamples: { readonly [S in Shape]: ShapeItem<S> } = {
+  quote: {
+    id: 'btc',
+    label: 'Bitcoin',
+    detail: 'Cycle 42 of 100',
+    link: 'https://markets.example.com/btc',
+    price: 61250,
+    currency: 'USD',
+    day: 1.2,
+    week: -3.4,
+    year: 12.6,
+    series: [54400, 58100, 61250],
+  },
   status: {
     id: 'wiki',
     label: 'Wiki',

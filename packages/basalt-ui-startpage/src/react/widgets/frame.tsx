@@ -25,6 +25,8 @@ type FrameProps<S extends Shape> = WidgetProps<S> &
     readonly emptyText: string
     /** What the figures cover, said while there is nothing else to say. */
     readonly period?: string
+    /** The body brings its own insets, as a table's cells do. */
+    readonly flush?: boolean
     /** The action is a row of tabs (see the head). */
     readonly tabbed?: boolean
     /** Stands at the right edge of the head once there is data, given what is drawn. */
@@ -52,6 +54,7 @@ export function Frame<S extends Shape>({
   period,
   tabbed,
   action,
+  flush,
   children,
 }: FrameProps<S>): ReactElement {
   const f = useFormat()
@@ -113,11 +116,15 @@ export function Frame<S extends Shape>({
         action={hasData && action?.(data)}
         tabbed={tabbed}
       />
-      <Inset>
+      <Body flush={flush}>
         <div aria-busy={loading}>{children(items, loading, old)}</div>
-      </Inset>
+      </Body>
     </Card>
   )
+}
+
+function Body({ flush, children }: { flush: boolean | undefined; children: ReactNode }) {
+  return flush === true ? <div className="pb-2">{children}</div> : <Inset>{children}</Inset>
 }
 
 /** One missing value: a skeleton while it may still arrive, else a dash, in the same box. */

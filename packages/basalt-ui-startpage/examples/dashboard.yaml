@@ -42,6 +42,16 @@ sources:
     every: 15m
     feeds:
       - https://news.example.com/feed.xml
+  markets:
+    type: http
+    use: queue
+    path: /v1/markets
+    every: 5m
+    staleAfter: 30m
+    shape: quote
+    map:
+      'markets[].{id: id, label: name, price: last, currency: currency, day: day, week: week, year: year,
+      series: closes}'
   weather:
     type: open-meteo
     every: 15m
