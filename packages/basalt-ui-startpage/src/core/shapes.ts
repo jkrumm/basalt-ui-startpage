@@ -22,6 +22,16 @@ export const iconSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'must be an i
 
 // Items drop keys they do not know: an upstream may say more than a shape holds.
 
+/** The most incidents an item carries. */
+export const INCIDENTS_MAX = 20
+
+export const incidentSchema = z.object({
+  from: time,
+  to: time.optional().describe('Left out while it lasts'),
+  state: z.enum(['warn', 'down']),
+  byHour: z.boolean().optional().describe('The times are known to the hour only'),
+})
+
 export const statusItemSchema = z.object({
   id: text,
   label: text,
@@ -33,6 +43,11 @@ export const statusItemSchema = z.object({
   latency: z.number().min(0).optional().describe('Milliseconds'),
   uptime: percent.optional().describe('Percent of the last thirty days'),
   series: z.array(itemStateSchema).max(SERIES_MAX).optional().describe('Past states, oldest first'),
+  incidents: z
+    .array(incidentSchema)
+    .max(INCIDENTS_MAX)
+    .optional()
+    .describe('When it was off in the last thirty days, oldest first'),
 })
 
 export const machineItemSchema = z.object({
@@ -178,6 +193,7 @@ export const weatherItemSchema = z.object({
 
 export type WeatherItem = z.infer<typeof weatherItemSchema>
 export type StatusItem = z.infer<typeof statusItemSchema>
+export type Incident = z.infer<typeof incidentSchema>
 export type MachineItem = z.infer<typeof machineItemSchema>
 export type MeterItem = z.infer<typeof meterItemSchema>
 export type StatItem = z.infer<typeof statItemSchema>

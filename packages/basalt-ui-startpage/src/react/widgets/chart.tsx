@@ -9,20 +9,11 @@ import type * as marks from './marks.ts'
 const load = () => import('./marks.ts')
 
 const LazySparkline = lazy(() => load().then((module) => ({ default: module.Sparkline })))
-const LazyMiniBars = lazy(() => load().then((module) => ({ default: module.MiniBars })))
 
 export function Sparkline(props: ComponentProps<typeof marks.Sparkline>): ReactElement {
   return (
     <Suspense fallback={null}>
       <LazySparkline {...props} />
-    </Suspense>
-  )
-}
-
-export function MiniBars(props: ComponentProps<typeof marks.MiniBars>): ReactElement {
-  return (
-    <Suspense fallback={null}>
-      <LazyMiniBars {...props} />
     </Suspense>
   )
 }

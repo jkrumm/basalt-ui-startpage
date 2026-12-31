@@ -334,3 +334,57 @@ test('thirty days of the invented page stay under 50 MB and its snapshot under 6
   expect(Bun.gzipSync(JSON.stringify(served)).byteLength).toBeLessThan(60_000)
   t.history.close()
 })
+
+const iso = (ms: number) => new Date(ms).toISOString()
+const BEGAN = new Date(START).getTime()
+
+test('says when an item was off: exact for the last day, and an incident that lasts has no end', () => {
+  const t = setup()
+  run(t, 10, 'ok')
+  run(t, 5, 'down')
+  run(t, 10, 'ok')
+  run(t, 3, 'warn')
+  expect(strip(t.history).incidents).toEqual([
+    { from: iso(BEGAN + 10 * MINUTE), to: iso(BEGAN + 15 * MINUTE), state: 'down' },
+    { from: iso(BEGAN + 25 * MINUTE), state: 'warn' },
+  ])
+})
+
+test('an incident older than a day is known by the hour', () => {
+  const t = setup()
+  // The hour the outage falls in.
+  const hour = Math.floor((BEGAN + HOUR) / HOUR) * HOUR
+  run(t, 60, 'ok')
+  run(t, 5, 'down')
+  run(t, 26 * 60, 'ok')
+  expect(strip(t.history).incidents).toEqual([
+    {
+      from: iso(hour),
+      to: iso(hour + HOUR),
+      state: 'down',
+      byHour: true,
+    },
+  ])
+})
+
+test('one that began in the hours and ends in the samples is one, and known by the hour', () => {
+  const t = setup()
+  run(t, 30 * 60, 'down')
+  run(t, 30, 'ok')
+  expect(strip(t.history).incidents).toEqual([
+    {
+      from: iso(Math.floor(BEGAN / HOUR) * HOUR),
+      to: iso(BEGAN + 30 * 60 * MINUTE),
+      state: 'down',
+      byHour: true,
+    },
+  ])
+})
+
+test('nothing off says no incidents, and a source that tells its past gets none derived', () => {
+  const t = setup()
+  run(t, 30, 'ok')
+  expect(strip(t.history).incidents).toEqual([])
+  const said = { ...app('ok'), series: ['down' as const] }
+  expect((t.history.show('apps', 'status', [said], 30)[0] as StatusItem).incidents).toBeUndefined()
+})

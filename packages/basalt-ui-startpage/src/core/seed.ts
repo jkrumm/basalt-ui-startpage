@@ -2,6 +2,7 @@ import { createRegistry } from './check.ts'
 import { API_VERSION } from './config.ts'
 import type { Connections, Dashboard } from './config.ts'
 import type {
+  Incident,
   ItemState,
   ListItem,
   MachineItem,
@@ -274,6 +275,15 @@ const APPS: readonly (readonly [group: string, apps: readonly (readonly [string,
 ]
 const DOWN = 'mealie'
 const TICKS = 30
+/** The one day of the past on which several apps were off together: how long ago, and when by the reader's clock. */
+const BAD_DAY = 6
+const TOGETHER: Readonly<
+  Record<string, readonly [from: number, to: number, state: 'warn' | 'down']>
+> = {
+  gitea: [0, 47, 'down'],
+  nextcloud: [5, 45, 'down'],
+  grafana: [20, 32, 'warn'],
+}
 const POINTS = 24
 
 /** The invented page as it is at `now`: one app down, everything else well, every source in `state`. */
@@ -331,13 +341,34 @@ function iso(time: number): string {
   return new Date(time).toISOString()
 }
 
+/** Noon of a day by the reader's clock, so that its times stay within it in every zone. */
+function noon(now: number, back: number): number {
+  const day = new Date(now)
+  day.setHours(12, 0, 0, 0)
+  day.setDate(day.getDate() - back)
+  return day.getTime()
+}
+
 function seedApps(now: number): StatusItem[] {
   return APPS.flatMap(([group, apps], g) =>
     apps.map(([id, label], a): StatusItem => {
       const down = id === DOWN
+      const together = TOGETHER[id]
       const series = Array.from({ length: TICKS }, (_, day): ItemState => {
-        if (down && day === TICKS - 1) return 'down'
-        return (day + g * 7 + a * 5) % 41 === 12 ? 'warn' : 'ok'
+        const back = TICKS - 1 - day
+        if (down && back === 0) return 'down'
+        if (back === BAD_DAY) return together?.[2] ?? 'ok'
+        return back > 0 && (day + g * 7 + a * 5) % 41 === 12 ? 'warn' : 'ok'
+      })
+      // Every day that was not well says when.
+      const incidents = series.flatMap((state, day): Incident[] => {
+        const back = TICKS - 1 - day
+        if (state !== 'warn' && state !== 'down') return []
+        if (down && back === 0) return [{ from: iso(now - 42 * MINUTE), state }]
+        const [from, to] =
+          back === BAD_DAY && together ? together : [(g * 5 + a) * 7, (g * 5 + a) * 7 + 18]
+        const start = noon(now, back)
+        return [{ from: iso(start + from * MINUTE), to: iso(start + to * MINUTE), state }]
       })
       return {
         id,
@@ -350,6 +381,7 @@ function seedApps(now: number): StatusItem[] {
         ...(!down && { latency: 18 + g * 23 + a * 9 }),
         uptime: down ? 98.7 : 99.9,
         series,
+        incidents,
       }
     }),
   )

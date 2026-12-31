@@ -94,7 +94,7 @@ checker refuses a pair that does not fit.
 
 | Shape | One item | Drawn by |
 |-|-|-|
-| `status` | id, label, state (ok, warn, down, paused, unknown), since, link, icon, group, latency, uptime, series | apps, uptime |
+| `status` | id, label, state (ok, warn, down, paused, unknown), since, link, icon, group, latency, uptime, series, incidents | apps, uptime |
 | `machine` | id, label, state, since, at (last sample), cpu, memory, disk (percent), note | machines |
 | `meter` | id, label, value, max, unit, target, resetsAt, group, icon | limits |
 | `stat` | id, label, value, unit, trend, link, series | figures |
@@ -169,9 +169,12 @@ Where a source does not say when a state began (`since`), the server notes it at
 The server remembers thirty days of figures and states, and the page's short series come from that memory.
 `history.sqlite` beside `state.json` holds every state and number per item for a day, then one row per hour for thirty
 days. A status item's series is each day's worst state over thirty days, with the uptime of those days; a figure's is
-the last value of each of 24 hours, with the change against a day before. What a source says about its own past wins. A
+the last value of each of 24 hours, with the change against a day before. A status item's `incidents` are when it was
+off in those thirty days: at most the newest 20, each with `state` `warn` or `down`, `from` and `to`, with `to` left out
+while it lasts. Times are exact for the last day and known to the hour before that; an incident known by the hour says
+so with `byHour`. What a source says about its own past wins: one that gives a series or incidents gets none derived. A
 source whose settings filter by state (`uptime-kuma` with `notUp`) lists an item only some of the time, so nothing of it
-is remembered and it has no derived series or uptime. A lost or broken file starts anew.
+is remembered and it has no derived series, incidents or uptime. A lost or broken file starts anew.
 
 The server serves the built client too, one route per file it has at its start: `index.html` and `sw.js` are never cached,
 files under `assets/` for good. A folder with neither file shows the invented page. Files that never were good show an
@@ -326,7 +329,10 @@ At 1800 by 1200, twelve columns, 16 px at the edge, the sample page ends above t
 3. Machines, jobs and links on 4 each. The value of a list entry whose `state` is off carries its colour. A machine is one row: its name and three meters, each with its figure beside it.
 4. Limits on 12: per row the name, a meter with its pace, the figure and the time to the reset.
 5. Figures of the queue on 4 beside the news on 8. A wide card sets a feed in two columns.
-6. Uptime strips on 12, each as wide as its cell.
+6. Uptime strips on 12, each as wide as its cell. One day is focused across all strips at once. Pointing at a day,
+   pressing it or moving to it with the arrow keys marks it in every strip and dims the other days. A line under the
+   strips names that day and each app that was off then, with how long, worst first, and puts overlapping incidents
+   together. With no focus, the line shows today. A day is a calendar day in the reader's own time zone.
 
 Search and clock stand in the top line wherever the file puts them. Below 1280 px the sentence has a line of its own. Several
 pages are tabs in the top line, each with its key (1 to 9) and its own address (`#id`); a new tab shows the first. The

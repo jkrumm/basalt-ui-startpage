@@ -7,7 +7,15 @@ import { openSqlite } from 'basalt-server/sqlite'
 import type { Database } from 'bun:sqlite'
 import { chmodSync, closeSync, existsSync, mkdirSync, openSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
-import type { ItemState, Shape, ShapeItem, StatItem, StatusItem } from 'basalt-ui-startpage/core'
+import {
+  INCIDENTS_MAX,
+  type Incident,
+  type ItemState,
+  type Shape,
+  type ShapeItem,
+  type StatItem,
+  type StatusItem,
+} from 'basalt-ui-startpage/core'
 import type { Schedule } from './schedule.ts'
 
 export const HISTORY_FILE = 'history.sqlite'
@@ -95,6 +103,23 @@ const DAYS = `
   GROUP BY item, day
 `
 
+/** The hours of a source in which an item was off at least once, oldest first. */
+const BAD_HOURS = `
+  WITH wanted AS (SELECT id, item FROM series WHERE source = ?1 AND metric = '${STATE}')
+  SELECT item, hour, worst, last FROM hourly JOIN wanted ON wanted.id = hourly.series
+  WHERE hour > ?2 - ${KEPT_HOURS} AND worst >= ${WARN} ORDER BY hour
+`
+
+/** The samples of the last day that say when an item was off: the first one, each one off and the one after it. */
+const BAD_SAMPLES = `
+  WITH wanted AS (SELECT id, item FROM series WHERE source = ?1 AND metric = '${STATE}')
+  SELECT item, at, value FROM (
+    SELECT series, at, value, lag(value) OVER (PARTITION BY series ORDER BY at) AS before FROM raw
+    WHERE series IN (SELECT id FROM wanted)
+  ) JOIN wanted ON wanted.id = series
+  WHERE before IS NULL OR before >= ${WARN} OR value >= ${WARN} ORDER BY at
+`
+
 /** The values of a source over the last day and the hour before it, oldest first: the last of an hour wins. */
 const HOURS = `
   WITH wanted AS (SELECT id, item FROM series WHERE source = ?1 AND metric = 'value')
@@ -136,6 +161,73 @@ function open(file: string): Database {
     db.close()
     throw error
   }
+}
+
+/** One state read at a moment, or what an hour of them was: its worst and its last. */
+type Point = {
+  readonly at: number
+  readonly value: number
+  /** Given for an hour, whose times are only known to the hour. */
+  readonly last?: number
+}
+
+type Span = { from: number; to?: number; worst: number; byHour: boolean }
+
+/**
+ * When an item was off, from its points oldest first. A run of samples lasts from the first one off to the first one that
+ * is not; an hour in which it was off counts whole, and hours that touch are one.
+ */
+function spansOf(points: readonly Point[]): Span[] {
+  const spans: Span[] = []
+  let open: (Span & { until?: number }) | undefined
+  const close = (to: number | undefined) => {
+    if (open === undefined) return
+    const { until: _until, ...span } = open
+    open = undefined
+    const next = { ...span, ...(to !== undefined && { to }) }
+    const before = spans.at(-1)
+    if (before?.to === undefined || next.from > before.to) {
+      spans.push(next)
+      return
+    }
+    delete before.to
+    Object.assign(before, {
+      ...(next.to !== undefined && { to: next.to }),
+      worst: Math.max(before.worst, next.worst),
+      byHour: before.byHour || next.byHour,
+    })
+  }
+  for (const { at, value, last } of points) {
+    const hourly = last !== undefined
+    // An incident still open from an hour goes on only into what follows it at once.
+    if (open?.until !== undefined && at >= open.until + (hourly ? 1 : HOUR)) close(open.until)
+    if (value < WARN) {
+      close(at)
+      continue
+    }
+    open ??= { from: at, worst: value, byHour: hourly }
+    open.worst = Math.max(open.worst, value)
+    if (!hourly) delete open.until
+    else {
+      open.until = at + HOUR
+      if (last < WARN) close(open.until)
+    }
+  }
+  close(open?.until)
+  return spans
+}
+
+/** The newest incidents of the kept days, oldest first. */
+function incidentsOf(points: readonly Point[], now: number): Incident[] {
+  return spansOf(points.toSorted((a, b) => a.at - b.at))
+    .filter(({ to }) => to === undefined || to > now - KEPT_HOURS * HOUR)
+    .slice(-INCIDENTS_MAX)
+    .map(({ from, to, worst, byHour }) => ({
+      from: new Date(from).toISOString(),
+      ...(to !== undefined && { to: new Date(to).toISOString() }),
+      state: worst === DOWN ? 'down' : 'warn',
+      ...(byHour && { byHour }),
+    }))
 }
 
 export function createHistory(options: {
@@ -241,6 +333,37 @@ export function createHistory(options: {
   const waiting = (source: string, metric: string) =>
     pending.filter((sample) => sample.source === source && sample.metric === metric)
 
+  /** The points of each item that say when it was off; `undefined` when the history cannot be read. */
+  function offPoints(source: string, hour: number): Map<string, Point[]> | undefined {
+    const rows = attempt('the history could not be read', (db) => ({
+      hours: db
+        .query<{ item: string; hour: number; worst: number; last: number }, [string, number]>(
+          BAD_HOURS,
+        )
+        .all(source, hour),
+      samples: db
+        .query<{ item: string; at: number; value: number }, [string]>(BAD_SAMPLES)
+        .all(source),
+    }))
+    if (rows === undefined) return undefined
+    const byItem = new Map<string, Point[]>()
+    for (const { item, ...point } of [
+      ...rows.hours.map(({ item, hour: at, worst, last }) => ({
+        item,
+        at: at * HOUR,
+        value: worst,
+        last,
+      })),
+      ...rows.samples,
+      ...waiting(source, STATE),
+    ]) {
+      const known = byItem.get(item)
+      if (known === undefined) byItem.set(item, [point])
+      else known.push(point)
+    }
+    return byItem
+  }
+
   function daysOf(source: string, items: readonly StatusItem[], points: number): StatusItem[] {
     const hour = Math.floor(now().getTime() / HOUR)
     const rows = attempt('the history could not be read', (db) =>
@@ -260,6 +383,7 @@ export function createHistory(options: {
       }
     }
     const byItem = Map.groupBy(rows ?? [], (row) => row.item)
+    const off = points > 0 ? offPoints(source, hour) : undefined
     return items.map((item) => {
       const { series: given, ...rest } = item
       const days = byItem.get(item.id)
@@ -282,6 +406,13 @@ export function createHistory(options: {
         ...(rest.uptime === undefined &&
           counted > 0 && { uptime: Math.floor((up / counted) * 10_000) / 100 }),
         ...(points > 0 && series && { series: series.slice(-points) }),
+        // A source that tells its own past has the last word on when it was off, too.
+        ...(given === undefined &&
+          rest.incidents === undefined &&
+          days !== undefined &&
+          off !== undefined && {
+            incidents: incidentsOf(off.get(item.id) ?? [], now().getTime()),
+          }),
       }
     })
   }

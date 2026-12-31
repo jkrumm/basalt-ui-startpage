@@ -1,4 +1,4 @@
 /**
- * The two small charts of the widgets, as one module so `chart.tsx` can load it on demand.
+ * The small chart of a widget's figure, as a module of its own so `chart.tsx` can load it on demand.
  */
-export { MiniBars, Sparkline } from 'basalt-ui/charts'
+export { Sparkline } from 'basalt-ui/charts'

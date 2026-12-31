@@ -1,21 +1,18 @@
 import { cn, useFormat } from 'basalt-ui'
-import { useState, type ReactElement } from 'react'
-import type { ItemState, StatusItem } from '../../core/shapes.ts'
+import { lazy, Suspense, useState, type ReactElement, type ReactNode } from 'react'
+import type { StatusItem } from '../../core/shapes.ts'
 import { PageLink } from '../page-link.tsx'
-import { MiniBars } from './chart.tsx'
 import { Fold, PHONE_ROWS } from './fold.tsx'
 import { Frame, Hold, type WidgetProps } from './frame.tsx'
-import { STATE_TONE, STATE_WORD } from './state.ts'
 
 export type UptimeProps = WidgetProps<'status'> & { readonly expected?: number | undefined }
 
-/** A day's state is its height as well as its colour; a day without data is the lowest. */
-const TICK_HEIGHT: Record<ItemState, number> = { unknown: 1, paused: 1, ok: 2, warn: 3, down: 4 }
-
-const DAY_MS = 86_400_000
-const DAYS = 30
+const UptimeDays = lazy(() => import('./uptime-days.tsx'))
 
 const ROW = 'flex h-6 items-center gap-3 text-sm @max-regular/page:h-10'
+// Its height is fixed, so a longer day moves nothing: one line where the card is wide, more where it is not.
+const READOUT =
+  'flex h-20 flex-wrap content-start items-center gap-x-4 overflow-hidden text-xs leading-5 tabular-nums @regular:h-10 @wide:h-5'
 
 /** The lowest uptime first: what a narrow card shows of a long list. */
 function worstOf(items: readonly (StatusItem | undefined)[]): Set<StatusItem | undefined> {
@@ -26,13 +23,14 @@ function worstOf(items: readonly (StatusItem | undefined)[]): Set<StatusItem | u
 
 /**
  * A tick per past day, its height saying its state as its colour does, and the uptime of those days. The strip takes the
- * width its cell has; a narrow card shows the lowest uptimes, each in its place, and the rest behind one press.
+ * width its cell has; a narrow card shows the lowest uptimes, each in its place, and the rest behind one press. One day is
+ * focused across all strips, and a line under them says who was off then; at rest it says today.
  */
 export function UptimeWidget({ expected = 20, ...frame }: UptimeProps): ReactElement {
   const f = useFormat()
   const [all, setAll] = useState(false)
 
-  const row = (item: StatusItem | undefined, loading: boolean) => {
+  const row = (item: StatusItem | undefined, loading: boolean, strip: ReactNode) => {
     if (item === undefined) {
       return (
         <>
@@ -42,10 +40,6 @@ export function UptimeWidget({ expected = 20, ...frame }: UptimeProps): ReactEle
         </>
       )
     }
-    const series = (item.series ?? []).slice(-DAYS)
-    // Days before the first known one stay blank, so today stands at the right edge of every strip.
-    const blank = Array.from({ length: DAYS - series.length }, () => null)
-    const off = series.filter((state) => state !== 'ok').length
     return (
       <>
         <span className="flex w-24 shrink-0">
@@ -56,26 +50,8 @@ export function UptimeWidget({ expected = 20, ...frame }: UptimeProps): ReactEle
             {item.label}
           </PageLink>
         </span>
-        <span data-startpage="strip" className="min-w-0 flex-1">
-          {series.length > 0 && (
-            <MiniBars
-              form="bars"
-              max={4}
-              height={16}
-              common="neutral"
-              points={[
-                ...blank,
-                ...series.map((state, day) => ({
-                  // A day that was well takes no colour: colour is for what was not.
-                  tone: state === 'ok' ? ('neutral' as const) : STATE_TONE[state],
-                  value: TICK_HEIGHT[state],
-                  text: STATE_WORD[state],
-                  at: frame.now - (series.length - 1 - day) * DAY_MS,
-                })),
-              ]}
-              sentence={`${item.label}: ${off} of ${series.length} days not up`}
-            />
-          )}
+        <span data-startpage="strip" className="h-4 min-w-0 flex-1">
+          {strip}
         </span>
         <span className="flex w-12 shrink-0 justify-end text-xs text-muted-foreground tabular-nums">
           {item.uptime === undefined
@@ -109,21 +85,36 @@ export function UptimeWidget({ expected = 20, ...frame }: UptimeProps): ReactEle
         const worst = worstOf(items)
         const hidden = (item: StatusItem | undefined, index: number) =>
           folded && (item === undefined ? index >= PHONE_ROWS : !worst.has(item))
+        const list = (strip: (index: number) => ReactNode, readout: ReactNode) => (
+          <div className="flex flex-col gap-1">
+            <ul
+              aria-label={frame.title}
+              data-startpage="uptime"
+              className="grid gap-x-8 @regular:grid-cols-2"
+            >
+              {items.map((item, index) => (
+                <li
+                  key={item?.id ?? index}
+                  className={cn(ROW, hidden(item, index) && '@max-regular:hidden')}
+                >
+                  {row(item, loading, item && strip(index))}
+                </li>
+              ))}
+            </ul>
+            <div data-startpage="day" className={READOUT}>
+              {readout}
+            </div>
+          </div>
+        )
+        const bare = list(() => null, null)
+        const known = items.filter((item) => item !== undefined)
+        if (known.length === 0) return bare
         return (
-          <ul
-            aria-label={frame.title}
-            data-startpage="uptime"
-            className="grid gap-x-8 @regular:grid-cols-2"
-          >
-            {items.map((item, index) => (
-              <li
-                key={item?.id ?? index}
-                className={cn(ROW, hidden(item, index) && '@max-regular:hidden')}
-              >
-                {row(item, loading)}
-              </li>
-            ))}
-          </ul>
+          <Suspense fallback={bare}>
+            <UptimeDays items={known} now={frame.now}>
+              {list}
+            </UptimeDays>
+          </Suspense>
         )
       }}
     </Frame>

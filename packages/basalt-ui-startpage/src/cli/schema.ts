@@ -147,6 +147,7 @@ function shapeEntries() {
     const first = { ...items?.[0] } as Json
     for (const [key, keep] of [
       ['series', 3],
+      ['incidents', 1],
       ['hours', 2],
       ['days', 2],
     ] as const) {

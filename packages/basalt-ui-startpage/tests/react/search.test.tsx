@@ -2,7 +2,7 @@ import { GlobalRegistrator } from '@happy-dom/global-registrator'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { suggest } from '../../src/react/index.ts'
 
-GlobalRegistrator.register()
+if (!GlobalRegistrator.isRegistered) GlobalRegistrator.register()
 // After the DOM is there: the library looks for one when it loads.
 const { act, cleanup, fireEvent, render, screen } = await import('@testing-library/react')
 const { SearchWidget } = await import('../../src/react/index.ts')
