@@ -30,11 +30,12 @@ const states = source('jobs[].{id: id, label: state}')
 
 function upstream(sources: Record<string, SourceConfig>) {
   const asked: string[] = []
-  const up = { status: 200 }
+  const up = { status: 200, hang: false }
   const time = fakeTime()
   const page = testPage([{ calls: [], definition: http as never }], time, {
     http: () => (path, request) => {
       asked.push(`${path}${request?.query === undefined ? '' : `?${Object.keys(request.query)}`}`)
+      if (up.hang) return new Promise<HttpAnswer>(() => {})
       return Promise.resolve(answer({ jobs: [{ id: 'a', title: 'A', state: 'ok' }] }, up.status))
     },
   })
@@ -97,6 +98,21 @@ describe('sources with one request', () => {
     })
     await time.pass(0)
     expect(asked.toSorted()).toEqual(['/jobs', '/jobs', '/jobs?done'])
+    page.stop()
+  })
+
+  test('a source still out joins a flight without hurrying it', async () => {
+    const slow = { ...titles, every: '30s' }
+    const { asked, up, time, page, load } = upstream({ ids })
+    await time.pass(1_000)
+    up.hang = true
+    load({ ids, titles: slow }, 'r2')
+    await time.pass(0)
+    up.hang = false
+    asked.length = 0
+    load({ ids, titles }, 'r3')
+    await time.pass(4_000)
+    expect(asked).toHaveLength(0)
     page.stop()
   })
 

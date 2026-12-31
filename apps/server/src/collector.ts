@@ -251,18 +251,20 @@ export function createCollector(deps: CollectorDeps) {
       group.flying = false
       for (const entry of batch) entry.flight = undefined
       for (const each of new Set([group, ...batch.map((entry) => entry.group)])) {
-        if (each !== undefined && !each.flying) next(each, dueIn(each, batch))
+        if (each !== undefined && !each.flying) plan(each, batch)
       }
     }
   }
 
-  /** How long until a group is read: as soon as the first of its sources is due. */
-  function dueIn({ members }: Group, justRead: readonly Entry[] = []): number {
-    return Math.min(
-      ...[...members].map((entry) =>
-        justRead.includes(entry) ? delayAfter(entry) : firstDelay(entry),
-      ),
-    )
+  /**
+   * Reads the group as soon as the first of its sources is due. A source still out with another group counts for
+   * nothing: the end of that flight calls this again.
+   */
+  function plan(group: Group, justRead: readonly Entry[] = []): void {
+    const delays = [...group.members]
+      .filter((entry) => entry.flight === undefined)
+      .map((entry) => (justRead.includes(entry) ? delayAfter(entry) : firstDelay(entry)))
+    if (delays.length > 0) next(group, Math.min(...delays))
   }
 
   /** The first read: at once, unless what was restored is younger than one interval. */
@@ -410,13 +412,13 @@ export function createCollector(deps: CollectorDeps) {
         if (joined !== undefined) due.add(joined)
       }
       // A group that is flying is scheduled when its flight ends.
-      for (const group of due) if (!group.flying) next(group, dueIn(group))
+      for (const group of due) if (!group.flying) plan(group)
     },
     start(): void {
       if (running) return
       running = true
       for (const entry of entries.values()) watchAge(entry)
-      for (const group of groups.values()) next(group, dueIn(group))
+      for (const group of groups.values()) plan(group)
     },
     stop(): void {
       running = false
