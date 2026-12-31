@@ -1,5 +1,5 @@
-title: "His page and the sample fit one screen, with weather, mail, jobs and subscriptions"
-name: "One full screen"
+title: "The start page looks alive, and no card wastes its space"
+name: "Alive, no waste"
 seat: {"role":"lead","moveUp":true}
 needs:
   - sp-own
@@ -8,21 +8,23 @@ needs:
   - sp-incidents
 facts:
   why: |-
-    The owner (2026-12-30): "Better overview, more dense", "we could list recent mails", "I don't have a proper start page for my own", "there could be way more love given into all of this".
+    The owner (2026-12-31): "The start page looks kind of dead", "there is so much space lost in the cards", "the news are all in separate sizes", "it's more like a dashboard than like a real start page". He wants links at the top, then mail, markets, news and videos, and the insightful things (machines, subscriptions, queue, needs you) at the bottom.
   what: |-
-    His dashboard.ts on the mini, outside this repo; core/seed.ts and examples/dashboard.{ts,yaml}; docs/design/page.md.
+    The widgets in packages/basalt-ui-startpage/src/react, core/seed.ts and examples/dashboard.{ts,yaml}, docs/concept.md (The first screen), docs/design/page.md; his dashboard.ts on the mini, outside this repo, which has the new order since 2026-12-31.
   change: |-
-    Arrange both pages anew on the tight widgets, first screen first: the sentence and what is off, then apps, weather, machines, subscriptions, mail, jobs, the factory's queue (a generic queue in the sample), then uptime and news.
-    His page, with live data: the weather of the places his old Glance page named, with here on; and what row sp-own already reads, checked again after the new widgets: Uptime Kuma through Argo, recent mail, jobs, Claude accounts as grouped subscriptions with their marks.
-    The sample gets the same arrangement with invented data, recent mail included.
-    Look at both the way a reader does, in shot rounds, until nothing reads as empty, doubled or unexplained. What a widget lacks for that is fixed here when small, else filed.
+    Life: brand marks in colour on links and apps, a picture beside each news and video entry where the feed has one, the weather as the one large picture of the first screen, a change in the colour of its direction and in percent. Links are one compact row of marks with names, not a card of three lines.
+    No waste: cards of one row end together because the longer list gives and the shorter takes more entries, never by an empty floor. A list with nothing in it is one calm line in the reader's words, never five dashes and "The source gave an empty list". A feed of one source does not repeat the source's name in each row. Entries of all feeds have one size.
+    Containers and monitors that are up are no wall of tiles on his page: one line with the count, and only what is off by name.
+    The sample gets the same order with invented data. docs/concept.md changes in the same commit: its order (apps and machines first) and "colour only where something is off" no longer hold.
+    Set the weather into his page (the place his old page named, with here on).
   acceptance: |-
-    - At 1800x1200 his page shows apps, weather, machines, subscriptions, mail, jobs and queue without scrolling; the sample does the same.
-    - Each figure on his page agrees with its source at that minute.
-    - Shots at 390x844, 1200x800 and 1800x1200 in both schemes have no P1 open; a Report shows them with the address of his page.
-    - The demo at start.basalt-ui.com serves the new sample.
+    - At 1512x860 and 1800x1200 his page and the sample show search, links, weather, mail, news, videos and markets without scrolling.
+    - No card at 1200, 1512 and 1800 wide keeps more than 24 px of empty floor, measured by a test over the sample.
+    - Shots at 390x844, 1512x860 and 1800x1200 in both schemes have no P1 open; a Report shows before and after with the address of his page.
+    - The demo at start.basalt-ui.com serves the new sample, and the client stays under its byte bar.
     - No name, subject, host or figure of his is in this repo, a commit, an Issue or a ship note.
   decided: |-
-    No pick among three arrangements: his words of 2026-12-30 name the direction. His comments on the Report change it further. This plan's.
+    Reading first, operations last: his words of 2026-12-31 turn the order of 2026-12-30 around.
+    Colour from marks and pictures, none on frames and backgrounds. This plan's (2026-12-31).
   not: |-
-    His work page: row sp-work.
+    His work page: row sp-work. Focus of the search field: Issue 13727. A theme picker.
