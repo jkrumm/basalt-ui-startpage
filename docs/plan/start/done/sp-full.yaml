@@ -1,11 +1,13 @@
 title: "The start page looks alive, and no card wastes its space"
 name: "Alive, no waste"
-seat: {"role":"lead","moveUp":true}
+seat: { "role": "lead", "moveUp": true }
 needs:
   - sp-own
   - sp-tight
   - sp-weather
   - sp-incidents
+issue: 13749
+outcome: done
 facts:
   why: |-
     The owner (2026-12-31): "The start page looks kind of dead", "there is so much space lost in the cards", "the news are all in separate sizes", "it's more like a dashboard than like a real start page". He wants links at the top, then mail, markets, news and videos, and the insightful things (machines, subscriptions, queue, needs you) at the bottom.
