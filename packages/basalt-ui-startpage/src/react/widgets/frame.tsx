@@ -114,7 +114,13 @@ export function Frame<S extends Shape>({
         <div aria-busy={loading} className="flex flex-1 flex-col">
           {data?.length === 0 && error === null ? (
             // One calm line, in the middle of whatever height the row gives the card.
-            <p className="flex min-h-7 flex-1 items-center text-sm text-muted-foreground">
+            <p
+              className={cn(
+                'flex min-h-7 flex-1 items-center text-sm text-muted-foreground',
+                // A flush card has no inset of its own.
+                flush === true && 'px-4',
+              )}
+            >
               {emptyText}
             </p>
           ) : (

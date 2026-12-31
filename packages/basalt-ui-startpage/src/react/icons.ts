@@ -20,7 +20,8 @@ export function Icon({ name, label }: { name?: string | undefined; label: string
   const src = `${serverUrl(ICON_PATH)}${encodeURIComponent(name)}`
   if (name.startsWith('si-')) {
     return createElement('img', {
-      src,
+      // A browser keeps an icon for a week: the address changes with the file, here when it took its colour.
+      src: `${src}?v=2`,
       alt: '',
       'data-icon': name,
       className: 'size-4 shrink-0',

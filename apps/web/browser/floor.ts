@@ -71,6 +71,16 @@ try {
       })`,
     )
     assert.deepEqual(cut, [], `at ${width}x${height} the first screen holds these sections`)
+    // A card no neighbour makes taller keeps its height too: each on its own row's top.
+    await view.evaluate(
+      `document.querySelectorAll('#root section[aria-label]').forEach((s) => { s.style.alignSelf = 'start' })`,
+    )
+    await Bun.sleep(200)
+    assert.deepEqual(
+      (await view.evaluate<[string, number][]>(FLOORS)).filter(([, floor]) => floor > FLOOR_MAX),
+      [],
+      `at ${width} px no card on its own keeps more than ${FLOOR_MAX} px of floor`,
+    )
     console.log(
       `${width}x${height}: ${floors.length} cards end at their content, the first screen is whole`,
     )

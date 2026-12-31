@@ -125,7 +125,8 @@ export function FeedWidget({ limit, picture, ...props }: FeedProps): ReactElemen
     >
       {(items, loading) => {
         const asked = items.slice(0, limit)
-        const shown = items.slice(0, FILL_MAX)
+        // All that was asked, and beyond it up to FILL_MAX for height the card is given.
+        const shown = items.slice(0, Math.max(asked.length, FILL_MAX))
         const folded = !all && asked.length > PHONE_ROWS
         return (
           <Fill rows={asked.length} row={pictured ? 8 : 7}>

@@ -16,12 +16,7 @@ export function Fill({
   children: ReactNode
 }): ReactElement {
   return (
-    <div
-      data-startpage="fill"
-      data-row={row}
-      style={vars({ '--fill': `calc(var(--basalt-space) * ${rows * row})` })}
-      className="@regular/page:min-h-(--fill) @regular/page:grow"
-    >
+    <div data-startpage="fill" data-row={row} style={vars({ '--fill': rows * row })}>
       {children}
     </div>
   )

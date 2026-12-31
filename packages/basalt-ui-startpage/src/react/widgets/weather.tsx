@@ -343,6 +343,7 @@ function Days({
     74,
   )
   const column = 100 / DAYS_SHOWN
+  const wettest = days.findIndex((day) => (day.rainChance ?? 0) > CHANCE_FROM)
   const middle = (index: number) => (index + 0.5) * column
   return (
     <div
@@ -408,7 +409,11 @@ function Days({
                 style={vars({ '--x': `${middle(index)}%`, '--y': '0%' })}
                 className={cn(SPOT, 'flex items-center gap-0.5')}
               >
-                <Droplet aria-hidden className="size-3 @max-regular:hidden" />
+                <Droplet
+                  aria-hidden
+                  // Seven narrow columns have room for one mark: the first names the row.
+                  className={cn('size-3', index !== wettest && '@max-regular:hidden')}
+                />
                 {f.percent((day.rainChance ?? 0) / 100, { maximumFractionDigits: 0 })}
               </span>
             ),

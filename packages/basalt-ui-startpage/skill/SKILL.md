@@ -79,7 +79,7 @@ Sections fill rows of 12: one moved out of a row leaves a gap, so move its neigh
 
 ## A calm page
 
-- Colour only where something is off or needs a person. Never pick colours or icons to decorate.
+- Colour says something: a brand's mark, a picture, the direction of a change, or a state that is off. Never pick colours or icons to decorate.
 - Each fact stands once. A figure already on a card is not repeated in another.
 - No frame in a frame, no explaining sentences on the page.
 - What is read comes first: links, mail and feeds; operations (apps, machines, limits, figures) last.

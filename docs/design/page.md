@@ -25,3 +25,6 @@ nothing moves. In a strip a day that was down is taller than one that was only d
 - 2026-12-29 r8: detect 100 (P0 0, P1 0); reviewer findings (P1 0)
 - 2026-12-31 final: detect 100 (P0 0, P1 0); the reviewer read the three rounds before it, its last with four P1: three ask for the
   period to stay in the head of a failed card, the fourth for a key to the two colours of a tick
+- 2026-12-31 13749: detect 100 (P0 0, P1 0); the reviewer read the widget sheets and ended with four P1: the markets table
+  shows no price on a phone and the machine meters are stubs at 390 (both filed, not changed here), the figure changes take
+  the direction's colour by the owner's ask, and a clipped drop mark, fixed after that round

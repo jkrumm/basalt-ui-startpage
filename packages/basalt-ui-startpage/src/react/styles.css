@@ -14,16 +14,16 @@
 [data-startpage='credit'] {
   align-self: flex-end;
 }
-[data-startpage='weather-hours'] {
-  flex: 3;
-}
+/* Equal shares: a day's column needs room for its rain chance with the mark. */
+[data-startpage='weather-hours'],
 [data-startpage='weather-days'] {
-  flex: 2;
+  flex: 1;
 }
 /* One row from a width that also two thirds of a laptop's page have. */
 @container (width >= 44rem) {
   [data-startpage='weather-now'][data-weather] {
-    width: calc(var(--basalt-space) * 32);
+    /* Wide enough for the credit line under it. */
+    width: calc(var(--basalt-space) * 44);
     height: auto;
     flex-direction: column;
     align-items: flex-start;
@@ -111,197 +111,200 @@ stop[data-weather] {
 @container page (width >= 30rem) {
   [data-startpage='fill'] {
     container: fill / size;
+    /* A flex basis, not a minimum height: with a minimum, Chrome measures a height of 0 where no row of cards sets
+       one, and hides every row but the first. */
+    flex: 1 0 calc(var(--basalt-space) * var(--fill));
   }
 }
 [data-startpage='fill'] > ul {
   height: 100%;
 }
-@container fill (height < 56px) {
+@container fill (height < 3.5rem) {
   [data-row='7'] li:nth-child(n + 2) {
     display: none;
   }
 }
-@container fill (height < 84px) {
+@container fill (height < 5.25rem) {
   [data-row='7'] li:nth-child(n + 3) {
     display: none;
   }
 }
-@container fill (height < 112px) {
+@container fill (height < 7rem) {
   [data-row='7'] li:nth-child(n + 4) {
     display: none;
   }
 }
-@container fill (height < 140px) {
+@container fill (height < 8.75rem) {
   [data-row='7'] li:nth-child(n + 5) {
     display: none;
   }
 }
-@container fill (height < 168px) {
+@container fill (height < 10.5rem) {
   [data-row='7'] li:nth-child(n + 6) {
     display: none;
   }
 }
-@container fill (height < 196px) {
+@container fill (height < 12.25rem) {
   [data-row='7'] li:nth-child(n + 7) {
     display: none;
   }
 }
-@container fill (height < 224px) {
+@container fill (height < 14rem) {
   [data-row='7'] li:nth-child(n + 8) {
     display: none;
   }
 }
-@container fill (height < 252px) {
+@container fill (height < 15.75rem) {
   [data-row='7'] li:nth-child(n + 9) {
     display: none;
   }
 }
-@container fill (height < 280px) {
+@container fill (height < 17.5rem) {
   [data-row='7'] li:nth-child(n + 10) {
     display: none;
   }
 }
-@container fill (height < 308px) {
+@container fill (height < 19.25rem) {
   [data-row='7'] li:nth-child(n + 11) {
     display: none;
   }
 }
-@container fill (height < 336px) {
+@container fill (height < 21rem) {
   [data-row='7'] li:nth-child(n + 12) {
     display: none;
   }
 }
-@container fill (height < 364px) {
+@container fill (height < 22.75rem) {
   [data-row='7'] li:nth-child(n + 13) {
     display: none;
   }
 }
-@container fill (height < 392px) {
+@container fill (height < 24.5rem) {
   [data-row='7'] li:nth-child(n + 14) {
     display: none;
   }
 }
-@container fill (height < 420px) {
+@container fill (height < 26.25rem) {
   [data-row='7'] li:nth-child(n + 15) {
     display: none;
   }
 }
-@container fill (height < 448px) {
+@container fill (height < 28rem) {
   [data-row='7'] li:nth-child(n + 16) {
     display: none;
   }
 }
-@container fill (height < 476px) {
+@container fill (height < 29.75rem) {
   [data-row='7'] li:nth-child(n + 17) {
     display: none;
   }
 }
-@container fill (height < 504px) {
+@container fill (height < 31.5rem) {
   [data-row='7'] li:nth-child(n + 18) {
     display: none;
   }
 }
-@container fill (height < 532px) {
+@container fill (height < 33.25rem) {
   [data-row='7'] li:nth-child(n + 19) {
     display: none;
   }
 }
-@container fill (height < 560px) {
+@container fill (height < 35rem) {
   [data-row='7'] li:nth-child(n + 20) {
     display: none;
   }
 }
-@container fill (height < 64px) {
+@container fill (height < 4rem) {
   [data-row='8'] li:nth-child(n + 2) {
     display: none;
   }
 }
-@container fill (height < 96px) {
+@container fill (height < 6rem) {
   [data-row='8'] li:nth-child(n + 3) {
     display: none;
   }
 }
-@container fill (height < 128px) {
+@container fill (height < 8rem) {
   [data-row='8'] li:nth-child(n + 4) {
     display: none;
   }
 }
-@container fill (height < 160px) {
+@container fill (height < 10rem) {
   [data-row='8'] li:nth-child(n + 5) {
     display: none;
   }
 }
-@container fill (height < 192px) {
+@container fill (height < 12rem) {
   [data-row='8'] li:nth-child(n + 6) {
     display: none;
   }
 }
-@container fill (height < 224px) {
+@container fill (height < 14rem) {
   [data-row='8'] li:nth-child(n + 7) {
     display: none;
   }
 }
-@container fill (height < 256px) {
+@container fill (height < 16rem) {
   [data-row='8'] li:nth-child(n + 8) {
     display: none;
   }
 }
-@container fill (height < 288px) {
+@container fill (height < 18rem) {
   [data-row='8'] li:nth-child(n + 9) {
     display: none;
   }
 }
-@container fill (height < 320px) {
+@container fill (height < 20rem) {
   [data-row='8'] li:nth-child(n + 10) {
     display: none;
   }
 }
-@container fill (height < 352px) {
+@container fill (height < 22rem) {
   [data-row='8'] li:nth-child(n + 11) {
     display: none;
   }
 }
-@container fill (height < 384px) {
+@container fill (height < 24rem) {
   [data-row='8'] li:nth-child(n + 12) {
     display: none;
   }
 }
-@container fill (height < 416px) {
+@container fill (height < 26rem) {
   [data-row='8'] li:nth-child(n + 13) {
     display: none;
   }
 }
-@container fill (height < 448px) {
+@container fill (height < 28rem) {
   [data-row='8'] li:nth-child(n + 14) {
     display: none;
   }
 }
-@container fill (height < 480px) {
+@container fill (height < 30rem) {
   [data-row='8'] li:nth-child(n + 15) {
     display: none;
   }
 }
-@container fill (height < 512px) {
+@container fill (height < 32rem) {
   [data-row='8'] li:nth-child(n + 16) {
     display: none;
   }
 }
-@container fill (height < 544px) {
+@container fill (height < 34rem) {
   [data-row='8'] li:nth-child(n + 17) {
     display: none;
   }
 }
-@container fill (height < 576px) {
+@container fill (height < 36rem) {
   [data-row='8'] li:nth-child(n + 18) {
     display: none;
   }
 }
-@container fill (height < 608px) {
+@container fill (height < 38rem) {
   [data-row='8'] li:nth-child(n + 19) {
     display: none;
   }
 }
-@container fill (height < 640px) {
+@container fill (height < 40rem) {
   [data-row='8'] li:nth-child(n + 20) {
     display: none;
   }
