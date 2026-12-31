@@ -1,0 +1,19 @@
+# Hacker News
+# The front page as a feed. No key, no connection.
+apiVersion: startpage/v1
+sources:
+  hackernews:
+    type: feed
+    every: 15m
+    perFeed: 20
+    feeds:
+      - https://news.ycombinator.com/rss
+
+pages:
+  - id: home
+    sections:
+      - id: news
+        title: Hacker News
+        span: 6
+        widgets:
+          - { id: hackernews, type: feed, source: hackernews, limit: 10, link: https://news.ycombinator.com }

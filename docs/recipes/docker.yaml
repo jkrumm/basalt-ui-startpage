@@ -1,0 +1,25 @@
+# Containers from Docker, behind a socket proxy
+# Never open the Docker socket to the network. Put a proxy such as tecnativa/docker-socket-proxy in front,
+# with CONTAINERS=1 and no write access. That also lets others on its network read container details and logs,
+# so publish it to the start page alone.
+# Needs docker.connections.yaml as connections.yaml.
+apiVersion: startpage/v1
+sources:
+  containers:
+    type: http
+    use: docker
+    path: /containers/json
+    query:
+      all: 1
+    every: 30s
+    shape: status
+    map: "[].{id: trim_left(Names[0], '/'), label: trim_left(Names[0], '/'), state: (State == 'running' && contains(Status, '(unhealthy)') && 'warn') || (State == 'running' && 'ok') || (State == 'paused' && 'paused') || 'down'}"
+
+pages:
+  - id: home
+    sections:
+      - id: containers
+        title: Containers
+        span: 12
+        widgets:
+          - { id: containers, type: apps, source: containers }

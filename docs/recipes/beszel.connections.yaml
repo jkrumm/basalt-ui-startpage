@@ -1,0 +1,7 @@
+apiVersion: startpage/v1
+connections:
+  beszel:
+    type: http
+    url: https://beszel.example.com
+    auth:
+      header: { name: Authorization, value: '${env:BESZEL_KEY}' }

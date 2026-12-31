@@ -1,0 +1,3 @@
+apiVersion: startpage/v1
+connections:
+  docker: { type: http, url: http://docker-proxy.example.com:2375 }

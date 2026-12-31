@@ -1,0 +1,24 @@
+# Machines from Beszel
+# Create a read-only user in Beszel, then an API key under Settings while signed in as that user.
+# Needs beszel.connections.yaml as connections.yaml and BESZEL_KEY in the environment of the server.
+apiVersion: startpage/v1
+sources:
+  machines:
+    type: http
+    use: beszel
+    path: /api/collections/systems/records
+    query:
+      perPage: 100
+      sort: name
+    every: 60s
+    shape: machine
+    map: "items[].{id: id, label: name, state: (status == 'up' && 'ok') || (status == 'down' && 'down') || (status == 'paused' && 'paused') || 'unknown', cpu: info.cpu, memory: info.mp, disk: info.dp}"
+
+pages:
+  - id: home
+    sections:
+      - id: machines
+        title: Machines
+        span: 4
+        widgets:
+          - { id: machines, type: machines, source: machines }

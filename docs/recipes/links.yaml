@@ -1,0 +1,25 @@
+# Search, links and a clock
+# Nothing to connect. "!docs grid" in the search field searches your docs.
+apiVersion: startpage/v1
+sources: {}
+pages:
+  - id: home
+    sections:
+      - id: top
+        span: 12
+        widgets:
+          - id: search
+            type: search
+            bangs: { docs: 'https://docs.example.com/search?q={query}' }
+          - id: clock
+            type: clock
+            zones: [{ label: Tokyo, zone: Asia/Tokyo }]
+      - id: links
+        title: Links
+        span: 4
+        widgets:
+          - id: links
+            type: links
+            items:
+              - { label: Handbook, link: https://docs.example.com, icon: book-open }
+              - { label: GitHub, link: https://github.com, icon: si-github }

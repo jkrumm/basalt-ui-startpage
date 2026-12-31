@@ -1,0 +1,21 @@
+# Apps and their uptime from Uptime Kuma
+# page is the slug of a public status page. With an API key in the connection the page key is optional:
+# every monitor is read, and page only gives the groups.
+# Needs uptime-kuma.connections.yaml as connections.yaml and KUMA_KEY in the environment of the server.
+apiVersion: startpage/v1
+sources:
+  apps:
+    type: uptime-kuma
+    use: kuma
+    every: 60s
+    page: default
+
+pages:
+  - id: home
+    sections:
+      - id: apps
+        title: Apps
+        span: 12
+        widgets:
+          - { id: apps, type: apps, source: apps }
+          - { id: uptime, type: uptime, source: apps }

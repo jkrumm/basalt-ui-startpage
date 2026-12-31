@@ -1,0 +1,3 @@
+apiVersion: startpage/v1
+connections:
+  metrics: { type: prometheus, url: http://prometheus.example.com:9090 }

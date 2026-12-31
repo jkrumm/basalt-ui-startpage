@@ -1,0 +1,26 @@
+# Open pull requests on GitHub
+# Change q to your own search, such as "is:open is:pr author:<your-login>".
+# Public results need no token. For private ones add a token to github.connections.yaml.
+# Needs github.connections.yaml as connections.yaml.
+apiVersion: startpage/v1
+sources:
+  pulls:
+    type: http
+    use: github
+    path: /search/issues
+    query:
+      q: is:open is:pr repo:caddyserver/caddy
+      sort: updated
+      per_page: 10
+    every: 10m
+    shape: list
+    map: 'items[].{id: to_string(id), label: title, detail: user.login, value: number, link: html_url, at: updated_at}'
+
+pages:
+  - id: home
+    sections:
+      - id: github
+        title: Pull requests
+        span: 6
+        widgets:
+          - { id: pulls, type: list, source: pulls, limit: 8 }

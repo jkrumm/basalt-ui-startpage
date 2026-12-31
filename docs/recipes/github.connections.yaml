@@ -1,0 +1,7 @@
+apiVersion: startpage/v1
+connections:
+  github:
+    type: http
+    url: https://api.github.com
+    # For private repositories: a token that may only read, in the environment of the server.
+    # auth: { bearer: '${env:GITHUB_TOKEN}' }

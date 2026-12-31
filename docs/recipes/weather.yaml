@@ -1,0 +1,21 @@
+# Weather from Open-Meteo
+# No key, no connection. The first place is shown, the others are tabs.
+# here: true lets a reader ask for the weather where they are.
+apiVersion: startpage/v1
+sources:
+  weather:
+    type: open-meteo
+    every: 15m
+    here: true
+    places:
+      - { id: london, label: London, latitude: 51.5, longitude: -0.1 }
+      - { id: lisbon, label: Lisbon, latitude: 38.7, longitude: -9.1 }
+
+pages:
+  - id: home
+    sections:
+      - id: weather
+        title: Weather
+        span: 12
+        widgets:
+          - { id: weather, type: weather, source: weather }

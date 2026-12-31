@@ -1,0 +1,20 @@
+# New videos of YouTube channels
+# Each channel has a feed; its id (UC...) stands in the source of the channel page.
+# images: true draws each thumbnail, fetched by your server, so your browser asks YouTube nothing.
+apiVersion: startpage/v1
+sources:
+  videos:
+    type: feed
+    every: 1h
+    perFeed: 4
+    feeds:
+      - https://www.youtube.com/feeds/videos.xml?channel_id=UC_x5XG1OV2P6uZZ5FSM9Ttw
+
+pages:
+  - id: home
+    sections:
+      - id: videos
+        title: Videos
+        span: 6
+        widgets:
+          - { id: videos, type: feed, source: videos, limit: 6, images: true }

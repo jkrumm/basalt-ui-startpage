@@ -1,0 +1,27 @@
+# Crypto markets from CoinGecko
+# No key. The public API allows few calls, so read it every five minutes or less often.
+# For stocks, point an http source at an API of your own and fill the shape quote.
+# Needs markets.connections.yaml as connections.yaml.
+apiVersion: startpage/v1
+sources:
+  markets:
+    type: http
+    use: coingecko
+    path: /api/v3/coins/markets
+    query:
+      vs_currency: usd
+      ids: bitcoin,ethereum,solana
+      price_change_percentage: 24h,7d
+    every: 5m
+    staleAfter: 30m
+    shape: quote
+    map: "[].{id: id, label: name, price: current_price, currency: 'USD', day: price_change_percentage_24h_in_currency, week: price_change_percentage_7d_in_currency}"
+
+pages:
+  - id: home
+    sections:
+      - id: markets
+        title: Markets
+        span: 6
+        widgets:
+          - { id: markets, type: markets, source: markets }

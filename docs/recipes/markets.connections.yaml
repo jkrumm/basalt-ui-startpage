@@ -1,0 +1,3 @@
+apiVersion: startpage/v1
+connections:
+  coingecko: { type: http, url: https://api.coingecko.com }

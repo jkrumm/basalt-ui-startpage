@@ -1,0 +1,8 @@
+apiVersion: startpage/v1
+connections:
+  kuma:
+    type: uptime-kuma
+    url: https://status.example.com
+    # An API key of Uptime Kuma as the password. Without auth, only the status page is read.
+    auth:
+      basic: { user: '', password: '${env:KUMA_KEY}' }

@@ -1,0 +1,24 @@
+# Machines from Prometheus and node_exporter
+# One machine per instance of the job "node".
+# Needs prometheus-node.connections.yaml as connections.yaml.
+apiVersion: startpage/v1
+sources:
+  machines:
+    type: prometheus
+    use: metrics
+    every: 60s
+    shape: machine
+    queries:
+      state: up{job="node"}
+      cpu: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job="node",mode="idle"}[5m])))
+      memory: 100 * (1 - node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes{job="node"})
+      disk: 100 * max by (instance) (1 - node_filesystem_avail_bytes{job="node",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{job="node",fstype!~"tmpfs|overlay"})
+
+pages:
+  - id: home
+    sections:
+      - id: machines
+        title: Machines
+        span: 4
+        widgets:
+          - { id: machines, type: machines, source: machines }

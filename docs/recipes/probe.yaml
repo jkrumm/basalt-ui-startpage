@@ -1,0 +1,31 @@
+# Apps without a monitor
+# The server asks each address itself. A full address has to be public; an app at home needs a connection.
+# Needs probe.connections.yaml as connections.yaml.
+apiVersion: startpage/v1
+sources:
+  apps:
+    type: probe
+    every: 60s
+    targets:
+      - { id: website, label: Website, url: https://example.com }
+      - { id: docs, label: Docs, url: https://example.org }
+  home:
+    type: probe
+    use: nas
+    every: 60s
+    targets:
+      - { id: photos, label: Photos, url: /, link: http://nas.example.com:8096 }
+
+pages:
+  - id: home
+    sections:
+      - id: apps
+        title: Apps
+        span: 8
+        widgets:
+          - { id: apps, type: apps, source: apps }
+      - id: home
+        title: At home
+        span: 4
+        widgets:
+          - { id: home, type: apps, source: home }

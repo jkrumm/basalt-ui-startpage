@@ -1,0 +1,20 @@
+# New releases of projects you run
+# GitHub has an Atom feed per repository: add /releases.atom to its address.
+apiVersion: startpage/v1
+sources:
+  releases:
+    type: feed
+    every: 1h
+    perFeed: 3
+    feeds:
+      - https://github.com/caddyserver/caddy/releases.atom
+      - https://github.com/oven-sh/bun/releases.atom
+
+pages:
+  - id: home
+    sections:
+      - id: releases
+        title: Releases
+        span: 6
+        widgets:
+          - { id: releases, type: feed, source: releases, limit: 8 }
