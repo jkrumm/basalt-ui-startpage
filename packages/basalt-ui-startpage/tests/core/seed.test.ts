@@ -52,6 +52,10 @@ describe('the invented page', () => {
     const { sources } = seedPage(NOW).snapshot
     const apps = sources['apps']?.data as StatusItem[]
     expect(apps).toHaveLength(20)
+    const hosts = ['alder', 'birch', 'cedar'].map(
+      (host) => sources[`${host}-services`]?.data as StatusItem[],
+    )
+    expect(hosts.flatMap((items) => items.filter((item) => item.state === 'ok'))).toHaveLength(19)
     expect(new Set(apps.map((app) => app.group)).size).toBe(4)
     expect(apps.filter((app) => app.state !== 'ok').map((app) => app.state)).toEqual(['down'])
     expect(sources['machines']?.data).toHaveLength(4)

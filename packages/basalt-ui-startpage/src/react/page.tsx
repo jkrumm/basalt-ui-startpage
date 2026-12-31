@@ -24,6 +24,7 @@ import { ListWidget } from './widgets/list.tsx'
 import { MachinesWidget } from './widgets/machines.tsx'
 import type { SearchEntry } from './widgets/search-model.ts'
 import { SearchWidget } from './widgets/search.tsx'
+import { ServicesWidget } from './widgets/services-slot.tsx'
 import { UptimeWidget } from './widgets/uptime.tsx'
 import { WeatherWidget } from './widgets/weather-slot.tsx'
 
@@ -153,6 +154,18 @@ function Widget({
           envelopes={[source, ...(options['with'] as readonly string[])].map((id) =>
             envelopeOf({ ...widget, source: id }, sources, 'quote'),
           )}
+        />
+      )
+    case 'services':
+      return (
+        <ServicesWidget
+          {...head}
+          now={now}
+          envelope={envelopeOf(widget, sources, 'status')}
+          tabs={(options['tabs'] as readonly { label: string; source: string }[]).map((tab) => ({
+            ...tab,
+            envelope: envelopeOf({ ...widget, source: tab.source }, sources, 'status'),
+          }))}
         />
       )
     case 'links':

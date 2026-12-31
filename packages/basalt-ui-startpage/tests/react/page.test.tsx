@@ -11,12 +11,13 @@ const moments = {
 
 const seed = (state?: SourceState): Snapshot => seedPage(NOW, state).snapshot
 
-/** The seed with every app up, and each named machine as given. */
+/** The seed with every app up, in every list that holds one. */
 function allUp(): Snapshot {
   const snapshot = seed()
-  const apps = snapshot.sources['apps']
-  if (apps?.shape !== 'status' || apps.data === null) throw new Error('the seed has apps')
-  apps.data = apps.data.map((item) => ({ ...item, state: 'ok' }))
+  for (const source of Object.values(snapshot.sources)) {
+    if (source.shape !== 'status' || source.data === null) continue
+    source.data = source.data.map((item) => ({ ...item, state: 'ok' }))
+  }
   return snapshot
 }
 

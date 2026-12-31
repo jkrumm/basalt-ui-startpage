@@ -133,7 +133,7 @@ describe('the routes', () => {
     page.start()
     await time.pass(0)
     const { sources } = snapshotSchema.parse(page.snapshot())
-    expect(Object.values(sources).map((source) => source.state)).toEqual(Array(8).fill('fresh'))
+    expect(Object.values(sources).map((source) => source.state)).toEqual(Array(11).fill('fresh'))
     page.stop()
   })
 })

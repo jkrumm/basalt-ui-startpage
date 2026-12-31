@@ -270,6 +270,46 @@
                             "if": {
                               "properties": {
                                 "type": {
+                                  "const": "services"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "tabs": {
+                                  "minItems": 1,
+                                  "maxItems": 8,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "label": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "label",
+                                      "source"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "One tab each, such as one per host, with the services of its source. The source of the widget feeds the first tab, Alerts, together with whatever is off in these"
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "type": {
                                   "const": "search"
                                 }
                               },

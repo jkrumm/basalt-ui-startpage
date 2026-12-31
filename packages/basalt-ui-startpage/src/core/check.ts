@@ -250,7 +250,12 @@ function checkWidget(
     for (const [index, source] of (definition.alsoReads?.(options.data) ?? []).entries()) {
       const also = checkWidgetSource({ ...widget, source }, definition, path, dashboard, registry)
       // The finding names the entry of the list, not the key `source`.
-      findings.push(...also.map((found) => ({ ...found, path: [...path, 'with', index] })))
+      findings.push(
+        ...also.map((found) => ({
+          ...found,
+          path: [...path, ...(definition.alsoAt?.(index) ?? ['with', index])],
+        })),
+      )
     }
   return findings
 }

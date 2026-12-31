@@ -16,6 +16,8 @@ export interface WidgetDefinition<
   readonly example: WidgetConfig
   /** Further sources it draws beside `source`, each of one of its shapes. */
   alsoReads?(options: z.output<Options>): readonly string[]
+  /** Where the widget names the source at this index of `alsoReads`. Left out: in `with`. */
+  alsoAt?(index: number): readonly (string | number)[]
   /** How many past points of each item it draws. Left out: none, and the snapshot carries none for it. */
   seriesPoints?(options: z.output<Options>): number
 }
@@ -154,6 +156,30 @@ export const marketsWidget = defineWidget({
   example: { id: 'markets', type: 'markets', source: 'markets' },
 })
 
+const TABS_MAX = 8
+
+export const servicesWidget = defineWidget({
+  type: 'services',
+  shapes: ['status'],
+  options: z.object({
+    tabs: z
+      .array(z.strictObject({ label: z.string().min(1), source: z.string().min(1) }))
+      .min(1)
+      .max(TABS_MAX)
+      .describe(
+        'One tab each, such as one per host, with the services of its source. The source of the widget feeds the first tab, Alerts, together with whatever is off in these',
+      ),
+  }),
+  alsoReads: (options) => options.tabs.map((tab) => tab.source),
+  alsoAt: (index) => ['tabs', index, 'source'],
+  example: {
+    id: 'services',
+    type: 'services',
+    source: 'apps',
+    tabs: [{ label: 'Alder', source: 'alder' }],
+  },
+})
+
 export const searchWidget = defineWidget({
   type: 'search',
   shapes: [],
@@ -223,6 +249,7 @@ export const widgetTypes = [
   feedWidget,
   weatherWidget,
   marketsWidget,
+  servicesWidget,
   searchWidget,
   linksWidget,
   clockWidget,

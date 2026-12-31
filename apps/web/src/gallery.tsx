@@ -14,6 +14,7 @@ import {
   LimitsWidget,
   LinksWidget,
   SearchWidget,
+  ServicesWidget,
   ListWidget,
   MachinesWidget,
   MarketsWidget,
@@ -158,6 +159,19 @@ function Gallery(): ReactElement {
         <MarketsWidget title="Markets" envelopes={[envelope('markets', 'quote')]} now={now} />
       </div>,
     ]),
+    [
+      'services',
+      <ServicesWidget
+        key="w"
+        title="Running"
+        envelope={envelope('apps', 'status')}
+        tabs={(['Alder', 'Birch', 'Cedar'] as const).map((label) => {
+          const source = `${label.toLowerCase()}-services`
+          return { label, source, envelope: envelope(source, 'status') }
+        })}
+        now={now}
+      />,
+    ],
     [
       'uptime',
       <UptimeWidget key="w" title="Uptime" envelope={envelope('apps', 'status')} now={now} />,

@@ -1,6 +1,7 @@
 /** `schema` and `list`: what can be written, each with an example that passes `check`. */
 import { z } from 'zod'
 import {
+  parseOptions,
   API_VERSION,
   CONNECTIONS_FILE,
   DASHBOARD_FILE,
@@ -101,19 +102,18 @@ function sourceFiles(definition: SourceDefinition): Files {
 }
 
 /** A widget draws a source of its shape; a local file is the one that needs nothing else. */
-function widgetFiles({ example, shapes }: WidgetDefinition): Files {
+function widgetFiles(definition: WidgetDefinition): Files {
+  const { example, shapes } = definition
   const [shape] = shapes
+  const options = parseOptions(example, definition)
+  const also = options.success ? (definition.alsoReads?.(options.data) ?? []) : []
+  const ids = [example.source, ...also].filter((id) => id !== undefined)
   const sources: Record<string, SourceConfig> =
-    shape === undefined || example.source === undefined
+    shape === undefined
       ? {}
-      : {
-          [example.source]: {
-            type: 'file',
-            path: `~/status/${example.source}.json`,
-            shape,
-            map: 'items',
-          },
-        }
+      : Object.fromEntries(
+          ids.map((id) => [id, { type: 'file', path: `~/status/${id}.json`, shape, map: 'items' }]),
+        )
   return { [DASHBOARD_FILE]: dashboard(sources, example) }
 }
 

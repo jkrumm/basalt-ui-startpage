@@ -153,7 +153,7 @@ full public address that needs no connection. A redirect counts as an answer.
 
 `series` is a short run of past values, there only when a widget draws it: `uptime` always, `figures` with `series: true`.
 `limits` draws the meters of one `group`, such as the windows of a subscription, as one block under its mark and name.
-`apps` takes `pinned`, the ids a phone shows first, followed by whatever is off; the rest is behind one press. It draws
+`services` says whether everything runs, per host (see The card of services). `apps` takes `pinned`, the ids a phone shows first, followed by whatever is off; the rest is behind one press. It draws
 `latency` and `uptime` where a source gives them. `search` takes `engine` and `bangs`, addresses with `{query}` in them. `markets` takes `with`, further sources of quotes for the same table (see The market table). `figures` takes `period`, what its line and change cover, where a source brings its own past.
 
 Every source result travels in one envelope: `{ shape, data, at, state: loading | fresh | stale | error, error, staleAfter }`. An
@@ -224,6 +224,19 @@ The client paints a new tab from the markup and data of the last page, which it 
 The market table is one card with one table and one row per market. A row shows the name (with a second line where a source gives one), the last price in its currency (an index has none), a line of the closes since January, and the change over a day, a week and since January, always in percent, never in points, with the sign and colour of its direction. A long name wraps at its spaces. A row opens its link. basalt-ui's `StaticTable` draws it without sorting, filtering, paging or column menus, because `DataTable` would add about 11 KB to the first load.
 
 A table can read several sources, `source` and then those of `with`, each handing on numbers, never text. A row stands where its id is first given, and later sources fill only what it lacks, so one can give prices and closes and another finished figures or a second line. The card takes the worst state of its sources and the age of the one that gets old first. A narrow card drops the line first, then the price, and always keeps the three changes.
+
+## The card of services
+
+One card with its tabs at the right of the head: plain buttons, as the weather's places are, because basalt-ui's `Tabs`
+would add about 6 KB to the first load, drawn lazily or not. The first tab, Alerts, holds only what is down or in warning, with since
+when, or one line that nothing is. It joins the widget's `source`, such as all monitors, with whatever is off in the
+tabs, each id once, so nothing off on a host is missing from it. Then one tab per entry of `tabs`, such as one per host,
+with the services of its source. A tab wears a count only while something in it is off. A row is one line: name, state,
+then since when for one that is off, else the response time or the uptime. A service that is `paused` was stopped on
+purpose: it says Stopped, stands last and counts nowhere. A source that could not be read is said, and Alerts never says
+that nothing is off while one is. Only the open tab is drawn. A phone shows the first eight rows, and never fewer than
+what is off. The card starts, stops and restarts nothing. It reads what a source already reports; there is no collector of
+its own.
 
 ## The weather
 

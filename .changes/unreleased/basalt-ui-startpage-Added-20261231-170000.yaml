@@ -1,0 +1,4 @@
+project: basalt-ui-startpage
+kind: Added
+body: A `services` widget says per host whether everything runs, in one card with tabs; its first tab shows only what is off.
+time: 2026-12-31T17:00:00Z

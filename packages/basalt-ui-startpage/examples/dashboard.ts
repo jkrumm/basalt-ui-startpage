@@ -9,6 +9,24 @@ export default defineDashboard({
       use: 'monitor',
       every: '60s',
     },
+    'alder-services': {
+      type: 'uptime-kuma',
+      use: 'monitor',
+      every: '60s',
+      groups: ['Alder'],
+    },
+    'birch-services': {
+      type: 'uptime-kuma',
+      use: 'monitor',
+      every: '60s',
+      groups: ['Birch'],
+    },
+    'cedar-services': {
+      type: 'uptime-kuma',
+      use: 'monitor',
+      every: '60s',
+      groups: ['Cedar'],
+    },
     machines: {
       type: 'clickhouse',
       use: 'telemetry',
@@ -238,6 +256,24 @@ export default defineDashboard({
               id: 'uptime',
               type: 'uptime',
               source: 'apps',
+            },
+          ],
+        },
+        {
+          id: 'services',
+          title: 'Running',
+          span: 12,
+          widgets: [
+            {
+              id: 'services',
+              type: 'services',
+              source: 'apps',
+              link: 'https://status.example.com',
+              tabs: [
+                { label: 'Alder', source: 'alder-services' },
+                { label: 'Birch', source: 'birch-services' },
+                { label: 'Cedar', source: 'cedar-services' },
+              ],
             },
           ],
         },

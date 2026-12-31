@@ -121,7 +121,9 @@ type WidgetOf<W extends Widget, Sources> = W extends unknown
       : { source: SourceWith<Sources, W['shapes'][number]> | OrNone }) &
       (W['type'] extends 'markets'
         ? { with?: (SourceWith<Sources, 'quote'> | OrNone)[] }
-        : OptionsOf<W>)
+        : W['type'] extends 'services'
+          ? { tabs: { label: string; source: SourceWith<Sources, 'status'> | OrNone }[] }
+          : OptionsOf<W>)
   : never
 
 /** One entry of `widgets`, on a page with these sources. */

@@ -19,7 +19,7 @@ export const registry = createRegistry({
       type: 'uptime-kuma',
       shapes: ['status'],
       connection: { types: ['uptime-kuma'] },
-      settings: z.object({}),
+      settings: z.object({ groups: z.array(z.string()).optional() }),
       every: '60s',
       example: { type: 'uptime-kuma', use: 'monitor' },
       fetch: () => Promise.resolve([{ id: 'wiki', label: 'Wiki', state: 'ok' }]),

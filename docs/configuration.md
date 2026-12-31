@@ -149,7 +149,7 @@ A source fills a shape and a widget draws it. Every item has an `id` and, except
 
 | Shape | Further keys of an item | Drawn by |
 |-|-|-|
-| `status` | `state`, `since`, `link`, `icon`, `group`, `latency`, `uptime`, `series`, `incidents` | `apps`, `uptime` |
+| `status` | `state`, `since`, `link`, `icon`, `group`, `latency`, `uptime`, `series`, `incidents` | `apps`, `uptime`, `services` |
 | `machine` | `state`, `since`, `at`, `cpu`, `memory`, `disk` (percent), `note` | `machines` |
 | `meter` | `value`, `max`, `unit`, `target`, `resetsAt`, `group`, `icon` | `limits` |
 | `stat` | `value`, `unit`, `trend`, `link`, `series` | `figures` |
@@ -176,6 +176,7 @@ A widget has an `id`, a `type`, a `source` where it draws one, a `title` and a `
 | `feed` | `limit`, `images` |
 | `weather` | none |
 | `markets` | `with`: further quote sources for the same table |
+| `services` | `tabs`: 1 to 8 of `label` and `source`, one tab each, such as one per host; `source` of the widget feeds the first tab, Alerts |
 | `search` | `engine` (an address with `{query}`), `bangs` |
 | `links` | `items` (`label`, `link`, `icon`, `group`) |
 | `clock` | `zones` (`label`, `zone`) |

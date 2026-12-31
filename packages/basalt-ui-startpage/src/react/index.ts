@@ -21,6 +21,9 @@ export {
   type Suggestion,
 } from './widgets/search-model.ts'
 export { SearchWidget, type SearchProps } from './widgets/search.tsx'
+export { ServicesWidget } from './widgets/services-slot.tsx'
+export type { ServicesProps } from './widgets/services.tsx'
+export type { ServiceTab } from './widgets/services-model.ts'
 export { UptimeWidget, type UptimeProps } from './widgets/uptime.tsx'
 export { WeatherWidget } from './widgets/weather-slot.tsx'
 export type { WeatherProps } from './widgets/weather.tsx'

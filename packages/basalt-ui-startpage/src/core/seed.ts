@@ -31,6 +31,18 @@ const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
+/** Three of the machines, each with the apps it runs; `stopped` is one switched off on purpose. */
+const HOSTS = [
+  { source: 'alder-services', label: 'Alder', groups: ['Media'], stopped: undefined },
+  { source: 'birch-services', label: 'Birch', groups: ['Work', 'System'], stopped: undefined },
+  {
+    source: 'cedar-services',
+    label: 'Cedar',
+    groups: ['Home'],
+    stopped: ['borgmatic', 'Borgmatic'],
+  },
+] as const
+
 const connections: Connections = {
   apiVersion: API_VERSION,
   connections: {
@@ -57,6 +69,12 @@ const dashboard: Dashboard = {
   apiVersion: API_VERSION,
   sources: {
     apps: { type: 'uptime-kuma', use: 'monitor', every: '60s' },
+    ...Object.fromEntries(
+      HOSTS.map(({ source, label }) => [
+        source,
+        { type: 'uptime-kuma', use: 'monitor', every: '60s', groups: [label] },
+      ]),
+    ),
     machines: {
       type: 'clickhouse',
       use: 'telemetry',
@@ -235,6 +253,20 @@ const dashboard: Dashboard = {
           span: 12,
           widgets: [{ id: 'uptime', type: 'uptime', source: 'apps' }],
         },
+        {
+          id: 'services',
+          title: 'Running',
+          span: 12,
+          widgets: [
+            {
+              id: 'services',
+              type: 'services',
+              source: 'apps',
+              link: 'https://status.example.com',
+              tabs: HOSTS.map(({ source, label }) => ({ label, source })),
+            },
+          ],
+        },
       ],
     },
   ],
@@ -334,6 +366,9 @@ function seedSources(now: number, state: SourceState): Snapshot['sources'] {
 
   return {
     apps: envelope('status', 3 * MINUTE, seedApps(read)),
+    ...Object.fromEntries(
+      HOSTS.map((host) => [host.source, envelope('status', 3 * MINUTE, seedServices(host, read))]),
+    ),
     machines: envelope('machine', 3 * MINUTE, seedMachines(read)),
     limits: envelope('meter', 30 * MINUTE, seedLimits(read)),
     queue: envelope('stat', 90_000, seedQueue()),
@@ -396,6 +431,16 @@ function seedApps(now: number): StatusItem[] {
       }
     }),
   )
+}
+
+/** The apps of one host as its own list, without what only the uptime cards draw. */
+function seedServices(host: (typeof HOSTS)[number], now: number): StatusItem[] {
+  const apps = seedApps(now)
+    .filter((app) => (host.groups as readonly string[]).includes(app.group ?? ''))
+    .map(({ series: _series, incidents: _incidents, group: _group, ...app }) => app)
+  if (host.stopped === undefined) return apps
+  const [id, label] = host.stopped
+  return [...apps, { id, label, state: 'paused' }]
 }
 
 function seedMachines(now: number): MachineItem[] {

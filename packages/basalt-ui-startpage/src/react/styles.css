@@ -72,6 +72,13 @@ stop[data-weather] {
   background-color: var(--basalt-weather-rain, currentColor);
 }
 
+/* The rows of the services: as many columns as fit. */
+[data-startpage='services'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--basalt-space) * 72)), 1fr));
+  column-gap: calc(var(--basalt-space) * 6);
+}
+
 /* A market table: the name takes what the figures leave, and a row is as high as a name with a second line. */
 [data-startpage='markets'] tbody tr {
   position: relative;

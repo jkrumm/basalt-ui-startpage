@@ -29,6 +29,8 @@ export function sentence(snapshot: Snapshot | undefined, moments: Moments): stri
   const off: Off[] = []
   let loading = false
   let known = false
+  // Two sources may list one service, such as all monitors and those of one host.
+  const counted = new Set<string>()
   for (const [id, envelope] of Object.entries(snapshot.sources)) {
     const read = envelope.at === null ? undefined : Date.parse(envelope.at)
     const since = (at: number | undefined) => {
@@ -49,6 +51,9 @@ export function sentence(snapshot: Snapshot | undefined, moments: Moments): stri
     for (const item of envelope.data ?? []) {
       const rank = RANK[item.state]
       if (rank === undefined) continue
+      const key = `${envelope.shape} ${item.id} ${item.label}`
+      if (counted.has(key)) continue
+      counted.add(key)
       // The last sample of a machine is not when its state began, so only `since` names a time.
       const at = item.since === undefined ? undefined : Date.parse(item.since)
       const word = STATE_WORD[item.state].toLowerCase()
@@ -71,6 +76,11 @@ function namesOf(snapshot: Snapshot): Map<string, string> {
       const name = widget.title ?? section.title
       if (widget.source !== undefined && name !== undefined && !names.has(widget.source)) {
         names.set(widget.source, name)
+      }
+      // The sources of the card of services are called what their tabs are.
+      if (widget.type !== 'services') continue
+      for (const tab of widget.options['tabs'] as readonly { label: string; source: string }[]) {
+        if (!names.has(tab.source)) names.set(tab.source, tab.label)
       }
     }
   }
