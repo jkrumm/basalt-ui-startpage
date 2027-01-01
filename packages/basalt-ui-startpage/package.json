@@ -92,5 +92,6 @@
     "tailwindcss": {
       "optional": true
     }
-  }
+  },
+  "firstVersion": "0.1.0"
 }
