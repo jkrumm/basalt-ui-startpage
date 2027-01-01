@@ -115,16 +115,17 @@ const isLive = `${text}.includes("Live")`
 
 let server = serve(0)
 const url = server.url.href
-await using view = new Bun.WebView({
-  // Without this Chrome keeps each load's page, renderer process and all, for a way back that no load here takes: ten
-  // loads then hold ten pages, and the step goes past its memory budget.
-  backend: { type: 'chrome', argv: ['--disable-back-forward-cache'] },
-  width: 1800,
-  height: 1200,
-  console: (type, ...args) =>
-    type === 'error' || type === 'warn' ? console.log('page:', ...args) : undefined,
-})
 try {
+  // Made inside the try: a launch that throws still reaches the finally, which stops the listener above.
+  await using view = new Bun.WebView({
+    // Without this Chrome keeps each load's page, renderer process and all, for a way back that no load here takes: ten
+    // loads then hold ten pages, and the step goes past its memory budget.
+    backend: { type: 'chrome', argv: ['--disable-back-forward-cache'] },
+    width: 1800,
+    height: 1200,
+    console: (type, ...args) =>
+      type === 'error' || type === 'warn' ? console.log('page:', ...args) : undefined,
+  })
   await view.navigate('about:blank')
   await view.cdp('Page.enable')
   await view.cdp('Page.addScriptToEvaluateOnNewDocument', { source: PROBE })
