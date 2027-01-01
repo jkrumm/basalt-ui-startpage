@@ -42,8 +42,8 @@ const FLOORS = `[...document.querySelectorAll('#root [data-slot=card]')].map((ca
   return [card.querySelector('h3')?.textContent ?? '', Math.round(box.bottom - low)]
 })`
 
-await using view = new Bun.WebView({ backend: 'chrome', width: 1800, height: 1200 })
 try {
+  await using view = new Bun.WebView({ backend: 'chrome', width: 1800, height: 1200 })
   // A view takes protocol calls once it has a page.
   await view.navigate('about:blank')
   for (const [width, height] of SCREENS) {
