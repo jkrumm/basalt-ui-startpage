@@ -31,6 +31,16 @@ The folder is mounted read-only, and the container's user (uid 1000) must be abl
 
 The `state` volume holds every source's last answer, thirty days of history and earlier versions of your page. `docker compose down` keeps it; `docker compose down --volumes` deletes it.
 
+## From the image
+
+Every release is on ghcr.io as `ghcr.io/jkrumm/basalt-ui-startpage:<version>`, and `latest` is the newest. It needs no clone:
+
+```sh
+docker run -d -p 7750:7750 -e STARTPAGE_TOKEN=<your-token> \
+  -v <your-config-folder>:/config:ro -v startpage-state:/state \
+  ghcr.io/jkrumm/basalt-ui-startpage:latest
+```
+
 ## Update
 
 ```sh
