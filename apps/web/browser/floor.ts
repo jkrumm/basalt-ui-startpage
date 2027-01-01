@@ -15,6 +15,17 @@ const SCREENS = [
   [1512, 860],
   [1800, 1200],
 ] as const
+/**
+ * What is there only once each chunk that arrives after the first load has: weather, markets, the services' tabs, the
+ * line under the uptime strips (40 px of floor while empty) and the small charts. A card measured before is not the card.
+ */
+const SETTLED = [
+  '[data-shot=hours]',
+  '[data-startpage=markets] svg',
+  '[data-startpage=figures] [data-startpage=line] svg',
+  'fieldset[aria-label=Services]',
+  '[data-startpage=day]:not(:empty)',
+]
 /** What the first screen holds, by the name of its section. */
 const FIRST = ['Links', 'Weather', 'Markets', 'Mail', 'Videos', 'Field notes', 'Reading room']
 
@@ -54,9 +65,9 @@ try {
       mobile: false,
     })
     await view.navigate(server.url.href)
-    // The weather and the table arrive in chunks of their own.
-    await until(view, 'document.querySelector("[data-shot=hours]") !== null')
-    await until(view, 'document.querySelector("[data-startpage=markets]") !== null')
+    for (const part of SETTLED) {
+      await until(view, `document.querySelector('${part}') !== null`)
+    }
     const floors = await view.evaluate<[string, number][]>(FLOORS)
     assert(floors.length > 10, 'the cards are there')
     assert.deepEqual(
