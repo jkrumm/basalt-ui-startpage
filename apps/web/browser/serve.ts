@@ -10,7 +10,8 @@ const upstream = Bun.serve({
   port: 0,
   fetch: () => Response.json({ jobs: [{ id: 'a', title: 'Sweep the yard', state: 'waiting' }] }),
 })
-const text = 'document.getElementById("root").textContent'
+// Null-safe: a page that never took its root says so in the until() message instead of a bare TypeError.
+const text = '(document.getElementById("root")?.textContent ?? "")'
 const server = await startServer()
 await using view = new Bun.WebView({ backend: 'chrome', width: 1800, height: 1200 })
 try {

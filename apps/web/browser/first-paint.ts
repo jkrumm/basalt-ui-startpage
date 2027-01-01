@@ -97,7 +97,7 @@ const PROBE = `
   new PerformanceObserver((list, observer) => {
     if (!list.getEntries().some((e) => e.name === 'first-contentful-paint')) return
     observer.disconnect()
-    window.painted = { boxes: window.boxes(), text: document.getElementById('root').textContent }
+    window.painted = { boxes: window.boxes(), text: document.getElementById('root')?.textContent ?? '' }
   }).observe({ type: 'paint', buffered: true })
 `
 

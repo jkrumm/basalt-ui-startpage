@@ -57,7 +57,8 @@ pages:
 `,
 )
 
-const text = 'document.getElementById("root").textContent'
+// Null-safe: a page that never took its root says so in the until() message instead of a bare TypeError.
+const text = '(document.getElementById("root")?.textContent ?? "")'
 await using view = new Bun.WebView({ backend: 'chrome', width: 1200, height: 900 })
 try {
   await view.navigate('about:blank')
