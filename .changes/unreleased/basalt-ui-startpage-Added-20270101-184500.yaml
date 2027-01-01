@@ -1,0 +1,4 @@
+project: basalt-ui-startpage
+kind: Added
+body: A press on a column head sorts a `table` widget, and with `limit` it shows its first rows and one press for the rest.
+time: 2027-01-01T18:45:00.000000+01:00

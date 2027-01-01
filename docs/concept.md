@@ -228,9 +228,9 @@ A table can read several sources, `source` and then those of `with`, each handin
 
 ## The table of rows
 
-`table` draws the rows of any source: the page file names its columns, their kind and their order, and the rows keep the order the source gives, so the source puts first what matters. A `link` column holds the name of a row: it wraps and opens the row's `link`, and the whole row is its target. A `state` column is a word with a mark, coloured only for the values its `tones` name. With `filter`, a press per value above the table shows only its rows; the choice is not kept. A `time` is drawn as an age. A card under 50 rem keeps the columns marked `narrow`, else the name, the first state and the first time. The card reads only and starts nothing.
+`table` draws the rows of any source: the page file names its columns, their kind and their order, and the rows keep the order the source gives, so the source puts first what matters. A press on a column head sorts by it, a second turns the order, a third returns to the source's: a time starts with the latest, a state with the bad before the good, and a row without a value stands last. With `limit`, only that many rows are shown, after filter and sort, and one press in the head shows all; like the filter, neither is kept. A `link` column holds the name of a row: it wraps and opens the row's `link`, and the whole row is its target. A `state` column is a word with a mark, coloured only for the values its `tones` name. With `filter`, a press per value above the table shows only its rows; the choice is not kept. A `time` is drawn as an age. A card under 50 rem keeps the columns marked `narrow`, else the name, the first state and the first time. The card reads only and starts nothing.
 
-basalt-ui's `StaticTable` draws it, so no column sorts: `DataTable` would put the page over its first-load budget, loaded with the widget or not. Sorting waits for that gap in basalt-ui. The table arrives after the first load, as the market table does.
+basalt-ui's `StaticTable` draws it, with a press in each head and the order computed here: `DataTable` would put the page over its first-load budget, loaded with the widget or not. The table arrives after the first load, as the market table does.
 
 ## The card of services
 

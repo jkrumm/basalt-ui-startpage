@@ -177,7 +177,7 @@ A widget has an `id`, a `type`, a `source` where it draws one, a `title` and a `
 | `feed` | `limit`, `images` |
 | `weather` | none |
 | `markets` | `with`: further quote sources for the same table |
-| `table` | `columns`: 1 to 8 of `key`, `label`, `kind` (`text`, `link`, `state`, `time`, `number`), `tones` (by value, `good`, `warn` or `bad`), `filter` and `narrow` |
+| `table` | `columns`: 1 to 8 of `key`, `label`, `kind` (`text`, `link`, `state`, `time`, `number`), `tones` (by value, `good`, `warn` or `bad`), `filter` and `narrow`; `limit`: the rows shown first |
 | `services` | `tabs`: 1 to 8 of `label` and `source`, one tab each, such as one per host; `source` of the widget feeds the first tab, Alerts |
 | `search` | `engine` (an address with `{query}`), `bangs` |
 | `links` | `items` (`label`, `link`, `icon`, `group`) |

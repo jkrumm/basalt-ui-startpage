@@ -21,3 +21,32 @@ describe('a table whose source never answered', () => {
     expect(page.match(/data-narrow="kept"/g)).toHaveLength(5)
   })
 })
+
+describe('a table that names its first rows', () => {
+  const rows: Envelope<'row'> = {
+    shape: 'row',
+    state: 'fresh',
+    data: [
+      { id: 'a', title: 'Shelf' },
+      { id: 'b', title: 'Crate' },
+      { id: 'c', title: 'Drum' },
+    ],
+    at: '2030-01-01T12:00:00Z',
+    staleAfter: 60_000,
+    error: null,
+  }
+  const draw = (limit: number) =>
+    renderToStaticMarkup(
+      <TableCard title="Orders" columns={columns} limit={limit} envelope={rows} now={0} />,
+    )
+
+  test('shows them and one press that says the count of all', () => {
+    const page = draw(2)
+    expect(page).toContain('All 3 rows')
+    expect(page).not.toContain('Drum')
+  })
+
+  test('has no press where they hold every row', () => {
+    expect(draw(3)).not.toContain('All 3 rows')
+  })
+})

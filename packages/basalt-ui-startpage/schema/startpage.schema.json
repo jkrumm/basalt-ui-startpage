@@ -362,7 +362,13 @@
                                     ],
                                     "additionalProperties": false
                                   },
-                                  "description": "The columns, left to right; the rows keep the order of the source"
+                                  "description": "The columns, left to right; the rows keep the order of the source until a head is pressed"
+                                },
+                                "limit": {
+                                  "description": "The rows shown first, after filter and sort; the rest is one press away",
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
                                 }
                               }
                             }

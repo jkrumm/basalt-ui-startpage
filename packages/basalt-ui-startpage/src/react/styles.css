@@ -351,6 +351,10 @@ stop[data-weather] {
   [data-startpage='table'] :is(th, td):has([data-narrow='kept']) ~ :is(th, td) {
     padding-left: 0;
   }
+  /* A long identifier in a name breaks rather than pushing the card sideways. */
+  [data-startpage='table'] :is(th, td):has([data-kind='link']) {
+    overflow-wrap: anywhere;
+  }
 }
 
 /* As many tiles as fit; 156 px holds a state, a response time and an uptime in one line. */

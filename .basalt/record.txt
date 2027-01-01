@@ -1,5 +1,6 @@
 # Every waived rule and every seam use in this app, one line each.
 # Written by `basalt-ui lint --stats`: commit it, never edit it by hand.
+waiver basalt/app-spacing packages/basalt-ui-startpage/src/react/widgets/table.tsx -- optical offset by the button's own inset, no basalt-ui gap
 waiver basalt/control-home packages/basalt-ui-startpage/src/react/widgets/search.tsx -- it stores nothing and a home costs 6 KB of the first load; no basalt-ui gap
 waiver basalt/tw-off-law apps/web/src/gallery.tsx -- gallery frames of fixed card widths, no basalt-ui gap
 waiver basalt/untrusted-markdown apps/web/src/paint.ts -- React's own escaped output of this client's page, written by store.ts only; no basalt-ui gap

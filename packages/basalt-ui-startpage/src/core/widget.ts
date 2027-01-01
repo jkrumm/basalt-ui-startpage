@@ -216,7 +216,14 @@ export const tableWidget = defineWidget({
       .array(columnSchema)
       .min(1)
       .max(COLUMNS_MAX)
-      .describe('The columns, left to right; the rows keep the order of the source'),
+      .describe(
+        'The columns, left to right; the rows keep the order of the source until a head is pressed',
+      ),
+    limit: z
+      .int()
+      .positive()
+      .optional()
+      .describe('The rows shown first, after filter and sort; the rest is one press away'),
   }),
   example: {
     id: 'orders',

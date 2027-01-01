@@ -1,6 +1,9 @@
-/** What the table of rows shows: which columns a narrow card keeps and which rows a pressed state leaves. */
+/** What the table of rows shows: which columns a narrow card keeps, which rows a pressed state leaves. */
 import type { RowItem } from '../../core/shapes.ts'
 import type { TableColumn } from '../../core/widget.ts'
+
+/** The rows a table holds room for before it has any. */
+export const ROWS_EXPECTED = 4
 
 /** The keys of the columns a narrow card keeps. */
 export function narrowKeys(columns: readonly TableColumn[]): ReadonlySet<string> {

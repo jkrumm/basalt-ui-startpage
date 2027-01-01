@@ -171,6 +171,7 @@ function Widget({
           now={now}
           envelope={envelopeOf(widget, sources, 'row')}
           columns={options['columns'] as readonly TableColumn[]}
+          limit={options['limit'] as number | undefined}
         />
       )
     case 'services':
