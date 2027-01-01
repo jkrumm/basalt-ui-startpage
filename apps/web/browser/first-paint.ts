@@ -116,7 +116,9 @@ const isLive = `${text}.includes("Live")`
 let server = serve(0)
 const url = server.url.href
 await using view = new Bun.WebView({
-  backend: 'chrome',
+  // Without this Chrome keeps each load's page, renderer process and all, for a way back that no load here takes: ten
+  // loads then hold ten pages, and the step goes past its memory budget.
+  backend: { type: 'chrome', argv: ['--disable-back-forward-cache'] },
   width: 1800,
   height: 1200,
   console: (type, ...args) =>
