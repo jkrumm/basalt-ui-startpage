@@ -96,6 +96,16 @@ A new tab paints the last page at once from the browser's memory and then turns 
 4. Open a new tab. On the setup page, enter the server address and connect. Allow Chrome's permission request for that address, then choose which page a new tab opens.
 5. If the server refuses the extension, add its origin (`chrome-extension://<id>`, named in the refusal message) to `STARTPAGE_ALLOWED_ORIGINS`, and check that the server's host name is in `STARTPAGE_ALLOWED_HOSTS`, as for any browser. Restart the server and connect again.
 
+You can build the extension folder already filled in with your server's address and a page's id, so you type nothing in Chrome:
+
+```sh
+VITE_STARTPAGE_SERVER=https://<host> VITE_STARTPAGE_PAGE=<page-id> make extension
+```
+
+Load that folder, and a new tab opens the page without a setup page or a permission prompt, because the folder already holds that host's permission.
+
+Add `chrome-extension://<extension-id>` to the server's `STARTPAGE_ALLOWED_ORIGINS`, or it refuses icons and timing reports. Chrome derives this id from the folder's full path, so keep the folder in place. `chrome://extensions` shows it.
+
 To return to the setup page, open the extension's "Options".
 
 ### Safari

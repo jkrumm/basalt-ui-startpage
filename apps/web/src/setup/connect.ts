@@ -37,7 +37,8 @@ export const allow = (origin: string): Promise<boolean> =>
 /** Gives back the permission of a server that is no longer named. */
 export function release(former: string, next: string): void {
   if (patternOf(former) === patternOf(next)) return
-  void chrome.permissions.remove({ origins: [patternOf(former)] })
+  // A server the folder was built with keeps its permission: the browser refuses to take a required one.
+  void chrome.permissions.remove({ origins: [patternOf(former)] }).catch(() => undefined)
 }
 
 /** The pages of the server, or why it could not be asked. */

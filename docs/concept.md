@@ -258,6 +258,8 @@ from anywhere. `make extension` writes `apps/extension/dist/unpacked` and its zi
 
 - The setup page asks for the server's address, the page a new tab opens and the host permission of that one address. It
   is the only permission; the two settings are in the extension's own local storage.
+- A folder can be built filled in (`VITE_STARTPAGE_SERVER`, `VITE_STARTPAGE_PAGE`): it declares that one host's permission
+  in its manifest and needs no setup. What the setup page stores wins over it.
 - The client keeps its relative `/api` requests; in the extension they are sent to that address with the server's cookie,
   and icons and pictures take the address too. There is no service worker: the files are at hand.
 - The server answers the extension once its origin is named in `STARTPAGE_ALLOWED_ORIGINS` (whole origins, comma

@@ -6,7 +6,7 @@ import { Input } from 'basalt-ui/ui/input'
 import { Select } from 'basalt-ui/ui/select'
 import { Check, Plug } from 'lucide-react'
 import { useState, type FormEvent, type ReactElement } from 'react'
-import { settings } from '../server.ts'
+import { current, settings } from '../server.ts'
 import { forgetStored } from '../store.ts'
 import { allow, originOf, readPages, release, type PageChoice } from './connect.ts'
 
@@ -25,7 +25,7 @@ async function connectTo(server: string, permitted: Promise<boolean>): Promise<S
 
 /** Where the server is and which of its pages a new tab opens. */
 export function Setup(): ReactElement {
-  const [known] = useState(() => settings.get())
+  const [known] = useState(() => current())
   const [address, setAddress] = useState(known?.server ?? '')
   const [page, setPage] = useState(known?.page ?? '')
   const [step, setStep] = useState<Step>({ at: 'address' })

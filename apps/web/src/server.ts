@@ -35,19 +35,30 @@ export const settings = persisted<Settings | null>('startpage:server', {
 
 const inExtension = () => window.location.protocol === 'chrome-extension:'
 
+/** What a folder built for one server is filled in with (`apps/extension/build.ts`); null in every other build. */
+const preset: Settings | null = import.meta.env['VITE_STARTPAGE_SERVER']
+  ? {
+      server: import.meta.env['VITE_STARTPAGE_SERVER'],
+      page: import.meta.env['VITE_STARTPAGE_PAGE'] ?? '',
+    }
+  : null
+
+/** What the setup page stored, else what the folder was built with. */
+export const current = (): Settings | null => settings.get() ?? preset
+
 /** The page a new tab of this client opens; empty, the first one. */
-export const homePage = (): string => (inExtension() ? (settings.get()?.page ?? '') : '')
+export const homePage = (): string => (inExtension() ? (current()?.page ?? '') : '')
 
 /** The server this page was started against; empty when it is the one the page came from. */
 let connected = ''
 
 /** False once the setup page has named another server than this page shows: what it holds is not to be kept. */
-export const stillNamed = (): boolean => connected === '' || settings.get()?.server === connected
+export const stillNamed = (): boolean => connected === '' || current()?.server === connected
 
 /** False when the client cannot start yet, because no server is named; it then goes to the setup page. */
 export function connect(): boolean {
   if (!inExtension()) return true
-  const known = settings.get()
+  const known = current()
   if (known === null) {
     window.location.replace('/setup.html')
     return false
