@@ -13,8 +13,8 @@ const upstream = Bun.serve({
 // Null-safe: a page that never took its root says so in the until() message instead of a bare TypeError.
 const text = '(document.getElementById("root")?.textContent ?? "")'
 const server = await startServer()
-await using view = new Bun.WebView({ backend: 'chrome', width: 1800, height: 1200 })
 try {
+  await using view = new Bun.WebView({ backend: 'chrome', width: 1800, height: 1200 })
   await writeDashboard(server.folder, upstream.url.href, 'Work')
   await view.navigate(server.url)
   await until(

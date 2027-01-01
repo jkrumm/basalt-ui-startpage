@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto'
 import { cp, mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { chromium, type Page } from 'playwright-core'
+import { chromium, type BrowserContext, type Page } from 'playwright-core'
 import { startServer, writeDashboard } from '../../server/tests/process.ts'
 import { idleNote, idleShare, lowerIdle, paintBar } from '../../web/browser/host.ts'
 import manifest from '../manifest.json' with { type: 'json' }
@@ -42,25 +42,10 @@ const upstream = Bun.serve({
 const server = await startServer({
   env: { STARTPAGE_ALLOWED_ORIGINS: extension, STARTPAGE_TOKEN: TOKEN },
 })
-const context = await chromium.launchPersistentContext(join(root, 'profile'), {
-  channel: 'chromium',
-  headless: true,
-  args: [`--disable-extensions-except=${folder}`, `--load-extension=${folder}`],
-})
-
-// What the first paint showed, kept by the page itself: text awaited afterwards could have arrived later.
-await context.addInitScript(`
-  new PerformanceObserver((list, observer) => {
-    if (!list.getEntries().some((entry) => entry.name === 'first-contentful-paint')) return
-    observer.disconnect()
-    window.painted = document.getElementById('root')?.textContent ?? ''
-  }).observe({ type: 'paint', buffered: true })
-`)
-
 const says = (page: Page, text: string) => page.getByText(text).first().waitFor({ timeout: 15_000 })
 
-async function newTab(): Promise<Page> {
-  const page = await context.newPage()
+async function newTab(profile: BrowserContext): Promise<Page> {
+  const page = await profile.newPage()
   page.on('console', (message) => {
     if (message.type() === 'error') console.log('page:', message.text())
   })
@@ -68,7 +53,24 @@ async function newTab(): Promise<Page> {
   return page
 }
 
+// Opened right after the server: a launch that throws still stops the server in the finally.
+let context: BrowserContext | undefined
 try {
+  context = await chromium.launchPersistentContext(join(root, 'profile'), {
+    channel: 'chromium',
+    headless: true,
+    args: [`--disable-extensions-except=${folder}`, `--load-extension=${folder}`],
+  })
+
+  // What the first paint showed, kept by the page itself: text awaited afterwards could have arrived later.
+  await context.addInitScript(`
+  new PerformanceObserver((list, observer) => {
+    if (!list.getEntries().some((entry) => entry.name === 'first-contentful-paint')) return
+    observer.disconnect()
+    window.painted = document.getElementById('root')?.textContent ?? ''
+  }).observe({ type: 'paint', buffered: true })
+`)
+
   await writeDashboard(server.folder, upstream.url.href, 'Work')
   // An icon too: it is a picture the page asks its server for, not a request of the client's.
   const dashboard = Bun.file(join(server.folder, 'dashboard.yaml'))
@@ -85,7 +87,7 @@ try {
   await signIn.goto(`${origin}/?token=${TOKEN}`)
 
   // Not set up yet: a new tab goes to the setup page.
-  const setup = await newTab()
+  const setup = await newTab(context)
   setup.on('pageerror', (error) => console.log('page error:', error.message))
   await setup.waitForURL(`${extension}/setup.html`)
   // An address nobody answers is said as that, and the form stays.
@@ -142,7 +144,7 @@ try {
   const times: number[] = []
   let tab: Page | undefined
   for (let run = 1; run <= 2; run += 1) {
-    tab = await newTab()
+    tab = await newTab(context)
     await tab.waitForFunction(() => 'painted' in window)
     const painted = await tab.evaluate(() => (window as unknown as { painted: string }).painted)
     assert(painted.includes('Sweep the yard'), 'the last page is what paints first')
@@ -167,8 +169,8 @@ try {
   }
   console.log('passed')
 } finally {
-  await context.close()
   await server.stop()
   await upstream.stop(true)
+  await context?.close()
   await rm(root, { recursive: true, force: true })
 }
