@@ -1,4 +1,4 @@
-# Run it with Docker
+# Docker installation
 
 From a clone of this repository, two commands start the start page on any server with Docker and Compose.
 
