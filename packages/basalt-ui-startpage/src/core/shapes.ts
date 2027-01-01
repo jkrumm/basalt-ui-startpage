@@ -1,7 +1,16 @@
 import { z } from 'zod'
 import { WEB_LINK } from './link.ts'
 
-export const SHAPES = ['status', 'machine', 'meter', 'stat', 'list', 'weather', 'quote'] as const
+export const SHAPES = [
+  'status',
+  'machine',
+  'meter',
+  'stat',
+  'list',
+  'weather',
+  'quote',
+  'row',
+] as const
 export const shapeSchema = z.enum(SHAPES)
 export type Shape = z.infer<typeof shapeSchema>
 
@@ -129,6 +138,11 @@ export const quoteItemSchema = z.object({
     .describe('Closes of the last month, oldest first'),
 })
 
+/** One row of a table. Beside `id` and `link` every key is a value a column of the page file can show. */
+export const rowItemSchema = z
+  .object({ id: text, link: webLinkSchema.optional() })
+  .catchall(z.union([z.string(), z.number(), z.boolean()]))
+
 /** The weather in words; a source never hands on the numbers of its service. */
 export const WEATHER_CONDITIONS = [
   'clear',
@@ -223,6 +237,7 @@ export type MeterItem = z.infer<typeof meterItemSchema>
 export type StatItem = z.infer<typeof statItemSchema>
 export type ListItem = z.infer<typeof listItemSchema>
 export type QuoteItem = z.infer<typeof quoteItemSchema>
+export type RowItem = z.infer<typeof rowItemSchema>
 
 interface Items {
   status: StatusItem
@@ -232,6 +247,7 @@ interface Items {
   list: ListItem
   weather: WeatherItem
   quote: QuoteItem
+  row: RowItem
 }
 
 /** One item of a shape. */
@@ -259,9 +275,17 @@ export const dataSchemas = {
   list: itemsOf(listItemSchema),
   weather: itemsOf(weatherItemSchema),
   quote: itemsOf(quoteItemSchema),
+  row: itemsOf(rowItemSchema),
 }
 
 export const shapeExamples: { readonly [S in Shape]: ShapeItem<S> } = {
+  row: {
+    id: 'order-1042',
+    link: 'https://orders.example.com/1042',
+    title: 'Replace the front door hinge',
+    status: 'Open',
+    updated: '2030-01-01T00:00:00Z',
+  },
   quote: {
     id: 'btc',
     label: 'Bitcoin',

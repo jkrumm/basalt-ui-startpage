@@ -55,7 +55,8 @@
                   "stat",
                   "list",
                   "weather",
-                  "quote"
+                  "quote",
+                  "row"
                 ]
               }
             },
@@ -286,6 +287,82 @@
                                     "type": "string",
                                     "minLength": 1
                                   }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "if": {
+                              "properties": {
+                                "type": {
+                                  "const": "table"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ]
+                            },
+                            "then": {
+                              "properties": {
+                                "columns": {
+                                  "minItems": 1,
+                                  "maxItems": 8,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "key": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "The key of the row whose value the column shows"
+                                      },
+                                      "label": {
+                                        "description": "The head of the column; left out, the key",
+                                        "type": "string",
+                                        "minLength": 1
+                                      },
+                                      "kind": {
+                                        "default": "text",
+                                        "description": "link: the name of the row, which opens its link and wraps. state: a word with a mark. time: an ISO 8601 time, drawn as an age. number: right-aligned",
+                                        "type": "string",
+                                        "enum": [
+                                          "text",
+                                          "link",
+                                          "state",
+                                          "time",
+                                          "number"
+                                        ]
+                                      },
+                                      "tones": {
+                                        "description": "Of a state column: the values that take a colour; the others are neutral",
+                                        "type": "object",
+                                        "propertyNames": {
+                                          "type": "string"
+                                        },
+                                        "additionalProperties": {
+                                          "type": "string",
+                                          "enum": [
+                                            "good",
+                                            "warn",
+                                            "bad"
+                                          ]
+                                        }
+                                      },
+                                      "filter": {
+                                        "description": "Of a state column: a press per value above the table shows only its rows",
+                                        "type": "boolean"
+                                      },
+                                      "narrow": {
+                                        "description": "Stays on a narrow card; where no column says so, the link, the first state and the first time stay",
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "key"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "description": "The columns, left to right; the rows keep the order of the source"
                                 }
                               }
                             }

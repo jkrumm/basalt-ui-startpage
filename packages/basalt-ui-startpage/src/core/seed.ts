@@ -8,6 +8,7 @@ import type {
   MachineItem,
   MeterItem,
   QuoteItem,
+  RowItem,
   StatItem,
   StatusItem,
   WeatherCondition,
@@ -127,6 +128,14 @@ const dashboard: Dashboard = {
       staleAfter: '30m',
       shape: 'quote',
       map: 'markets[].{id: id, label: name, price: last, currency: currency, day: day, week: week, year: year, series: closes}',
+    },
+    orders: {
+      type: 'http',
+      use: 'queue',
+      path: '/v1/orders',
+      every: '5m',
+      shape: 'row',
+      map: 'orders[].{id: id, link: url, title: title, customer: customer, status: state, items: count, updated: changed}',
     },
     weather: {
       type: 'open-meteo',
@@ -328,6 +337,33 @@ const dashboard: Dashboard = {
           span: 12,
           widgets: [{ id: 'uptime', type: 'uptime', source: 'apps' }],
         },
+        {
+          id: 'orders',
+          title: 'Orders',
+          span: 12,
+          widgets: [
+            {
+              id: 'orders',
+              type: 'table',
+              source: 'orders',
+              link: 'https://orders.example.com',
+              columns: [
+                { key: 'id', label: 'Order' },
+                { key: 'title', label: 'Item', kind: 'link' },
+                { key: 'customer', label: 'Customer' },
+                {
+                  key: 'status',
+                  label: 'Status',
+                  kind: 'state',
+                  tones: { Late: 'warn', Returned: 'bad' },
+                  filter: true,
+                },
+                { key: 'items', label: 'Items', kind: 'number' },
+                { key: 'updated', label: 'Updated', kind: 'time' },
+              ],
+            },
+          ],
+        },
       ],
     },
   ],
@@ -445,6 +481,7 @@ function seedSources(now: number, state: SourceState): Snapshot['sources'] {
     workshop: envelope('list', 45 * MINUTE, seedEntries(read, 'workshop', WORKSHOP)),
     reading: envelope('list', 45 * MINUTE, seedEntries(read, 'reading', READING)),
     markets: envelope('quote', 30 * MINUTE, seedMarkets()),
+    orders: envelope('row', 15 * MINUTE, seedOrders(read)),
     weather: envelope('weather', 45 * MINUTE, seedWeather(read)),
   }
 }
@@ -705,6 +742,27 @@ function seedEntries(now: number, kind: string, entries: Entries): ListItem[] {
     link: `https://news.example.com/${kind}/${index + 1}`,
     at: iso(now - hours * HOUR),
     ...(index > 0 && { image: `https://news.example.com/${kind}/${index + 1}.jpg` }),
+  }))
+}
+
+/** Made up orders of a made up workshop. */
+function seedOrders(now: number): RowItem[] {
+  const orders = [
+    ['A-1042', 'Oak shelf, two brackets', 'Robin Example', 'Late', 3, 2],
+    ['A-1041', 'Bench for the front garden, oiled', 'Sam Example', 'Open', 1, 5],
+    ['A-1039', 'Picture frames in three sizes', 'Town Library', 'Open', 12, 27],
+    ['A-1036', 'Cutting board with a juice groove', 'Kim Example', 'Shipped', 2, 51],
+    ['A-1032', 'Drawer fronts', 'Green Nursery', 'Returned', 4, 76],
+    ['A-1028', 'Step stool', 'Robin Example', 'Shipped', 1, 99],
+  ] as const
+  return orders.map(([id, title, customer, status, items, hours]) => ({
+    id,
+    link: `https://orders.example.com/${id}`,
+    title,
+    customer,
+    status,
+    items,
+    updated: iso(now - hours * HOUR),
   }))
 }
 

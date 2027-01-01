@@ -328,6 +328,31 @@ stop[data-weather] {
   }
 }
 
+/* A table of rows: the name takes what the other columns leave and wraps, so it is never cut. A row is its link's. */
+[data-startpage='table'] tbody tr {
+  position: relative;
+}
+[data-startpage='table'] :is(th, td) {
+  white-space: nowrap;
+}
+[data-startpage='table'] :is(th, td):has([data-kind='link']) {
+  width: 100%;
+  min-width: calc(var(--basalt-space) * 40);
+  white-space: normal;
+}
+/* A narrow card keeps the columns that say what a row is, where it stands and since when. */
+@container (width < 50rem) {
+  [data-startpage='table'] :is(th, td):has([data-narrow='dropped']) {
+    display: none;
+  }
+}
+/* On the narrowest they stand closer, so a name keeps its room. */
+@container (width < 30rem) {
+  [data-startpage='table'] :is(th, td):has([data-narrow='kept']) ~ :is(th, td) {
+    padding-left: 0;
+  }
+}
+
 /* As many tiles as fit; 156 px holds a state, a response time and an uptime in one line. */
 [data-startpage='apps'] {
   grid-template-columns: repeat(auto-fill, minmax(calc(var(--basalt-space) * 39), 1fr));

@@ -8,7 +8,7 @@ export const registry = createRegistry({
   sources: [
     defineSource({
       type: 'http',
-      shapes: ['status', 'machine', 'meter', 'stat', 'list', 'quote'],
+      shapes: ['status', 'machine', 'meter', 'stat', 'list', 'quote', 'row'],
       connection: { types: ['http'] },
       settings: z.object({ path: z.string().startsWith('/'), map }),
       every: '60s',

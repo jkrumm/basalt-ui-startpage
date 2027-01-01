@@ -1,0 +1,4 @@
+project: basalt-ui-startpage
+kind: Added
+body: A `table` widget draws the rows of any source in the columns the page file names, with a press per state to show only its rows.
+time: 2027-01-01T16:00:00.000000+01:00

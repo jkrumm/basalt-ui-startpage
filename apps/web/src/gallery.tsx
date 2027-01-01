@@ -4,7 +4,13 @@ import { cn } from 'basalt-ui'
  * `bun run gallery` into `dist-gallery`, never part of the client.
  */
 import './index.css'
-import { SOURCE_STATES, seedPage, type Envelope, type Shape } from 'basalt-ui-startpage/core'
+import {
+  SOURCE_STATES,
+  seedPage,
+  type Envelope,
+  type Shape,
+  type TableColumn,
+} from 'basalt-ui-startpage/core'
 import {
   AppsWidget,
   ClockFace,
@@ -15,6 +21,7 @@ import {
   LinksWidget,
   SearchWidget,
   ServicesWidget,
+  TableWidget,
   ListWidget,
   MachinesWidget,
   MarketsWidget,
@@ -30,7 +37,11 @@ const NOW = new Date('2030-01-01T12:00:00Z')
 // The seed has no `empty` state: it is a fresh page whose sources gave nothing.
 const wanted = new URLSearchParams(window.location.search).get('state')
 const state = SOURCE_STATES.find((known) => known === wanted) ?? 'fresh'
-const { sources } = seedPage(NOW, state).snapshot
+const { sources, pages } = seedPage(NOW, state).snapshot
+
+const tableColumns = pages
+  .flatMap((page) => page.sections.flatMap((section) => section.widgets))
+  .find((widget) => widget.type === 'table')!.options['columns'] as readonly TableColumn[]
 
 function envelope<S extends Shape>(id: string, shape: S): Envelope<S> {
   const found = sources[id]
@@ -176,6 +187,16 @@ function Gallery(): ReactElement {
         key="w"
         title="Markets"
         envelopes={[envelope('markets', 'quote')]}
+        now={now}
+      />,
+    ],
+    [
+      'table',
+      <TableWidget
+        key="w"
+        title="Orders"
+        columns={tableColumns}
+        envelope={envelope('orders', 'row')}
         now={now}
       />,
     ],

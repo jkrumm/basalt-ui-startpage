@@ -100,6 +100,14 @@ export default defineDashboard({
       shape: 'quote',
       map: 'markets[].{id: id, label: name, price: last, currency: currency, day: day, week: week, year: year, series: closes}',
     },
+    orders: {
+      type: 'http',
+      use: 'queue',
+      path: '/v1/orders',
+      every: '5m',
+      shape: 'row',
+      map: 'orders[].{id: id, link: url, title: title, customer: customer, status: state, items: count, updated: changed}',
+    },
     weather: {
       type: 'open-meteo',
       every: '15m',
@@ -432,6 +440,33 @@ export default defineDashboard({
               id: 'uptime',
               type: 'uptime',
               source: 'apps',
+            },
+          ],
+        },
+        {
+          id: 'orders',
+          title: 'Orders',
+          span: 12,
+          widgets: [
+            {
+              id: 'orders',
+              type: 'table',
+              source: 'orders',
+              link: 'https://orders.example.com',
+              columns: [
+                { key: 'id', label: 'Order' },
+                { key: 'title', label: 'Item', kind: 'link' },
+                { key: 'customer', label: 'Customer' },
+                {
+                  key: 'status',
+                  label: 'Status',
+                  kind: 'state',
+                  tones: { Late: 'warn', Returned: 'bad' },
+                  filter: true,
+                },
+                { key: 'items', label: 'Items', kind: 'number' },
+                { key: 'updated', label: 'Updated', kind: 'time' },
+              ],
             },
           ],
         },

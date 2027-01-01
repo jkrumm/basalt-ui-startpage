@@ -156,6 +156,7 @@ A source fills a shape and a widget draws it. Every item has an `id` and, except
 | `list` | `value`, `state`, `detail`, `link`, `at`, `image` | `list`, `feed` |
 | `weather` | `zone`, `units`, `now`, `hours`, `days`, `credit`, `here` | `weather` |
 | `quote` | `detail`, `link`, `price`, `currency`, `day`, `week`, `year` (percent), `series` | `markets` |
+| `row` | `link`, and any further key with a text, a number or a boolean; no `label` | `table` |
 
 A `state` is `ok`, `warn`, `down`, `paused` or `unknown`. `startpage list shapes` prints an example of each.
 
@@ -176,6 +177,7 @@ A widget has an `id`, a `type`, a `source` where it draws one, a `title` and a `
 | `feed` | `limit`, `images` |
 | `weather` | none |
 | `markets` | `with`: further quote sources for the same table |
+| `table` | `columns`: 1 to 8 of `key`, `label`, `kind` (`text`, `link`, `state`, `time`, `number`), `tones` (by value, `good`, `warn` or `bad`), `filter` and `narrow` |
 | `services` | `tabs`: 1 to 8 of `label` and `source`, one tab each, such as one per host; `source` of the widget feeds the first tab, Alerts |
 | `search` | `engine` (an address with `{query}`), `bangs` |
 | `links` | `items` (`label`, `link`, `icon`, `group`) |

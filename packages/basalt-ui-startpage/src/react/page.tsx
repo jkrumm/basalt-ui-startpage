@@ -18,7 +18,7 @@ import { ClockWidget, readerLocale, type Zone } from './widgets/clock.tsx'
 import { FeedWidget, picturePath } from './widgets/feed.tsx'
 import { FiguresWidget } from './widgets/figures.tsx'
 import { rowsOf } from './widgets/rows-model.ts'
-import type { Rise } from '../core/widget.ts'
+import type { Rise, TableColumn } from '../core/widget.ts'
 import { LimitsWidget } from './widgets/limits.tsx'
 import { LinksWidget, type LinkItem } from './widgets/links.tsx'
 import { MarketsWidget } from './widgets/markets-slot.tsx'
@@ -27,6 +27,7 @@ import { MachinesWidget } from './widgets/machines.tsx'
 import type { SearchEntry } from './widgets/search-model.ts'
 import { SearchWidget } from './widgets/search.tsx'
 import { ServicesWidget } from './widgets/services-slot.tsx'
+import { TableWidget } from './widgets/table-slot.tsx'
 import { UptimeWidget } from './widgets/uptime.tsx'
 import { WeatherWidget } from './widgets/weather-slot.tsx'
 
@@ -161,6 +162,15 @@ function Widget({
           envelopes={[source, ...(options['with'] as readonly string[])].map((id) =>
             envelopeOf({ ...widget, source: id }, sources, 'quote'),
           )}
+        />
+      )
+    case 'table':
+      return (
+        <TableWidget
+          {...head}
+          now={now}
+          envelope={envelopeOf(widget, sources, 'row')}
+          columns={options['columns'] as readonly TableColumn[]}
         />
       )
     case 'services':

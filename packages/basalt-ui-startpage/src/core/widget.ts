@@ -180,6 +180,56 @@ export const marketsWidget = defineWidget({
   example: { id: 'markets', type: 'markets', source: 'markets' },
 })
 
+const COLUMNS_MAX = 8
+
+const columnSchema = z.strictObject({
+  key: z.string().min(1).describe('The key of the row whose value the column shows'),
+  label: z.string().min(1).optional().describe('The head of the column; left out, the key'),
+  kind: z
+    .enum(['text', 'link', 'state', 'time', 'number'])
+    .default('text')
+    .describe(
+      'link: the name of the row, which opens its link and wraps. state: a word with a mark. time: an ISO 8601 time, drawn as an age. number: right-aligned',
+    ),
+  tones: z
+    .record(z.string(), z.enum(['good', 'warn', 'bad']))
+    .optional()
+    .describe('Of a state column: the values that take a colour; the others are neutral'),
+  filter: z
+    .boolean()
+    .optional()
+    .describe('Of a state column: a press per value above the table shows only its rows'),
+  narrow: z
+    .boolean()
+    .optional()
+    .describe(
+      'Stays on a narrow card; where no column says so, the link, the first state and the first time stay',
+    ),
+})
+export type TableColumn = z.output<typeof columnSchema>
+
+export const tableWidget = defineWidget({
+  type: 'table',
+  shapes: ['row'],
+  options: z.object({
+    columns: z
+      .array(columnSchema)
+      .min(1)
+      .max(COLUMNS_MAX)
+      .describe('The columns, left to right; the rows keep the order of the source'),
+  }),
+  example: {
+    id: 'orders',
+    type: 'table',
+    source: 'orders',
+    columns: [
+      { key: 'title', label: 'Order', kind: 'link' },
+      { key: 'status', label: 'Status', kind: 'state', tones: { Late: 'warn' }, filter: true },
+      { key: 'updated', label: 'Updated', kind: 'time' },
+    ],
+  },
+})
+
 const TABS_MAX = 8
 
 export const servicesWidget = defineWidget({
@@ -273,6 +323,7 @@ export const widgetTypes = [
   feedWidget,
   weatherWidget,
   marketsWidget,
+  tableWidget,
   servicesWidget,
   searchWidget,
   linksWidget,
