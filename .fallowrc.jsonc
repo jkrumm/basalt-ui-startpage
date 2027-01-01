@@ -1,0 +1,24 @@
+{
+  // Files the build or a page runs by name, which fallow cannot follow from an import.
+  // The HTML pages load demo/main.tsx, setup/main.tsx and gallery.tsx; clientFiles() builds paint.ts and sw.ts;
+  // vite.extension.config.ts is run by apps/extension; basalt-ui tokens:css reads basalt.tokens.ts and writes tokens.css;
+  // startpage build runs examples/dashboard.ts.
+  "entry": [
+    "apps/web/src/demo/main.tsx",
+    "apps/web/src/setup/main.tsx",
+    "apps/web/src/gallery.tsx",
+    "apps/web/src/paint.ts",
+    "apps/web/src/sw.ts",
+    "apps/web/src/basalt.tokens.ts",
+    "apps/web/src/tokens.css",
+    "apps/web/vite.extension.config.ts",
+    "packages/basalt-ui-startpage/examples/dashboard.ts"
+  ],
+  // chart.tsx's lazy Sparkline wraps the same name from marks.ts on purpose: the wrapper loads the module on demand.
+  "ignoreExports": [
+    { "file": "packages/basalt-ui-startpage/src/react/widgets/chart.tsx", "exports": ["Sparkline"] },
+    { "file": "packages/basalt-ui-startpage/src/react/widgets/marks.ts", "exports": ["Sparkline"] }
+  ],
+  // lucide-static is read at run time by name (node/icons.ts resolves its icons folder), so no import names it.
+  "ignoreDependencies": ["lucide-static"]
+}
