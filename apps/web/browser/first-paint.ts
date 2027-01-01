@@ -1,16 +1,20 @@
 /**
  * The acceptance of the painting, in a real Chrome over the built files (`make browser`; it needs a
  * Chrome on the machine, so it is no step of `make check`). A local server serves `dist` with the
- * invented page and can answer late or be gone. It fails on the first thing that is not so.
+ * invented page and can answer late or be gone. It fails on the first thing that is not so. The paint
+ * time is said on every run and held to its bar only with `--bar` (`make paint`): it is wall clock, so
+ * it belongs to a quiet host, and the behaviour to check.yml on a change of what shapes it (`make browser`).
  */
 import { seedPage, type Snapshot } from 'basalt-ui-startpage/core'
 import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
-import { idleNote, idleShare, lowerIdle, paintBar } from './host.ts'
+import { CHROME, idleShare, judgePaint } from './host.ts'
 import { until } from './until.ts'
 
 const DIST = resolve(import.meta.dir, '../dist')
-const RUNS = 10
+const JUDGED = process.argv.includes('--bar')
+// A load takes most of a minute. Ten are for the time's statistic; without a bar three show the behaviour.
+const RUNS = JUDGED ? 10 : 3
 const DELAY_MS = 3_000
 // Judged on the second fastest load, not the median: this is wall clock on a shared host, where load stretches some
 // loads far past the page's own cost and never shortens one. The bar sits under the 100 ms goal to make up for it, and
@@ -120,7 +124,7 @@ try {
   await using view = new Bun.WebView({
     // Without this Chrome keeps each load's page, renderer process and all, for a way back that no load here takes: ten
     // loads then hold ten pages, and the step goes past its memory budget.
-    backend: { type: 'chrome', argv: ['--disable-back-forward-cache'] },
+    backend: { ...CHROME, argv: [...CHROME.argv, '--disable-back-forward-cache'] },
     width: 1800,
     height: 1200,
     console: (type, ...args) =>
@@ -150,7 +154,7 @@ try {
   )
 
   delay = DELAY_MS
-  const idleBefore = await idleShare()
+  const idleBefore = JUDGED ? await idleShare() : undefined
   const times: number[] = []
   for (let run = 1; run <= RUNS; run += 1) {
     change = run
@@ -187,18 +191,16 @@ try {
     0,
   )
 
-  const idle = lowerIdle(idleBefore, await idleShare())
-  const bar = paintBar(idle, PAINT_MAX_MS)
   const sorted = times.toSorted((a, b) => a - b)
-  const median = (sorted[RUNS / 2 - 1]! + sorted[RUNS / 2]!) / 2
+  const median = (sorted[Math.floor((RUNS - 1) / 2)]! + sorted[Math.ceil((RUNS - 1) / 2)]!) / 2
   const judged = sorted[1]!
-  console.log(
-    `first contentful paint, ms: ${sorted.map(Math.round).join(' ')}; median ${median.toFixed(0)}, judged ${judged.toFixed(0)}; ${idleNote(idle)}, bar ${bar} ms`,
-  )
-  assert(
-    judged < bar,
-    `the second fastest load, ${judged} ms, is not under ${bar} ms (${idleNote(idle)})`,
-  )
+  await judgePaint({
+    measured: `first contentful paint, ms: ${sorted.map(Math.round).join(' ')}; median ${median.toFixed(0)}, judged ${judged.toFixed(0)}`,
+    what: 'the second fastest load',
+    ms: judged,
+    judgedMs: PAINT_MAX_MS,
+    before: idleBefore,
+  })
   assert(paints.length > 0, 'the paint time was reported')
   console.log('paint report:', JSON.stringify(paints[0]))
 

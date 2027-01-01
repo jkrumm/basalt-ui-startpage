@@ -1,4 +1,4 @@
-.PHONY: help install check check-fast check-unwrapped light build extension browser browser-run deps image deploy release release-dry version verify verify-demo logs
+.PHONY: help install check check-fast check-unwrapped light build extension browser browser-run paint paint-run deps image deploy release release-dry version verify verify-demo logs
 .DEFAULT_GOAL := help
 PKG ?= basalt-ui-startpage
 
@@ -23,13 +23,20 @@ extension: ## The browser extension: apps/extension/dist/unpacked and its zip. N
 
 # One slot around the builds and the tests that read them, so all run on one host: a slot run inside a held slot takes
 # none and is placed nowhere. --mac: the step hosts have no Chrome.
-browser: ## The painting's and the extension's acceptance in a real Chrome. Not part of check
+browser: ## What the painting and the extension do in a real Chrome. Not part of check: CI runs it (check.yml)
 	$(subst slot run,slot run --mac,$(call slot,browser)) $(MAKE) --no-print-directory browser-run
 
-# What the step itself runs, so it installs too; `install` would refuse inside a lead's slot.
+# What CI runs, so it installs too; `install` would refuse inside a lead's slot.
 browser-run: deps build extension
 	bun run --cwd apps/web browser
 	bun run --cwd apps/extension browser
+
+paint: ## The paint times against their bars, by hand; the mini runs it once a night (scripts/paint-nightly.sh)
+	$(subst slot run,slot run --mac,$(call slot,paint)) $(MAKE) --no-print-directory paint-run
+
+paint-run: deps build extension
+	bun run --cwd apps/web paint
+	bun run --cwd apps/extension paint
 
 image: ## The Docker image through compose.yaml: build, start, token, restart, size. Needs Docker and a Chrome
 	$(call slot,image) bun run --cwd apps/web compose

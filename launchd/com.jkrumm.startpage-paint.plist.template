@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.jkrumm.startpage-paint</string>
+
+  <!-- Rendered by scripts/deploy.sh, as the server's plist is: __RELEASE__ is the release it measures. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>__HOME__/.local/bin/jobrun</string>
+    <string>startpage-paint</string>
+    <string>--owner</string>
+    <string>basalt-ui-startpage</string>
+    <string>--every</string>
+    <string>86400</string>
+    <string>--timeout</string>
+    <string>1800</string>
+    <string>--</string>
+    <string>/bin/zsh</string>
+    <string>__RELEASE__/scripts/paint-nightly.sh</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>__HOME__/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>__HOME__</string>
+  </dict>
+
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>4</integer>
+    <key>Minute</key>
+    <integer>40</integer>
+  </dict>
+  <!-- It measures time: a background job runs many times slower and would fail its own bar. -->
+  <key>ProcessType</key>
+  <string>Interactive</string>
+
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/startpage-paint.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/startpage-paint.log</string>
+</dict>
+</plist>

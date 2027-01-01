@@ -17,14 +17,20 @@ the first screen. A change that departs from it changes that page in the same co
 ## Validate
 
 Run `make check` (everything) or `make check-fast` (no web build) bare, never under a `factory slot run` of your own:
-the test and build steps take their own slots. CI's `check.yml` runs `make check`. No step of it starts a browser.
+the test and build steps take their own slots. CI's `check.yml` runs `make check` as the job `check`; no step of it starts
+a browser.
 `make build` fails when the client's first load is over its byte bar (`apps/web/scripts/first-load.ts`) or when the
-demo names something outside the invented page (`apps/web/scripts/demo-names.ts`). After a change
-of what the client paints, stores or caches, or of how the server starts or serves it, run `make browser` (a Chrome on this machine; `SHOT_DIR=<dir>` keeps frames).
+demo names something outside the invented page (`apps/web/scripts/demo-names.ts`). What the client
+paints, stores and caches, and how the server serves it, is checked in a real Chrome by `check.yml`'s job `browser`, on a
+change of `apps/web`, `apps/extension`, `apps/server`, `packages`, `bun.lock`, the Makefile or `check.yml`. A lead does
+not run it on the mini: CI does. `make browser` is for a person (`SHOT_DIR=<dir>` keeps frames).
+Paint times are not judged there: `make paint` holds them to their bars, and the mini runs it every night from the
+deployed release (`com.jkrumm.startpage-paint`, installed by `make deploy`; `jobrun` records it, log
+`~/Library/Logs/startpage-paint.log`).
 `apps/web` takes only types from `core`: its schemas are too large for the first load. `gallery.tsx` is outside the client
 build and reads the seed.
 `apps/extension` builds the web client (`vite.extension.config.ts`) into the browser extension: `make extension`, part of
-`make check`; its browser test is part of `make browser` and uses Playwright's Chromium.
+`make check`; its browser test is part of `make browser` and `make paint` and uses Playwright's Chromium.
 `basalt-public-scan` is part of it and reads tracked files only.
 `make image` builds the Docker image and runs it through `compose.yaml` (`docs/install.md`); it needs Docker, which
 `image.yml` has in CI: on a change of the files that shape the image or its test (its `paths`), and once a day. Run it
@@ -63,7 +69,7 @@ A test sits in a workspace's `tests/`, never beside its source.
 ## Release
 
 A merge is not a release. `make release-dry` previews the next release of `basalt-ui-startpage` from origin/master;
-`make release` releases it (`gh` signed in, a green `check` run on its head, the version typed to confirm). Both run
+`make release` releases it (`gh` signed in, a green `check.yml` run on its head, its `browser` job included, the version typed to confirm). Both run
 `basalt-release` of `basalt-config`, which holds the release rule; change the rule there. Nobody dispatches `release.yml`
 or `publish.yml` by hand.
 

@@ -6,6 +6,7 @@
   "scripts": {
     "build": "bun --bun vite build && bun scripts/first-load.ts",
     "browser": "bun browser/first-paint.ts && bun browser/serve.ts && bun browser/start-widgets.ts && bun browser/floor.ts && bun browser/render.ts",
+    "paint": "bun browser/first-paint.ts --bar",
     "compose": "bun browser/compose.ts",
     "gallery": "vite build -c vite.gallery.config.ts && bun scripts/demo-files.ts gallery",
     "preview": "vite preview",

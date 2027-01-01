@@ -2,6 +2,7 @@
  * The acceptance of the extension in a real Chromium (`make browser`; Playwright's, as branded Chrome loads no unpacked
  * extension from a flag): set up against the built server, then a new tab paints the last page with the server stopped.
  * The browser's own permission prompt cannot be pressed, so the copy that is loaded has the hosts granted already.
+ * The paint time is held to its bar only with `--bar` (`make paint`).
  */
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -10,10 +11,11 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { chromium, type BrowserContext, type Page } from 'playwright-core'
 import { startServer, writeDashboard } from '../../server/tests/process.ts'
-import { idleNote, idleShare, lowerIdle, paintBar } from '../../web/browser/host.ts'
+import { idleShare, judgePaint } from '../../web/browser/host.ts'
 import manifest from '../manifest.json' with { type: 'json' }
 
 const PAINT_MAX_MS = 100
+const JUDGED = process.argv.includes('--bar')
 const TOKEN = 'invented-token-'.repeat(3)
 
 const root = await realpath(await mkdtemp(join(tmpdir(), 'startpage-extension-')))
@@ -140,7 +142,7 @@ try {
   await server.stop()
   // Twice, the first tab left open. The first starts the extension's process, which costs a bare page of one line the
   // same, so its time is said and not judged; the second is the page's own.
-  const idleBefore = await idleShare()
+  const idleBefore = JUDGED ? await idleShare() : undefined
   const times: number[] = []
   let tab: Page | undefined
   for (let run = 1; run <= 2; run += 1) {
@@ -155,13 +157,14 @@ try {
     )
     await says(tab, 'Updated')
   }
-  const idle = lowerIdle(idleBefore, await idleShare())
-  const bar = paintBar(idle, PAINT_MAX_MS)
   const [cold, warm] = times.map(Math.round)
-  console.log(
-    `new tab, server stopped, first contentful paint: ${cold} ms starting the extension, ${warm} ms after; ${idleNote(idle)}, bar ${bar} ms`,
-  )
-  assert(warm! < bar, `${warm} ms is not under ${bar} ms (${idleNote(idle)})`)
+  await judgePaint({
+    measured: `new tab, server stopped, first contentful paint: ${cold} ms starting the extension, ${warm} ms after`,
+    what: 'the warm new tab',
+    ms: warm!,
+    judgedMs: PAINT_MAX_MS,
+    before: idleBefore,
+  })
   if (shot !== undefined) {
     await tab!.screenshot({ path: join(shot, 'extension-away.png') })
     await tab!.goto(`${extension}/setup.html`)

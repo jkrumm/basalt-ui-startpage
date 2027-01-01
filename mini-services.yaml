@@ -8,3 +8,9 @@ services:
     process_type: interactive
     memory_mib: 140
     note: "every new tab waits on it; 86 to 94 MiB footprint with real sources in the first minutes after a start, budget 1.5 times that with room for its 32 MiB picture cache"
+  - name: basalt-ui-startpage-paint
+    kind: launchd
+    tier: core
+    label: com.jkrumm.startpage-paint
+    memory_mib: 2300
+    note: "nightly paint times under jobrun (scripts/paint-nightly.sh), a few minutes; a run's process tree peaked at 1512 MiB of summed RSS, which counts Chrome's shared pages once per process"

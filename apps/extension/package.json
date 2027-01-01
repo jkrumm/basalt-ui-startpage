@@ -6,6 +6,7 @@
   "scripts": {
     "build": "bun build.ts",
     "browser": "bun browser/new-tab.ts",
+    "paint": "bun browser/new-tab.ts --bar",
     "typecheck": "bun check --no-script"
   },
   "devDependencies": {

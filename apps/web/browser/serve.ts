@@ -3,6 +3,7 @@
  * the page, and a change of the file that arrives without a reload.
  */
 import { startServer, writeDashboard } from '../../server/tests/process.ts'
+import { CHROME } from './host.ts'
 import { until } from './until.ts'
 
 const upstream = Bun.serve({
@@ -14,7 +15,7 @@ const upstream = Bun.serve({
 const text = '(document.getElementById("root")?.textContent ?? "")'
 const server = await startServer()
 try {
-  await using view = new Bun.WebView({ backend: 'chrome', width: 1800, height: 1200 })
+  await using view = new Bun.WebView({ backend: CHROME, width: 1800, height: 1200 })
   await writeDashboard(server.folder, upstream.url.href, 'Work')
   await view.navigate(server.url)
   await until(
