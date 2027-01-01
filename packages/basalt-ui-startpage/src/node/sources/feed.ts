@@ -194,7 +194,7 @@ function entryOf(
 const newestFirst = (a: Entry, b: Entry) => (b.item.at ?? '').localeCompare(a.item.at ?? '')
 
 /** The entries of an RSS 2, RSS 1 or Atom document, newest first. Throws on anything else. */
-export function readFeed(text: string, feed: string, base?: string): Entry[] {
+function readFeed(text: string, feed: string, base?: string): Entry[] {
   const document = parseDocument(text, { xmlMode: true })
   const root = (DomUtils.getChildren(document) ?? [])
     .filter(isElement)

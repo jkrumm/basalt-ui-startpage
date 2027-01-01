@@ -1,7 +1,7 @@
 /** Local servers for the tests of the sources: each request is written down. */
 type Handler = (request: Request, url: URL) => Response | Promise<Response>
 
-export interface Seen {
+interface Seen {
   readonly path: string
   readonly method: string
   readonly headers: Headers

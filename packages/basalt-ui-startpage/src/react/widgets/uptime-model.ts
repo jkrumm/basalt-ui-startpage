@@ -5,7 +5,7 @@
 // Types only: the schemas stay out of the client's first load.
 import type { INCIDENTS_MAX, ItemState, StatusItem } from '../../core/shapes.ts'
 
-export const DAYS = 30
+const DAYS = 30
 const MINUTE_MS = 60_000
 const DAY_MS = 86_400_000
 /** As many as an item lists: one that carries this many may have had more. */

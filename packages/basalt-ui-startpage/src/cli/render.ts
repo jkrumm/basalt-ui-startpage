@@ -134,7 +134,7 @@ async function savedData(env: Env): Promise<Record<string, Last>> {
   }
 }
 
-export class StateError extends Error {}
+class StateError extends Error {}
 
 interface Known {
   readonly last: Readonly<Record<string, Last>>
@@ -244,7 +244,7 @@ export function composeSnapshot({
   return { snapshot, origins }
 }
 
-export class FixtureError extends Error {}
+class FixtureError extends Error {}
 
 /** The built client: the one named, the one the package ships, or the one of a checkout. */
 async function clientFolder(env: Env): Promise<string | undefined> {

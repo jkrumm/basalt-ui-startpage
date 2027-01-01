@@ -9,7 +9,7 @@ import { isWebLink } from './link.ts'
 import { iconSchema, SHAPES, webLinkSchema } from './shapes.ts'
 
 /** A `map` setting: an expression that can be read. */
-export const mapSchema = z
+const mapSchema = z
   .string()
   .min(1)
   .superRefine((expression, context) => {
@@ -229,7 +229,7 @@ export const commandSettings = z.object({ map: mapSchema })
 
 const PLACES_MAX = 20
 
-export const weatherPlaceSchema = z.strictObject({
+const weatherPlaceSchema = z.strictObject({
   id: idSchema.describe('Unique in this source'),
   label: z.string().min(1),
   latitude: z.number().min(-90).max(90),

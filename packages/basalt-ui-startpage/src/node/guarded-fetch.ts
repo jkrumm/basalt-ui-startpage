@@ -17,7 +17,7 @@ import type { Connection, GuardedHttp, HttpAnswer, HttpRequest } from '../core/i
 /** The most bytes an answer may have, after it is unpacked. */
 export const MAX_BYTES = 10 * 1024 * 1024
 /** The end of a request whose signal never comes. A source ends it sooner, with its `timeout`. */
-export const TIME_LIMIT_MS = 60_000
+const TIME_LIMIT_MS = 60_000
 const MAX_REDIRECTS = 5
 
 /** What the files of the page ask for and may not have: no failure of the network. */
