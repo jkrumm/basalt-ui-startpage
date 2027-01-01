@@ -365,7 +365,7 @@ error in place of what it covers. Under it stand rows of one line: 28 px, 32 px 
 A list or a feed asks room for its `limit` of rows; where a neighbour makes the row taller it shows more of what it
 holds, whole rows only (`styles.css` counts them by the list's height, so it needs no script), and the rows share what
 is left. Machines, limits and figures spread their rows over the height; the weather's curves and the market table grow.
-Stacked, on a phone, every card has its own height. There a machine's three meters stand on a second line under its name, each saying what it measures, and so do the value, detail and age of a list entry that has a value or a state.
+Stacked, on a phone, every card has its own height. There a machine's three meters stand on a second line under its name, each saying what it measures, and so do the value, detail and age of a list entry that has a detail, a value or a state, so its label has the first line to itself.
 
 The sample, at 1512 by 860, holds search, links, weather, mail, the feeds and the markets without scrolling:
 

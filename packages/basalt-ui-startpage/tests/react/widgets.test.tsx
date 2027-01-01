@@ -218,6 +218,25 @@ describe('every widget', () => {
     expect(dataSchemas.list.parse(items)[0]).toMatchObject({ id: 'a', state: undefined })
   })
 
+  test('an entry with a detail and no state takes two lines on a phone, without an empty value', () => {
+    const draw = (detail?: string) =>
+      renderToStaticMarkup(
+        <ListWidget
+          title="Inbox"
+          now={now}
+          envelope={
+            {
+              ...envelope('jobs', 'list'),
+              data: [{ id: 'a', label: 'A long subject', ...(detail && { detail }) }],
+            } as Envelope<'list'>
+          }
+        />,
+      )
+    expect(draw('from a neighbour')).toContain('@max-regular/page:flex-col')
+    expect(draw('from a neighbour')).toContain('@max-regular/page:empty:hidden')
+    expect(draw()).not.toContain('@max-regular/page:flex-col')
+  })
+
   test('data older than its staleAfter says its age, also while marked fresh', () => {
     const old = envelope('jobs', 'list')
     const page = text(<ListWidget title="Jobs" now={now + 3_600_000} envelope={old} />)

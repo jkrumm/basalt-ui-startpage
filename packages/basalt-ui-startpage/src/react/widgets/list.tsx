@@ -27,9 +27,9 @@ export function ListWidget({ limit, ...frame }: ListProps): ReactElement {
     return <Status tone={STATE_TONE[state]}>{words ?? STATE_WORD[state]}</Status>
   }
 
-  // A row with a value or a state: on a phone they would leave the label half its line, so they take a second one.
-  const twoLines = ({ value, state }: ListItem) =>
-    value !== undefined || (state !== undefined && state !== 'ok')
+  // A row with more than a label and an age: on a phone the rest would cut the label, so it takes a second line.
+  const twoLines = ({ detail, value, state }: ListItem) =>
+    detail !== undefined || value !== undefined || (state !== undefined && state !== 'ok')
 
   const ageOf = (at: string | undefined) =>
     at === undefined || frame.now === 0
@@ -80,7 +80,10 @@ export function ListWidget({ limit, ...frame }: ListProps): ReactElement {
           )}
         >
           {two && detail && <span className="hidden min-w-0 @max-regular/page:flex">{detail}</span>}
-          <span className="shrink-0 tabular-nums">{valueOf(item)}</span>
+          {/* Where there is no value it would still take a gap, and indent the second line. */}
+          <span className={cn('shrink-0 tabular-nums', two && '@max-regular/page:empty:hidden')}>
+            {valueOf(item)}
+          </span>
           {age !== undefined && (
             <span
               className={cn(
