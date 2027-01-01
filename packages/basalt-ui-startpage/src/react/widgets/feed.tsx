@@ -52,7 +52,7 @@ export function FeedWidget({ limit, picture, ...props }: FeedProps): ReactElemen
     const src = item === undefined ? undefined : picture?.(item)
     // A quiet box with or without a picture, so the titles stand in one line and none reads as broken.
     return (
-      <span className="h-7 w-12 shrink-0 overflow-clip rounded-sm bg-muted">
+      <span className="h-7 w-12 shrink-0 overflow-clip rounded-chip bg-muted">
         {src !== undefined && <Photo src={src} alt="" className="h-7 w-12" />}
       </span>
     )

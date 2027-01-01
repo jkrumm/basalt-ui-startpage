@@ -42,7 +42,7 @@ export function Head({
           // The touch target reaches past the line, which is 24 px high.
           <PageLink
             href={link}
-            className="truncate rounded-sm leading-6 focus-ring after:absolute after:inset-x-0 after:-inset-y-2 hover:underline"
+            className="truncate rounded-chip leading-6 focus-ring after:absolute after:inset-x-0 after:-inset-y-2 hover:underline"
           >
             {title}
           </PageLink>

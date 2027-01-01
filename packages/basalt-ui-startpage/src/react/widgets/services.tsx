@@ -76,7 +76,7 @@ function Row({
         ) : (
           <PageLink
             href={item.link}
-            className="truncate rounded-sm leading-6 focus-ring hover:underline @max-regular/page:leading-10"
+            className="truncate rounded-chip leading-6 focus-ring hover:underline @max-regular/page:leading-10"
           >
             {item.label}
           </PageLink>

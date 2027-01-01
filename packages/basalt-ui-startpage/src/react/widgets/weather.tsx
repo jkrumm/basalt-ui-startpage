@@ -97,7 +97,7 @@ function Mark({ condition, night = false }: { condition: WeatherCondition; night
 const SPOT =
   'absolute top-(--y) left-(--x) -translate-x-1/2 text-xs leading-4 whitespace-nowrap tabular-nums'
 /** A column of a strip, from `--x` for `--w`, which a pointer or a key reads. */
-const COLUMN = 'absolute inset-y-0 left-(--x) w-(--w) rounded-sm data-focused:bg-foreground/10'
+const COLUMN = 'absolute inset-y-0 left-(--x) w-(--w) rounded-chip data-focused:bg-foreground/10'
 
 /** A temperature as the card writes it: whole degrees, never "-0". */
 function useDegrees(): (temperature: number) => string {
@@ -193,7 +193,7 @@ function Hours({
       {...focus.target}
       aria-label="The next hours"
       data-shot="hours"
-      className="flex min-w-0 flex-1 flex-col rounded-sm focus-ring"
+      className="flex min-w-0 flex-1 flex-col rounded-chip focus-ring"
     >
       <div aria-hidden className="relative h-4">
         {figures.map(({ hour, index }) => (
@@ -350,7 +350,7 @@ function Days({
       {...focus.target}
       aria-label="The next days"
       data-shot="days"
-      className="relative flex min-w-0 flex-1 flex-col rounded-sm focus-ring"
+      className="relative flex min-w-0 flex-1 flex-col rounded-chip focus-ring"
     >
       <div aria-hidden className="relative h-8">
         {days.map((day, index) => (
@@ -537,7 +537,7 @@ function Place({
         data-shot="now"
         data-startpage="weather-now"
         data-weather={read.step}
-        className="flex h-16 min-w-0 shrink-0 items-center gap-3 rounded-sm px-2"
+        className="flex h-16 min-w-0 shrink-0 items-center gap-3 rounded-chip px-2"
       >
         <span
           className="hidden text-xs leading-4 text-muted-foreground"

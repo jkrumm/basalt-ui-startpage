@@ -143,7 +143,7 @@ export function SearchWidget({ entries, engine, bangs, open = leave }: SearchPro
                   href={item.link}
                   rel="noreferrer"
                   tabIndex={-1}
-                  className="flex h-8 min-w-0 items-center gap-2 rounded-sm px-2 text-sm aria-selected:bg-muted"
+                  className="flex h-8 min-w-0 items-center gap-2 rounded-chip px-2 text-sm aria-selected:bg-muted"
                   onMouseMove={() => setChosen(index)}
                 >
                   {item.kind === 'entry' && <Icon name={item.icon} label={item.label} />}

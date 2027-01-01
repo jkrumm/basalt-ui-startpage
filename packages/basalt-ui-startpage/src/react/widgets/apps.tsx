@@ -72,10 +72,10 @@ export function AppsWidget({
           </span>
         </div>
       ) : (
-        <PageLink href={item.link ?? ''} className={cn(TILE, 'rounded-sm hover:bg-accent')}>
+        <PageLink href={item.link ?? ''} className={cn(TILE, 'rounded-chip hover:bg-accent')}>
           <span
             aria-hidden
-            className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-muted text-sm text-muted-foreground"
+            className="flex size-6 shrink-0 items-center justify-center rounded-chip bg-muted text-sm text-muted-foreground"
           >
             {icon?.(item) ?? item.label.slice(0, 1).toUpperCase()}
           </span>

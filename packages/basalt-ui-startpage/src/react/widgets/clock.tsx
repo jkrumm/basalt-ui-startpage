@@ -35,7 +35,7 @@ function Face({ now, zones = [] }: ClockProps): ReactElement {
   const known = now !== 0
   return (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-      <span className="min-w-20 text-2xl tabular-nums">{known ? f.time(now) : HELD}</span>
+      <span className="min-w-20 text-answer tabular-nums">{known ? f.time(now) : HELD}</span>
       <span className="min-w-40 text-sm text-muted-foreground">
         {known ? f.date(now, 'long', { weekday: 'long' }) : HELD}
       </span>
