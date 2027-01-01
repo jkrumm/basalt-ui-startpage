@@ -80,11 +80,18 @@ const asksHere = {
   ...weather,
   data: weather.data?.map((item) => ({ ...item, here: true as const })) ?? null,
 } as Envelope<'weather'>
+/** The same forecast read late in the evening. */
+function night(envelope: Envelope<'weather'>): Envelope<'weather'> {
+  const data =
+    envelope.data?.map((item) => ({ ...item, now: { ...item.now, daylight: false } })) ?? null
+  return { ...envelope, data } as Envelope<'weather'>
+}
 const WEATHERS = [
   ['rain', asksHere],
   ['frost', firstOf('reykjavik')],
   ['clear', firstOf('lisbon')],
   ['alone', alone],
+  ['night', night(firstOf('lisbon'))],
 ] as const
 
 function Gallery(): ReactElement {
@@ -96,7 +103,7 @@ function Gallery(): ReactElement {
         key="w"
         title="Weather"
         envelope={forecast}
-        now={now}
+        now={name === 'night' ? now + 10 * 3_600_000 : now}
         source={`weather-${name}`}
       />,
     ]),

@@ -1,9 +1,12 @@
 import { describe, expect, test } from 'bun:test'
 import {
+  compass,
   curve,
   hoursAhead,
   nightsOf,
+  rainAmount,
   stepOf,
+  sunLefts,
   sunsOf,
   type Hour,
 } from '../../src/react/widgets/weather-model.ts'
@@ -38,6 +41,32 @@ describe('the night', () => {
   test('is what the hours say where no sun time is known', () => {
     expect(nightsOf(ahead, [])).toEqual([[4.5, 23.5]])
   })
+})
+
+test('a mark of the sun stays inside the strip and clear of the one before it', () => {
+  const [first, second] = sunLefts([
+    { at: 0.5, time: FROM, rises: true },
+    { at: 2, time: FROM, rises: false },
+  ]) as [string, string]
+  expect(first).toStartWith('min(max(calc(')
+  expect(first).toContain('0px')
+  // The second starts no earlier than the first ends.
+  expect(second).toContain(`calc(${first} + `)
+})
+
+test('a dry day has no amount of rain, a wet one has it to the digit its unit needs', () => {
+  expect([undefined, 0, 0.04].map((amount) => rainAmount(amount, 'metric'))).toEqual([
+    undefined,
+    undefined,
+    undefined,
+  ])
+  expect(rainAmount(4.23, 'metric')).toEqual({ amount: 4.23, digits: 1, unit: 'mm' })
+  expect(rainAmount(12.6, 'metric')?.digits).toBe(0)
+  expect(rainAmount(0.17, 'imperial')).toEqual({ amount: 0.17, digits: 2, unit: 'in' })
+})
+
+test('the wind comes from one of eight sides', () => {
+  expect([0, 220, 359, -45].map(compass)).toEqual(['N', 'SW', 'N', 'NW'])
 })
 
 test('the colour step goes by °C in both units', () => {

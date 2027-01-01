@@ -28,7 +28,13 @@ export function hoursAhead(hours: readonly Hour[], now: number): readonly Hour[]
  */
 export const across = (hour: number): number => ((hour + 1.5) / (HOURS_SHOWN + 2)) * 100
 
-export type Sun = { readonly at: number; readonly rises: boolean }
+export type Sun = {
+  /** Its place, as hours from the first one shown. */
+  readonly at: number
+  /** The moment itself, in milliseconds. */
+  readonly time: number
+  readonly rises: boolean
+}
 
 /** Sunrises and sunsets within the hours shown, each with its place as a count of hours from the first. */
 export function sunsOf(
@@ -39,17 +45,55 @@ export function sunsOf(
   if (first === undefined) return []
   const from = Date.parse(first.time)
   return days
-    .flatMap(({ sunrise, sunset }) => [
-      ...(sunrise === undefined
-        ? []
-        : [{ at: (Date.parse(sunrise) - from) / HOUR_MS, rises: true }]),
-      ...(sunset === undefined
-        ? []
-        : [{ at: (Date.parse(sunset) - from) / HOUR_MS, rises: false }]),
-    ])
+    .flatMap(({ sunrise, sunset }) =>
+      [
+        { time: sunrise, rises: true },
+        { time: sunset, rises: false },
+      ].flatMap(({ time, rises }) => {
+        if (time === undefined) return []
+        const moment = Date.parse(time)
+        return [{ at: (moment - from) / HOUR_MS, time: moment, rises }]
+      }),
+    )
     .filter(({ at }) => at > 0 && at < hours.length - 1)
     .toSorted((a, b) => a.at - b.at)
 }
+
+/** The width of a sun's mark with its time, as CSS: the class `w-20` the card draws it at. */
+const SUN_MARK = 'calc(var(--basalt-space) * 20)'
+
+/**
+ * The left edge of each sun's mark, as CSS: centred on its place, inside the strip, and never over the mark before it,
+ * however short the day or the night between the two is.
+ */
+export function sunLefts(suns: readonly Sun[]): readonly string[] {
+  const lefts: string[] = []
+  for (const [index, { at }] of suns.entries()) {
+    const centred = `calc(${across(at)}% - ${SUN_MARK} / 2)`
+    const before = lefts[index - 1]
+    const least = before === undefined ? '0px' : `calc(${before} + ${SUN_MARK})`
+    // The marks still to come need their room too.
+    const most = `calc(100% - ${SUN_MARK} * ${suns.length - index})`
+    lefts.push(`min(max(${centred}, ${least}), ${most})`)
+  }
+  return lefts
+}
+
+/** The least rain a day is written with: below it the figure would round to nothing. */
+const LEAST_RAIN: Record<Units, number> = { metric: 0.05, imperial: 0.005 }
+
+/** A day's rain as it is written, or nothing for a dry day. */
+export function rainAmount(amount: number | undefined, units: Units) {
+  if (amount === undefined || amount < LEAST_RAIN[units]) return undefined
+  const digits = units === 'imperial' ? 2 : amount < 10 ? 1 : 0
+  return { amount, digits, unit: units === 'imperial' ? 'in' : 'mm' }
+}
+
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const
+
+/** The side the wind comes from, of eight. */
+export const compass = (degrees: number): (typeof COMPASS)[number] =>
+  COMPASS[((Math.round(degrees / 45) % 8) + 8) % 8]!
 
 /** The stretches of night, as hours from the first one. Without sun times the hours' own day and night say it. */
 export function nightsOf(

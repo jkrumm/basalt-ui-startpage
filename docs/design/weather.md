@@ -10,3 +10,4 @@ narrow, regular and wide card, in each state.
 ## Shot rounds
 
 - 2026-12-31 r11: detect 100 (P0 0, P1 0); reviewer not run
+- 2027-01-01 r12: weather cards alone at 390, 1512 and 1800, light and dark, no text over text; detect not run

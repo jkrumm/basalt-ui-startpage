@@ -9,7 +9,7 @@
   min-width: 0;
   flex-direction: column;
   gap: calc(var(--basalt-space) * 2);
-  height: calc(var(--basalt-space) * 94);
+  height: calc(var(--basalt-space) * 103);
 }
 [data-startpage='credit'] {
   align-self: flex-end;
@@ -21,7 +21,7 @@
 }
 /* One row from a width that also two thirds of a laptop's page have. */
 @container (width >= 44rem) {
-  [data-startpage='weather-now'][data-weather] {
+  [data-startpage='weather-now'] {
     /* Wide enough for the credit line under it. */
     width: calc(var(--basalt-space) * 44);
     height: auto;
@@ -49,12 +49,12 @@
   [data-startpage='credit'] {
     position: absolute;
     bottom: 0;
-    left: calc(var(--basalt-space) * 2);
+    left: 0;
   }
 }
 
-/* The steps of the weather's colour, the series the app authors (DESIGN.md, Series): the curve's gradient, its dots
-   and the box that reads it. */
+/* The steps of the weather's colour, the series the app authors (DESIGN.md, Series): the curve's gradient and its
+   dots. */
 [data-weather='freezing'] {
   --startpage-weather: var(--basalt-weather-freezing, currentColor);
 }
@@ -76,24 +76,9 @@ stop[data-weather] {
 [data-startpage='weather-dot'] {
   background-color: var(--startpage-weather);
 }
-[data-startpage='weather-now'][data-weather='freezing'] {
-  background-color: color-mix(in srgb, var(--basalt-weather-freezing) 10%, transparent);
-}
-[data-startpage='weather-now'][data-weather='cold'] {
-  background-color: color-mix(in srgb, var(--basalt-weather-cold) 10%, transparent);
-}
-[data-startpage='weather-now'][data-weather='mild'] {
-  background-color: color-mix(in srgb, var(--basalt-weather-mild) 10%, transparent);
-}
-[data-startpage='weather-now'][data-weather='warm'] {
-  background-color: color-mix(in srgb, var(--basalt-weather-warm) 10%, transparent);
-}
-[data-startpage='weather-now'][data-weather='hot'] {
-  background-color: color-mix(in srgb, var(--basalt-weather-hot) 10%, transparent);
-}
-/* Night is the darker band in both schemes. */
+/* Night is a slightly darker band in both schemes, just enough to tell it from day. */
 [data-startpage='weather-night'] {
-  background-color: color-mix(in srgb, var(--basalt-weather-night) 20%, transparent);
+  background-color: color-mix(in srgb, var(--basalt-weather-night) 12%, transparent);
 }
 [data-startpage='weather-rain'] {
   background-color: var(--basalt-weather-rain, currentColor);

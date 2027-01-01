@@ -37,6 +37,7 @@ import { Frame, type WidgetProps } from './frame.tsx'
 import {
   across,
   CHANCE_FROM,
+  compass,
   curve,
   DAYS_SHOWN,
   FIGURE_EVERY,
@@ -44,12 +45,13 @@ import {
   hoursAhead,
   inUnits,
   nightsOf,
+  rainAmount,
   stepOf,
   STEPS,
+  sunLefts,
   sunsOf,
   wordOf,
   type Hour,
-  type Step,
 } from './weather-model.ts'
 
 export type WeatherProps = WidgetProps<'weather'> & {
@@ -178,6 +180,7 @@ function Hours({
   const f = useFormat()
   const degrees = useDegrees()
   const suns = sunsOf(hours, days)
+  const lefts = sunLefts(suns)
   const y = scale(
     hours.map((hour) => hour.temperature),
     26,
@@ -231,23 +234,6 @@ function Hours({
             )}
           />
         ))}
-        {suns.map((sun) => {
-          const Glyph = sun.rises ? Sunrise : Sunset
-          return (
-            <span
-              key={sun.at}
-              style={vars({ '--x': `${across(sun.at)}%` })}
-              className="absolute inset-y-0 left-(--x) flex -translate-x-1/2 flex-col items-center justify-end pb-6 text-muted-foreground"
-            >
-              <span
-                aria-hidden
-                className="absolute inset-y-0 border-l border-dashed border-border"
-              />
-              <span className="sr-only">{sun.rises ? 'Sunrise' : 'Sunset'}</span>
-              <Glyph aria-hidden className="relative size-3" />
-            </span>
-          )
-        })}
         <Curves
           y={y}
           units={units}
@@ -279,6 +265,24 @@ function Hours({
             className={COLUMN}
           />
         ))}
+      </div>
+      {/* A row of their own, clear of the curve, its figures and the rain. */}
+      <div className="relative h-5">
+        {suns.map((sun, index) => {
+          const Glyph = sun.rises ? Sunrise : Sunset
+          return (
+            <span
+              key={sun.at}
+              style={vars({ '--x': lefts[index] ?? '0px' })}
+              data-startpage="weather-sun"
+              className="absolute left-(--x) flex w-20 items-center justify-center gap-1 text-xs leading-4 font-medium whitespace-nowrap tabular-nums"
+            >
+              <Glyph aria-hidden className="size-icon shrink-0" />
+              <span className="sr-only">{sun.rises ? 'Sunrise' : 'Sunset'}</span>
+              {f.time(sun.time)}
+            </span>
+          )
+        })}
       </div>
       <div aria-hidden className="relative h-4 text-muted-foreground">
         {figures.map(({ hour, index }) => {
@@ -400,7 +404,8 @@ function Days({
           }),
         )}
       </div>
-      <div aria-hidden className="relative h-4 text-muted-foreground">
+      {/* The chance, and under it how much: a dry day stays empty. */}
+      <div aria-hidden className="relative h-8 text-muted-foreground">
         {days.map(
           (day, index) =>
             (day.rainChance ?? 0) > CHANCE_FROM && (
@@ -418,6 +423,21 @@ function Days({
               </span>
             ),
         )}
+        {days.map((day, index) => {
+          const rain = rainAmount(day.rain, units)
+          return (
+            rain !== undefined && (
+              <span
+                key={day.date}
+                style={vars({ '--x': `${middle(index)}%`, '--y': '50%' })}
+                data-startpage="weather-amount"
+                className={cn(SPOT, 'text-foreground')}
+              >
+                {`${f.number(rain.amount, { maximumFractionDigits: rain.digits })} ${rain.unit}`}
+              </span>
+            )
+          )
+        })}
       </div>
       {days.map((day, index) => (
         <span
@@ -440,7 +460,7 @@ type Reading = {
   readonly night: boolean
   readonly first: string
   readonly second: string
-  readonly step: Step
+  readonly wind?: string | undefined
 }
 
 function Place({
@@ -469,17 +489,17 @@ function Place({
   const over = today === -1 && now > noon(item.days.at(-1)?.date ?? '')
   const days = over ? [] : item.days.slice(Math.max(0, today), Math.max(0, today) + DAYS_SHOWN)
 
-  const rain = (chance: number | undefined, amount: number | undefined) =>
-    [
+  const rain = (chance: number | undefined, amount: number | undefined) => {
+    const wet = rainAmount(amount, units)
+    return [
       chance === undefined
         ? undefined
         : `${f.percent(chance / 100, { maximumFractionDigits: 0 })} rain`,
-      amount === undefined || amount === 0
-        ? undefined
-        : `${f.number(amount, { maximumFractionDigits: 2 })} ${units === 'imperial' ? 'in' : 'mm'}`,
+      wet && `${f.number(wet.amount, { maximumFractionDigits: wet.digits })} ${wet.unit}`,
     ]
       .filter(Boolean)
       .join(', ')
+  }
   const clock = (time: string) => f.time(Date.parse(time))
   const dayName = (day: Day) => f.date(noon(day.date), 'weekday', { timeZone: 'UTC' })
   const sunTimes = (day: Day) =>
@@ -494,7 +514,6 @@ function Place({
     night: !hour.daylight,
     first: wordOf(hour.condition),
     second: rain(hour.rainChance, hour.rain),
-    step: stepOf(hour.temperature, units),
   })
   const dayReading = (day: Day): Reading => ({
     name: dayName(day),
@@ -503,7 +522,6 @@ function Place({
     night: false,
     first: `${wordOf(day.condition)}, low ${degrees(day.low)}`,
     second: [rain(day.rainChance, day.rain), sunTimes(day)].filter(Boolean).join(', '),
-    step: stepOf(day.high, units),
   })
   const sentence = (read: Reading) =>
     [read.name, read.temperature, read.first, read.second].filter(Boolean).join(', ')
@@ -512,6 +530,17 @@ function Place({
   const dayFocus = useChartFocus(days, { announce: (day) => sentence(dayReading(day)) })
 
   const [first] = days
+  const wind =
+    item.now.wind === undefined
+      ? undefined
+      : [
+          'Wind',
+          f.number(item.now.wind.speed, { maximumFractionDigits: 0 }),
+          units === 'imperial' ? 'mph' : 'km/h',
+          item.now.wind.direction === undefined ? undefined : compass(item.now.wind.direction),
+        ]
+          .filter(Boolean)
+          .join(' ')
   const read: Reading =
     hourFocus.datum !== null
       ? hourReading(hourFocus.datum)
@@ -528,7 +557,7 @@ function Place({
                 : `${wordOf(item.now.condition)}, feels ${degrees(item.now.feels)}`,
             second:
               first === undefined ? '' : `High ${degrees(first.high)}, low ${degrees(first.low)}`,
-            step: stepOf(item.now.temperature, units),
+            wind,
           }
 
   return (
@@ -536,8 +565,7 @@ function Place({
       <div
         data-shot="now"
         data-startpage="weather-now"
-        data-weather={read.step}
-        className="flex h-16 min-w-0 shrink-0 items-center gap-3 rounded-chip px-2"
+        className="flex h-16 min-w-0 shrink-0 items-center gap-3"
       >
         <span
           className="hidden text-xs leading-4 text-muted-foreground"
@@ -557,6 +585,10 @@ function Place({
             {read.first}
           </span>
           <span className="truncate text-muted-foreground tabular-nums">{read.second}</span>
+          {/* Kept in every reading, so nothing moves under the pointer. */}
+          {wind !== undefined && (
+            <span className="h-4 truncate text-muted-foreground tabular-nums">{read.wind}</span>
+          )}
           {note !== undefined && (
             <output className="flex min-w-0">
               <Status tone="warn" truncate>
@@ -584,7 +616,7 @@ function Place({
   )
 }
 
-/** The chosen favourite, one per source and browser. "Here" is never kept: it asks only on a press. */
+/** The chosen place, one per source and browser: a favourite's id, or "Here". No point is ever kept. */
 const placeStore = (key: string) => persisted<string>(key, { version: 1, initial: '' })
 const stores = new Map<string, ReturnType<typeof placeStore>>()
 function storeOf(source: string) {
@@ -627,6 +659,16 @@ function askHere(source: string): Promise<Omit<Here, 'read'>> {
   })
 }
 
+/** Whether the browser would give the location without asking the reader. One that cannot say would ask. */
+async function mayLocate(): Promise<boolean> {
+  try {
+    const status = await navigator.permissions.query({ name: 'geolocation' })
+    return status.state === 'granted'
+  } catch {
+    return false
+  }
+}
+
 /** The browser extension has no permission to ask for a location. */
 const inExtension = () =>
   typeof window !== 'undefined' && window.location.protocol === 'chrome-extension:'
@@ -637,9 +679,15 @@ export function WeatherCard({ source, ...frame }: WeatherProps): ReactElement {
   const [asking, setAsking] = useState(false)
   const [note, setNote] = useState<string>()
 
+  // A stored "Here" is looked for once a load.
+  const [looked, setLooked] = useState(false)
+
   const places = frame.envelope?.data ?? []
   const favourite = places.find((place) => place.id === chosen) ?? places[0]
-  const shown = here?.item ?? favourite
+  const offersHere =
+    source !== undefined && !inExtension() && places.some((place) => place.here === true)
+  const returning = !looked && here === null && !asking && offersHere && chosen === HERE
+  const shown = here?.item ?? (returning ? undefined : favourite)
   // Every press counts, so an answer that arrives after a later one is dropped.
   const presses = useRef(0)
 
@@ -653,8 +701,21 @@ export function WeatherCard({ source, ...frame }: WeatherProps): ReactElement {
       () => press === presses.current && setNote('Your location is not up to date'),
     )
   }, [here, read])
-  const offersHere =
-    source !== undefined && !inExtension() && places.some((place) => place.here === true)
+
+  useEffect(() => {
+    if (!returning || source === undefined) return
+    const press = presses.current
+    const look = async () => {
+      // Never a prompt without a press: without the permission the first favourite stands.
+      if (!(await mayLocate())) return
+      const found = await askHere(source)
+      if (press === presses.current) setHere({ ...found, read })
+    }
+    void look()
+      .catch((error: Error) => press === presses.current && setNote(error.message))
+      .finally(() => press === presses.current && setLooked(true))
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- a new reading of the source starts no second look
+  }, [returning, source])
 
   const press = (value: string) => {
     // A second press on "Here" while it asks changes nothing, so the first answer still counts.
@@ -674,11 +735,13 @@ export function WeatherCard({ source, ...frame }: WeatherProps): ReactElement {
         if (press !== presses.current) return
         setHere({ ...found, read })
         setAsking(false)
+        choose(HERE)
       },
       (error: Error) => {
         if (press !== presses.current) return
         setNote(error.message)
         setAsking(false)
+        setLooked(true)
       },
     )
   }
@@ -703,7 +766,7 @@ export function WeatherCard({ source, ...frame }: WeatherProps): ReactElement {
               ...places.map((place) => ({ value: place.id, label: place.label })),
               ...(offersHere ? [{ value: HERE, label: asking ? 'Asking…' : 'Here' }] : []),
             ].map(({ value, label }) => {
-              const pressed = value === (here === null ? favourite?.id : HERE)
+              const pressed = value === (here !== null || returning ? HERE : favourite?.id)
               return (
                 <Button
                   key={value}
@@ -723,7 +786,9 @@ export function WeatherCard({ source, ...frame }: WeatherProps): ReactElement {
       {(_, loading, old) => (
         <div data-startpage="weather">
           {shown === undefined ? (
-            <span className="min-w-0 flex-1">{loading ? <Skeleton height="100%" /> : null}</span>
+            <span className="min-w-0 flex-1">
+              {loading || returning ? <Skeleton height="100%" /> : null}
+            </span>
           ) : (
             <IntlScope locale={readerLocale()} timeZone={shown.zone}>
               <Place key={shown.id} item={shown} now={frame.now} note={note} old={old} />

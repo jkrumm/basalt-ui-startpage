@@ -242,13 +242,16 @@ its own.
 
 One card, of one place: now, the next 24 hours and the next 7 days, left to right on a wide card and stacked on a
 narrow one, at most 200 px high when wide. The hours are one temperature curve with a figure and a condition mark every
-third hour, rain as bars below with its chance above 20 percent, night shaded between sunset and sunrise. The days are
-highs and lows as two curves on one scale. The curve takes its colour from the temperature, the only colour beside rain
+third hour, rain as bars below with its chance above 20 percent, night lightly shaded between sunset and sunrise, with
+each sunrise and sunset and its time in a row of its own under the curve. The current reading has no tint and names the
+wind when the source gives it. The days are highs and lows as two curves on one scale, each day with its chance of rain
+above 20 percent and, under it, the amount if there is any. The curve takes its colour from the temperature, the only colour beside rain
 (DESIGN.md, Series). Pointing at an hour or a day, or the arrow keys, reads it where "now" stands.
 
 The places of the source are tabs in the card's head; the browser keeps the chosen one. A source with `here` on also
-offers "Here", which asks the browser for the location on that press alone, rounds it to 0.1 degree and keeps nothing:
-a new tab shows the chosen place. The browser extension has no "Here". The credit to Open-Meteo stands in the card.
+offers "Here", which rounds the location to 0.1 degree and never stores it. The choice itself is kept like any other
+place. The browser asks the reader for the location only on a press: a new tab with "Here" chosen reads it only where it
+is already granted, and otherwise shows the first place. The browser extension has no "Here". The credit to Open-Meteo stands in the card.
 
 ## The browser extension
 

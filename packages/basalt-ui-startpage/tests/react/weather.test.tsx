@@ -62,6 +62,70 @@ describe('the places', () => {
     expect(await pressed('London')).toBe('false')
   })
 
+  describe('Here is remembered', () => {
+    function permission(state: PermissionState): void {
+      Object.defineProperty(navigator, 'permissions', {
+        configurable: true,
+        value: { query: async () => ({ state }) },
+      })
+    }
+
+    let asks = 0
+    beforeEach(() => {
+      asks = 0
+      geolocation((found) => {
+        asks += 1
+        found({ coords: { latitude: 12.3456, longitude: -0.04 } } as GeolocationPosition)
+      })
+      globalThis.fetch = (async () =>
+        Response.json({
+          ...forecast.data![2],
+          id: 'here',
+          label: 'Here',
+        })) as unknown as typeof fetch
+    })
+
+    async function chooseHere(): Promise<void> {
+      show(withHere)
+      fireEvent.click(await place('Here'))
+      await waitFor(async () => expect(await pressed('Here')).toBe('true'))
+    }
+
+    test('and shown again where the browser gives the location without asking', async () => {
+      permission('granted')
+      await chooseHere()
+      reload(withHere)
+      expect(await pressed('Here')).toBe('true')
+      await waitFor(() => expect(asks).toBe(2))
+      expect(await pressed('Here')).toBe('true')
+      // The choice is kept, never the point.
+      expect(JSON.stringify({ ...window.localStorage })).not.toContain('12.3')
+    })
+
+    test('but without the permission the first favourite stands and nothing asks', async () => {
+      for (const state of ['prompt', 'denied'] as const) {
+        permission('granted')
+        await chooseHere()
+        permission(state)
+        asks = 0
+        reload(withHere)
+        await waitFor(async () => expect(await pressed('London')).toBe('true'))
+        expect(asks).toBe(0)
+        cleanup()
+      }
+    })
+
+    test('until a favourite is pressed', async () => {
+      permission('granted')
+      await chooseHere()
+      fireEvent.click(await place('Lisbon'))
+      asks = 0
+      reload(withHere)
+      expect(await pressed('Lisbon')).toBe('true')
+      expect(asks).toBe(0)
+    })
+  })
+
   test('the browser is asked for the location on the press of Here alone', async () => {
     let asks = 0
     geolocation(() => {
@@ -168,6 +232,13 @@ describe('a late answer', () => {
     expect(screen.queryByText('Location refused')).toBeNull()
     expect(await pressed('Lisbon')).toBe('true')
   })
+})
+
+test('the wind stands with the current reading, and a wet day says how much', async () => {
+  show()
+  expect(await screen.findByText('Wind 14 km/h SW')).toBeDefined()
+  expect((await screen.findAllByText('4.2 mm')).length).toBeGreaterThan(0)
+  expect(screen.queryByText('0 mm')).toBeNull()
 })
 
 test('a kept forecast drops the days that are over', async () => {
