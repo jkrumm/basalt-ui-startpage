@@ -3,6 +3,8 @@ name: "Work page in Chrome"
 needs:
   - sp-ext
   - sp-work
+issue: 13856
+outcome: done
 facts:
   why: |-
     The owner (2026-12-29) wants "a second version with Google Chrome" for work. Chrome takes no address for its new tab, only an extension.
