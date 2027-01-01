@@ -1,10 +1,12 @@
-.PHONY: help install check check-fast check-unwrapped light build extension browser image deploy version verify verify-demo logs
+.PHONY: help install check check-fast check-unwrapped light build extension browser browser-run deps image deploy version verify verify-demo logs
 .DEFAULT_GOAL := help
 
 help: ## Show targets
 	@awk 'BEGIN{FS=":.*##"; printf "Targets:\n"} /^[a-zA-Z_-]+:.*##/ {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-install: check-unwrapped ## Install from the lockfile
+install: check-unwrapped deps ## Install from the lockfile
+
+deps:
 	bun install --frozen-lockfile
 
 # The test and build steps hold a host test slot when `factory` is installed (CI has none and runs the bare command), so
@@ -18,9 +20,15 @@ build: ## Build the web client and the demo with its gate on names. Needs make i
 extension: ## The browser extension: apps/extension/dist/unpacked and its zip. Needs make install first
 	$(call slot,extension) bun run --cwd apps/extension build
 
-# --mac: the step hosts have no Chrome.
-browser: build extension ## The painting's and the extension's acceptance in a real Chrome. Not part of check
-	$(subst slot run,slot run --mac,$(call slot,browser)) sh -c 'bun run --cwd apps/web browser && bun run --cwd apps/extension browser'
+# One slot around the builds and the tests that read them, so all run on one host: a slot run inside a held slot takes
+# none and is placed nowhere. --mac: the step hosts have no Chrome.
+browser: ## The painting's and the extension's acceptance in a real Chrome. Not part of check
+	$(subst slot run,slot run --mac,$(call slot,browser)) $(MAKE) --no-print-directory browser-run
+
+# What the step itself runs, so it installs too; `install` would refuse inside a lead's slot.
+browser-run: deps build extension
+	bun run --cwd apps/web browser
+	bun run --cwd apps/extension browser
 
 image: ## The Docker image through compose.yaml: build, start, token, restart, size. Needs Docker and a Chrome
 	$(call slot,image) bun run --cwd apps/web compose
