@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { chromium, type Page } from 'playwright-core'
 import { startServer, writeDashboard } from '../../server/tests/process.ts'
+import { IDLE_MIN, idleShare } from '../../web/browser/host.ts'
 import manifest from '../manifest.json' with { type: 'json' }
 
 const PAINT_MAX_MS = 100
@@ -137,6 +138,7 @@ try {
   await server.stop()
   // Twice, the first tab left open. The first starts the extension's process, which costs a bare page of one line the
   // same, so its time is said and not judged; the second is the page's own.
+  const idleBefore = await idleShare()
   const times: number[] = []
   let tab: Page | undefined
   for (let run = 1; run <= 2; run += 1) {
@@ -151,11 +153,18 @@ try {
     )
     await says(tab, 'Updated')
   }
+  const idleAfter = await idleShare()
+  const judgeTiming = Math.min(idleBefore, idleAfter) >= IDLE_MIN
   const [cold, warm] = times.map(Math.round)
+  const idle = `host idle ${(Math.min(idleBefore, idleAfter) * 100).toFixed(0)}%`
   console.log(
-    `new tab, server stopped, first contentful paint: ${cold} ms starting the extension, ${warm} ms after`,
+    `new tab, server stopped, first contentful paint: ${cold} ms starting the extension, ${warm} ms after; ${idle}`,
   )
-  assert(warm! < PAINT_MAX_MS, `${warm} ms is not under ${PAINT_MAX_MS}`)
+  if (judgeTiming) assert(warm! < PAINT_MAX_MS, `${warm} ms is not under ${PAINT_MAX_MS}`)
+  else
+    console.log(
+      `paint timing not judged: the host is below ${IDLE_MIN * 100}% idle, so its load is not the page's`,
+    )
   if (shot !== undefined) {
     await tab!.screenshot({ path: join(shot, 'extension-away.png') })
     await tab!.goto(`${extension}/setup.html`)
