@@ -1,5 +1,6 @@
-.PHONY: help install check check-fast check-unwrapped light build extension browser browser-run deps image deploy version verify verify-demo logs
+.PHONY: help install check check-fast check-unwrapped light build extension browser browser-run deps image deploy release release-dry version verify verify-demo logs
 .DEFAULT_GOAL := help
+PKG ?= basalt-ui-startpage
 
 help: ## Show targets
 	@awk 'BEGIN{FS=":.*##"; printf "Targets:\n"} /^[a-zA-Z_-]+:.*##/ {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -43,6 +44,12 @@ check-fast: install ## Fmt, lint, typecheck, public scan, doctors and tests, wit
 	bun run --cwd apps/server doctor
 	[ ! -f $(HOME)/SourceRoot/dotfiles/scripts/mini-registry.ts ] || bun $(HOME)/SourceRoot/dotfiles/scripts/mini-registry.ts lint
 	$(call slot,light) make --no-print-directory light
+
+release-dry: install ## Preview the next release of PKG (default basalt-ui-startpage) from origin/master; changes nothing
+	@bun run basalt-release dry "$(PKG)"
+
+release: install ## Release PKG: preview, confirm the version, publish from CI, wait for npm. Needs gh signed in
+	@bun run basalt-release release "$(PKG)"
 
 deploy: ## Release origin/master on the mini, back to the previous release if it is not healthy (REF=<commit> for another)
 	zsh scripts/deploy.sh

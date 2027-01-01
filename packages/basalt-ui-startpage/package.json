@@ -1,7 +1,6 @@
 {
   "name": "basalt-ui-startpage",
   "version": "0.0.0",
-  "private": true,
   "description": "Start page and new tab page in the Basalt UI look, described by one YAML file.",
   "license": "Apache-2.0",
   "author": "Johannes Krumm",
@@ -11,6 +10,7 @@
     "directory": "packages/basalt-ui-startpage"
   },
   "bin": {
+    "basalt-ui-startpage": "./src/cli/main.ts",
     "startpage": "./src/cli/main.ts"
   },
   "files": [
@@ -30,6 +30,10 @@
     "./search-focus": "./src/react/widgets/search-focus.ts",
     "./styles.css": "./src/react/styles.css",
     "./schema.json": "./schema/startpage.schema.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "schema": "bun scripts/generate-schema.ts",

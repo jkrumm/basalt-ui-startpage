@@ -60,6 +60,24 @@ directory gets its row there and here.
 
 A test sits in a workspace's `tests/`, never beside its source.
 
+## Release
+
+A merge is not a release. `make release-dry` previews the next release of `basalt-ui-startpage` from origin/master;
+`make release` releases it (`gh` signed in, a green `check` run on its head, the version typed to confirm). Both run
+`basalt-release` of `basalt-config`, which holds the release rule; change the rule there. Nobody dispatches `release.yml`
+or `publish.yml` by hand.
+
+- Version: from the conventional commits that touch `packages/basalt-ui-startpage` since its tag
+  `basalt-ui-startpage@<version>`. The tree holds `0.0.0`, the tag is the version.
+- Notes: changie fragments, one per user-visible change (`bunx changie new --projects basalt-ui-startpage`). A first,
+  minor or major release also needs `.changes/unreleased/basalt-ui-startpage.lead.md`.
+- npm trusts this repo's `publish.yml` by file name: renaming it stops publishing. The name is claimed once with a
+  0.0.0 placeholder, then `npm trust github basalt-ui-startpage --repo jkrumm/basalt-ui-startpage --file publish.yml
+  --allow-publish --yes` (npm 11.15 or later). Release within two days of that, or npm drops the publisher.
+- The same tag pushes the server image to `ghcr.io/<owner>/basalt-ui-startpage` (`publish.yml`, job `image`). A new
+  package is private: its visibility is set to public once, by hand on GitHub, since no API does it.
+- A red `publish.yml` leaves a tag npm lacks: `make release` publishes it again while no newer releasing commit exists.
+
 <!-- basalt:begin 3.90.0 -->
 
 ## basalt-ui (managed — do not hand-edit)
