@@ -74,8 +74,8 @@ test('a search address keeps the host out of reach of what is typed', () => {
 
 test('only a widget that draws past points asks for them', () => {
   expect(uptimeWidget.seriesPoints?.({})).toBe(30)
-  expect(figuresWidget.seriesPoints?.({ series: true })).toBe(24)
-  expect(figuresWidget.seriesPoints?.({ series: false })).toBe(0)
+  expect(figuresWidget.seriesPoints?.({ series: true, with: [] })).toBe(24)
+  expect(figuresWidget.seriesPoints?.({ series: false, with: [] })).toBe(0)
 })
 
 test('fetch gets typed settings and the signal of the runtime', async () => {

@@ -171,7 +171,7 @@ A widget has an `id`, a `type`, a `source` where it draws one, a `title` and a `
 | `uptime` | none |
 | `machines` | none |
 | `limits` | none |
-| `figures` | `series`: draw the last values; `period`: what they cover; `rise`: by figure id, whether a rise is `good` (left out), `bad` or `neutral` |
+| `figures` | `series`: draw the last values; `period`: what they cover; `rise`: by figure id, whether a rise is `good` (left out), `bad` or `neutral` (no change is drawn); `with`: further figure sources for the same card |
 | `list` | `limit` |
 | `feed` | `limit`, `images` |
 | `weather` | none |

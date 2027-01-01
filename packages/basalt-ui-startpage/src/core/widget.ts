@@ -111,6 +111,10 @@ export const figuresWidget = defineWidget({
   type: 'figures',
   shapes: ['stat'],
   options: z.object({
+    with: z
+      .array(z.string().min(1))
+      .default([])
+      .describe('Further sources whose figures stand in the same card, after those of the source'),
     series: z.boolean().default(false).describe('Draw the last values beside each figure'),
     period: z
       .string()
@@ -133,6 +137,7 @@ export const figuresWidget = defineWidget({
     series: true,
     rise: { waiting: 'bad' },
   },
+  alsoReads: (options) => options.with,
   seriesPoints: (options) => (options.series ? FIGURE_POINTS : 0),
 })
 

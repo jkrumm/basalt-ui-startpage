@@ -100,7 +100,7 @@ checker refuses a pair that does not fit.
 | `stat` | id, label, value, unit, trend, link, series | figures |
 | `list` | id, label, value, state, detail, link, at, image | list, feed |
 | `weather` | id, label, zone, units, credit, here, now, hours (48), days (8) | weather |
-| `quote` | id, label, detail, link, price, currency, day, week, year (percent since January), series (400 closes) | markets |
+| `quote` | id, label, detail, link, price, currency, day, week, year (percent since January), series (closes of the last month, at most 400) | markets |
 
 Source types: `http` (JSON, mapped with JMESPath), `file`, `feed` (RSS and Atom), `probe`, `uptime-kuma`,
 `prometheus`, `clickhouse` (OpenTelemetry tables), `open-meteo` and `command` (off unless the server starts with `--allow-commands`;
@@ -154,7 +154,7 @@ full public address that needs no connection. A redirect counts as an answer.
 `series` is a short run of past values, there only when a widget draws it: `uptime` always, `figures` with `series: true`.
 `limits` draws the meters of one `group`, such as the windows of a subscription, as one block under its mark and name.
 `services` says whether everything runs, per host (see The card of services). `apps` takes `pinned`, the ids a phone shows first, followed by whatever is off; the rest is behind one press. It draws
-`latency` and `uptime` where a source gives them. `search` takes `engine` and `bangs`, addresses with `{query}` in them. `markets` takes `with`, further sources of quotes for the same table (see The market table). `figures` takes `period`, what its line and change cover, where a source brings its own past, and `rise`, what a rise means per figure id: `good` (the default), `bad` or `neutral`, which colours the change green, red or not at all.
+`latency` and `uptime` where a source gives them. `search` takes `engine` and `bangs`, addresses with `{query}` in them. `markets` takes `with`, further sources of quotes for the same table (see The market table). `figures` takes `period`, what its line and change cover, where a source brings its own past, `rise`, what a rise means per figure id: `good` (the default), `bad` or `neutral`, and `with`, further sources whose figures stand in the same card. A row reads as label, line over the free width and value at the right edge, so the values of a card end on one edge. A change stands before the value, green or red, only where a rise is good or bad; a neutral figure shows none. A card of one figure sets its value large at the bottom right and takes the card's height.
 
 Every source result travels in one envelope: `{ shape, data, at, state: loading | fresh | stale | error, error, staleAfter }`. An
 error keeps the last good data. A source that read only part of what it was asked for gives what it has with state
@@ -221,7 +221,7 @@ The client paints a new tab from the markup and data of the last page, which it 
 
 ## The market table
 
-The market table is one card with one table and one row per market. A row shows the name (with a second line where a source gives one), the last price in its currency (an index has none), a line of the closes since January, and the change over a day, a week and since January, always in percent, never in points, with the sign and colour of its direction. A long name wraps at its spaces. A row opens its link. basalt-ui's `StaticTable` draws it without sorting, filtering, paging or column menus, because `DataTable` would add about 11 KB to the first load.
+The market table is one card with one table and one row per market. A row shows the name (with a second line where a source gives one), the last price in its currency (an index has none), a line of the closes of the last month (its column says `30 days`), and the change over a day, a week and since January, always in percent, never in points, with the sign and colour of its direction. A long name wraps at its spaces. A row opens its link. basalt-ui's `StaticTable` draws it without sorting, filtering, paging or column menus, because `DataTable` would add about 11 KB to the first load.
 
 A table can read several sources, `source` and then those of `with`, each handing on numbers, never text. A row stands where its id is first given, and later sources fill only what it lacks, so one can give prices and closes and another finished figures or a second line. The card takes the worst state of its sources and the age of the one that gets old first. A narrow card drops the line and keeps the price and the three changes.
 

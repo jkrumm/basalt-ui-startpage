@@ -1,4 +1,4 @@
-/** One table of markets: name, price, the line since January and the change over a day, a week and the year. */
+/** One table of markets: name, price, the line of the last month and the change over a day, a week and the year. */
 import { useFormat, type Format } from 'basalt-ui'
 import { Num } from 'basalt-ui/ui/num'
 import { StaticTable } from 'basalt-ui/ui/table'
@@ -8,7 +8,7 @@ import type { Envelope } from '../../core/snapshot.ts'
 import { PageLink } from '../page-link.tsx'
 import { Sparkline } from './chart.tsx'
 import { Frame, Hold, type WidgetProps } from './frame.tsx'
-import { quotesOf } from './markets-model.ts'
+import { rowsOf } from './rows-model.ts'
 
 export type MarketsProps = Omit<WidgetProps<'quote'>, 'envelope'> & {
   /** What each source of the card last gave, in the order of the file. */
@@ -34,7 +34,7 @@ const toneOf = (percent: number) => {
   return shown > 0 ? 'good' : shown < 0 ? 'bad' : 'neutral'
 }
 
-const HEAD = ['Market', 'Last', 'Since Jan', ...CHANGES.map(([, label]) => label)]
+const HEAD = ['Market', 'Last', '30 days', ...CHANGES.map(([, label]) => label)]
 /** The price and the three changes. */
 const FIGURES = [1, 3, 4, 5]
 
@@ -70,7 +70,7 @@ function cellsOf(f: Format, item: QuoteItem | undefined, loading: boolean): Reac
         <Sparkline
           height={20}
           points={item.series}
-          sentence={`${item.label} since January`}
+          sentence={`${item.label}, the last month`}
           tooltip={false}
         />
       ) : (
@@ -91,7 +91,7 @@ function cellsOf(f: Format, item: QuoteItem | undefined, loading: boolean): Reac
 export function MarketsCard({ envelopes, ...frame }: MarketsProps): ReactElement {
   const f = useFormat()
   return (
-    <Frame {...frame} envelope={quotesOf(envelopes)} emptyText="The sources gave no markets" flush>
+    <Frame {...frame} envelope={rowsOf(envelopes)} emptyText="The sources gave no markets" flush>
       {(items, loading) => (
         <StaticTable
           aria-label={frame.title}

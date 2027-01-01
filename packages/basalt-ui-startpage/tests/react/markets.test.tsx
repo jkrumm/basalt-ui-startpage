@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { seedPage, type Envelope, type QuoteItem } from '../../src/core/index.ts'
-import { quotesOf } from '../../src/react/widgets/markets-model.ts'
+import { rowsOf } from '../../src/react/widgets/rows-model.ts'
 
 const NOW = new Date('2030-01-01T12:00:00Z')
 const seeded = seedPage(NOW).snapshot.sources['markets'] as Envelope<'quote'>
@@ -21,8 +21,8 @@ describe('the rows of a market table from two sources', () => {
   ])
 
   test('one row per id, in the order first given, each filling in what an earlier one lacks', () => {
-    expect(quotesOf([figures, prices])?.data?.map((row) => row.id)).toEqual(['world', 'btc'])
-    expect(quotesOf([prices, figures])?.data?.[0]).toEqual({
+    expect(rowsOf([figures, prices])?.data?.map((row) => row.id)).toEqual(['world', 'btc'])
+    expect(rowsOf([prices, figures])?.data?.[0]).toEqual({
       id: 'btc',
       label: 'Bitcoin',
       detail: 'Cycle 42 of 100',
@@ -33,20 +33,20 @@ describe('the rows of a market table from two sources', () => {
 
   test('the card says the worst state of its sources and keeps the rows it has', () => {
     const failing = source([], { state: 'error', error: 'no answer' })
-    const merged = quotesOf([prices, failing])
+    const merged = rowsOf([prices, failing])
     expect(merged?.state).toBe('error')
     expect(merged?.error).toBe('no answer')
     expect(merged?.data).toHaveLength(1)
   })
 
   test('a source that has not answered leaves the card loading, and with none there is no card data', () => {
-    expect(quotesOf([prices, undefined])?.state).toBe('loading')
-    expect(quotesOf([undefined, undefined])).toBeUndefined()
-    expect(quotesOf([source(null, { state: 'loading' })])?.data).toBeNull()
+    expect(rowsOf([prices, undefined])?.state).toBe('loading')
+    expect(rowsOf([undefined, undefined])).toBeUndefined()
+    expect(rowsOf([source(null, { state: 'loading' })])?.data).toBeNull()
   })
 
   test('its age is that of the source that gets old first', () => {
     const early = source(figures.data, { at: '2030-01-01T08:00:00Z', staleAfter: 1000 })
-    expect(quotesOf([prices, early])?.at).toBe('2030-01-01T08:00:00Z')
+    expect(rowsOf([prices, early])?.at).toBe('2030-01-01T08:00:00Z')
   })
 })

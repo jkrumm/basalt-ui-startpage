@@ -152,6 +152,21 @@ function Gallery(): ReactElement {
       />,
     ],
     [
+      'figures-one',
+      <FiguresWidget
+        key="w"
+        title="Queue"
+        period="Open now"
+        envelope={
+          {
+            ...envelope('queue', 'stat'),
+            data: envelope('queue', 'stat').data?.slice(0, 1) ?? null,
+          } as Envelope<'stat'>
+        }
+        now={now}
+      />,
+    ],
+    [
       'list',
       <ListWidget key="w" title="Jobs" envelope={envelope('jobs', 'list')} now={now} limit={5} />,
     ],

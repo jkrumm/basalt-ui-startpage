@@ -17,6 +17,7 @@ import { AppsWidget } from './widgets/apps.tsx'
 import { ClockWidget, readerLocale, type Zone } from './widgets/clock.tsx'
 import { FeedWidget, picturePath } from './widgets/feed.tsx'
 import { FiguresWidget } from './widgets/figures.tsx'
+import { rowsOf } from './widgets/rows-model.ts'
 import type { Rise } from '../core/widget.ts'
 import { LimitsWidget } from './widgets/limits.tsx'
 import { LinksWidget, type LinkItem } from './widgets/links.tsx'
@@ -111,7 +112,11 @@ function Widget({
         <FiguresWidget
           {...head}
           now={now}
-          envelope={envelopeOf(widget, sources, 'stat')}
+          envelope={rowsOf(
+            [source, ...(options['with'] as readonly string[])].map((id) =>
+              envelopeOf({ ...widget, source: id }, sources, 'stat'),
+            ),
+          )}
           period={options['period'] as string | undefined}
           rise={options['rise'] as Readonly<Record<string, Rise>> | undefined}
         />

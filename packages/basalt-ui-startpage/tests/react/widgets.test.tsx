@@ -187,17 +187,23 @@ describe('every widget', () => {
     expect(draw()).toContain('text-bad')
     expect(draw('good')).toContain('text-bad')
     expect(draw('bad')).toContain('text-good')
-    expect(draw('neutral')).toContain('data-slot="delta-badge"')
+    expect(draw('neutral')).not.toContain('data-slot="delta-badge"')
     expect(draw('neutral')).not.toMatch(/(text|bg)-(good|bad)/)
   })
 
-  test('prices stand in one column until the card is wide, counts in two', () => {
+  test('a neutral figure shows no change, one figure alone stands large', () => {
     const queue = envelope('queue', 'stat')
     const draw = (given: typeof queue) =>
-      renderToStaticMarkup(<FiguresWidget title="Figures" now={now} envelope={given} />)
-    const price = { id: 'a', label: 'A', value: 50_889.57, unit: 'USD', trend: 2856.49 }
-    expect(draw(queue)).toContain('data-startpage="figures"')
-    expect(draw({ ...queue, data: [price] } as typeof queue)).toContain('"long-figures"')
+      renderToStaticMarkup(
+        <FiguresWidget title="Queue" now={now} envelope={given} rise={{ a: 'neutral' }} />,
+      )
+    const figure = { id: 'a', label: 'A', value: 4, trend: 2 }
+    const two = [figure, { ...figure, id: 'b', label: 'B' }]
+    expect(draw({ ...queue, data: [figure] } as typeof queue)).not.toContain('100%')
+    expect(draw({ ...queue, data: [figure] } as typeof queue)).toContain('data-startpage="figure"')
+    const both = draw({ ...queue, data: two } as typeof queue)
+    expect(both).toContain('data-badges')
+    expect(both.match(/100%/g)).toHaveLength(1)
   })
 
   test('a source that never answered says why and keeps no old data', () => {

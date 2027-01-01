@@ -340,32 +340,12 @@ stop[data-weather] {
   );
 }
 
-/* Two figures side by side need 32 rem, two long ones 56 rem; their lines give way first. */
-@container (width >= 32rem) {
-  [data-startpage='figures'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  [data-startpage='figures'] [data-startpage='line'] {
-    width: calc(var(--basalt-space) * 9);
-  }
-  [data-startpage='long-figures'] [data-startpage='line'] {
-    width: calc(var(--basalt-space) * 32);
-  }
+/* One column per part of a figure's row, so the lines start on one edge and the numbers end on one. */
+[data-startpage='figures'] {
+  grid-template-columns: fit-content(55%) minmax(0, 1fr) auto;
 }
-@container (width >= 36rem) {
-  [data-startpage='figures'] [data-startpage='line'] {
-    width: calc(var(--basalt-space) * 14);
-  }
-}
-@container (width >= 50rem) {
-  [data-startpage='figures'] [data-startpage='line'] {
-    width: calc(var(--basalt-space) * 32);
-  }
-}
-@container (width >= 56rem) {
-  [data-startpage='long-figures'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+[data-startpage='figures'][data-badges] {
+  grid-template-columns: fit-content(45%) minmax(0, 1fr) auto auto;
 }
 
 /* Beside a long title the source of an entry gives way first, down to its first words. */

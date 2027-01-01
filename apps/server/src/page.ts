@@ -36,7 +36,9 @@ function seriesPoints(dashboard: Dashboard, widgets: Registry['widgets']): Map<s
     const options = parseOptions(widget, definition)
     if (!options.success) continue
     const wanted = definition.seriesPoints(options.data)
-    points.set(widget.source, Math.max(wanted, points.get(widget.source) ?? 0))
+    for (const source of [widget.source, ...(definition.alsoReads?.(options.data) ?? [])]) {
+      points.set(source, Math.max(wanted, points.get(source) ?? 0))
+    }
   }
   return points
 }

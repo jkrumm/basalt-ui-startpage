@@ -179,6 +179,15 @@
                             },
                             "then": {
                               "properties": {
+                                "with": {
+                                  "default": [],
+                                  "description": "Further sources whose figures stand in the same card, after those of the source",
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
                                 "series": {
                                   "default": false,
                                   "description": "Draw the last values beside each figure",

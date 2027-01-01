@@ -604,10 +604,10 @@ function seedJobs(now: number): ListItem[] {
 
 /** Widely known public markets with invented figures: one with a second line, one without a line or a price. */
 function seedMarkets(): QuoteItem[] {
-  const since = (start: number, end: number) =>
-    Array.from({ length: 120 }, (_, step) => {
-      const wave = Math.sin(step / 9) * 0.04 + Math.sin(step / 3) * 0.012
-      return Math.round((start + ((end - start) * step) / 119) * (1 + (step === 119 ? 0 : wave)))
+  const month = (start: number, end: number) =>
+    Array.from({ length: 30 }, (_, day) => {
+      const wave = Math.sin(day / 3) * 0.03 + Math.sin(day) * 0.01
+      return Math.round((start + ((end - start) * day) / 29) * (1 + (day === 29 ? 0 : wave)))
     })
   const at = (path: string) => `https://markets.example.com/${path}`
   return [
@@ -621,7 +621,7 @@ function seedMarkets(): QuoteItem[] {
       day: 1.2,
       week: -3.4,
       year: -12.6,
-      series: since(70_000, 61_250),
+      series: month(66_000, 61_250),
     },
     {
       id: 'sp500',
@@ -631,7 +631,7 @@ function seedMarkets(): QuoteItem[] {
       day: -0.3,
       week: 0.8,
       year: 14.2,
-      series: since(5360, 6120),
+      series: month(5960, 6120),
     },
     {
       id: 'dax',
@@ -641,7 +641,7 @@ function seedMarkets(): QuoteItem[] {
       day: 0,
       week: 1.9,
       year: 108.4,
-      series: since(11_660, 24_310),
+      series: month(22_900, 24_310),
     },
     { id: 'gold', label: 'Gold', link: at('gold'), day: -1.1, week: 2.3, year: 31.5 },
   ]

@@ -126,7 +126,7 @@ export const quoteItemSchema = z.object({
     .array(z.number())
     .max(QUOTE_SERIES_MAX)
     .optional()
-    .describe('Closes since January, oldest first'),
+    .describe('Closes of the last month, oldest first'),
 })
 
 /** The weather in words; a source never hands on the numbers of its service. */

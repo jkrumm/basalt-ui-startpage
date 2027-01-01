@@ -18,16 +18,21 @@ export type FiguresProps = WidgetProps<'stat'> & {
 
 const POLARITY = { good: 'up-good', bad: 'up-bad', neutral: 'neutral' } as const
 
-/** One line per figure: value, unit, the change in percent in the colour of what it means, and its line. */
+/**
+ * One line per figure: label, its line over the free width, the change where a rise means something, and value with
+ * unit at the right edge. A card of one figure sets it large and takes its height.
+ */
 export function FiguresWidget({
   expected = 4,
-  period = 'Last 24 hours, change on the day before',
+  period,
   rise,
   ...frame
 }: FiguresProps): ReactElement {
   const f = useFormat()
-  const given = frame.envelope?.data ?? []
-  const changes = given.some((item) => item.trend !== undefined)
+  const meaningOf = (id: string): Rise => (rise && Object.hasOwn(rise, id) && rise[id]) || 'good'
+  // A change is drawn only where a rise is good or bad: a neutral figure's says nothing.
+  const changed = (item: StatItem) => item.trend !== undefined && meaningOf(item.id) !== 'neutral'
+  const badges = (frame.envelope?.data ?? []).some(changed)
   // In percent of what it was; a figure that was nothing has none, so its change is a count.
   const changeOf = (value: number, trend: number) => {
     const before = value - trend
@@ -37,80 +42,105 @@ export function FiguresWidget({
       : f.percent(percent, { signDisplay: 'exceptZero', maximumFractionDigits: 0 })
   }
 
-  // Prices need more room than counts: their rows stand two abreast only on a wide card.
-  const long = given.some(
-    ({ value, unit = '', trend = 0 }) =>
-      f.number(value).length + unit.length > 7 || changeOf(value, trend).length > 4,
+  const label = (item: StatItem, className: string) => (
+    <PageLink
+      href={item.link ?? ''}
+      className={cn('min-w-0 truncate text-sm text-muted-foreground', className)}
+    >
+      {item.label}
+    </PageLink>
   )
+  const value = (item: StatItem, size: string) => (
+    <span className="flex items-baseline justify-end gap-1 whitespace-nowrap">
+      <span className={cn('font-medium tabular-nums', size)}>{f.number(item.value)}</span>
+      {item.unit !== undefined && (
+        <span className="text-xs text-muted-foreground">{item.unit}</span>
+      )}
+    </span>
+  )
+  const badge = (item: StatItem) =>
+    item.trend !== undefined &&
+    changed(item) && (
+      <DeltaBadge
+        polarity={POLARITY[meaningOf(item.id)]}
+        value={changeOf(item.value, item.trend)}
+      />
+    )
+  const line = (item: StatItem, height: number) =>
+    item.series !== undefined &&
+    item.series.length > 1 && (
+      <Sparkline
+        height={height}
+        points={item.series}
+        sentence={`${item.label}, the last ${item.series.length} values`}
+        tooltip={false}
+      />
+    )
 
-  const figure = (item: StatItem | undefined, loading: boolean) => {
-    if (item === undefined) {
-      return (
-        <>
-          <span className="flex-1 text-sm">
-            <Hold loading={loading} className="w-16" />
-          </span>
-          <span className="w-24">
-            <Hold loading={loading} height={20} />
-          </span>
-        </>
-      )
-    }
-    return (
+  const row = (item: StatItem | undefined, loading: boolean) =>
+    item === undefined ? (
       <>
-        <PageLink
-          href={item.link ?? ''}
-          className="min-w-0 flex-1 truncate text-sm leading-8 text-muted-foreground @max-regular/page:leading-10"
-        >
-          {item.label}
-        </PageLink>
-        <span className="flex shrink-0 items-baseline gap-1">
-          <span className="text-md font-medium tabular-nums">{f.number(item.value)}</span>
-          {item.unit !== undefined && (
-            <span className="text-xs text-muted-foreground">{item.unit}</span>
-          )}
+        <span className="w-16 text-sm">
+          <Hold loading={loading} className="w-16" />
         </span>
-        {changes && (
-          <span className={cn('flex shrink-0', long ? 'w-24' : 'w-13')}>
-            {item.trend !== undefined && (
-              <DeltaBadge
-                polarity={
-                  POLARITY[(rise && Object.hasOwn(rise, item.id) && rise[item.id]) || 'good']
-                }
-                value={changeOf(item.value, item.trend)}
-              />
-            )}
-          </span>
-        )}
-        <span data-startpage="line" className={cn('h-5 shrink-0', long ? 'w-9' : 'w-20')}>
-          {item.series !== undefined && item.series.length > 1 && (
-            <Sparkline
-              height={20}
-              points={item.series}
-              sentence={`${item.label}, the last ${item.series.length} values`}
-              tooltip={false}
-            />
-          )}
+        <span>
+          <Hold loading={loading} height={20} />
+        </span>
+        {badges && <span />}
+        <span className="w-8">
+          <Hold loading={loading} className="w-8" />
         </span>
       </>
+    ) : (
+      <>
+        {label(item, 'leading-8 @max-regular/page:leading-10')}
+        <span data-startpage="line" className="h-5 min-w-0">
+          {line(item, 20)}
+        </span>
+        {badges && <span className="flex justify-end">{badge(item)}</span>}
+        {value(item, 'text-md')}
+      </>
     )
-  }
 
   return (
-    <Frame {...frame} expected={expected} period={period} emptyText="No figures yet">
-      {(items, loading) => (
-        <ul
-          aria-label={frame.title}
-          data-startpage={long ? 'long-figures' : 'figures'}
-          className="grid flex-1 gap-x-4 gap-y-1.5"
-        >
-          {items.map((item, index) => (
-            <li key={item?.id ?? index} className="flex min-h-8 min-w-0 items-center gap-2">
-              {figure(item, loading)}
-            </li>
-          ))}
-        </ul>
-      )}
+    <Frame
+      {...frame}
+      expected={expected}
+      period={period ?? (badges ? 'Last 24 hours, change on the day before' : 'Last 24 hours')}
+      emptyText="No figures yet"
+    >
+      {(items, loading) => {
+        const [only] = items
+        if (items.length === 1 && only !== undefined) {
+          return (
+            <div data-startpage="figure" className="flex flex-1 flex-col justify-between gap-2">
+              {label(only, '')}
+              {only.series !== undefined && <span className="h-10">{line(only, 40)}</span>}
+              <span className="flex items-baseline justify-end gap-2">
+                {badge(only)}
+                {value(only, 'text-2xl')}
+              </span>
+            </div>
+          )
+        }
+        return (
+          <ul
+            aria-label={frame.title}
+            data-startpage="figures"
+            data-badges={badges || undefined}
+            className="grid flex-1 gap-x-3 gap-y-1.5"
+          >
+            {items.map((item, index) => (
+              <li
+                key={item?.id ?? index}
+                className="col-span-full grid min-h-8 min-w-0 grid-cols-subgrid items-center"
+              >
+                {row(item, loading)}
+              </li>
+            ))}
+          </ul>
+        )
+      }}
     </Frame>
   )
 }
