@@ -2,7 +2,7 @@
 
 Basalt Startpage is a start page and new tab page for your own apps and machines, in the [Basalt UI](https://basalt-ui.com) look. You describe it in a YAML or TypeScript file that is checked for meaning before anyone sees it, and that you or an agent can change safely. Its sources are generic (JSON over HTTP, RSS, probes, Prometheus, Uptime Kuma, weather), so it needs no integration for each app.
 
-![The sample page with invented data: apps with their uptime, machines, jobs, links, limits, figures, news and 30 days of uptime](docs/images/start-page.png)
+![Sample start page with invented data, showing from top to bottom links, weather, markets, mail, news and video feeds, what is running, machines, jobs, queue, limits, apps and 30 days of uptime.](docs/images/start-page.png)
 
 [Try the demo](https://start.basalt-ui.com). All its data is invented.
 
