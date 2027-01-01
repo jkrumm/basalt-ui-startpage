@@ -52,7 +52,6 @@ function paint(): boolean {
   if (named !== '' && named !== entry?.value?.page) return false
   if (entry?.v === STORE_VERSION && typeof markup === 'string') {
     // oxlint-disable-next-line basalt/untrusted-markdown -- React's own escaped output of this client's page, written by store.ts only; no basalt-ui gap
-    root.innerHTML = markup
     const search = root.querySelector<HTMLInputElement>(SEARCH_FIELD)
     if (search !== null) takeFocus(search)
     return true
