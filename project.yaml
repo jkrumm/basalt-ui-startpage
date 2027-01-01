@@ -33,3 +33,7 @@ about:
 # `remote: true`: the tests pass in the step image on a step host, so they may leave the mini (software-factory docs/project.md).
 steps:
   light: { make: light, remote: true }
+  # the browser reads the build and packs the extension beside it: all three stay on the mini, where Chrome is
+  browser: { make: browser, needs: [browser] }
+  build: { make: build, where: mini, why: the browser step reads the dist this build writes on the same host }
+  extension: { make: extension, where: mini, why: the browser step loads the extension this target packs }
