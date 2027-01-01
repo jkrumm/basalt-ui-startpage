@@ -62,7 +62,7 @@
         "@tanstack/react-query": "5.108.9",
         "basalt-ui": "3.90.0",
         "basalt-ui-startpage": "workspace:*",
-        "lucide-react": "1.95.0",
+        "lucide-react": "1.96.0",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "tailwindcss": "4.3.5",
@@ -106,7 +106,7 @@
         "@jmespath-community/jmespath": "1.6.0",
         "entities": "8.1.0",
         "htmlparser2": "12.0.0",
-        "lucide-static": "1.95.0",
+        "lucide-static": "1.96.0",
         "simple-icons": "16.42.0",
         "yaml": "2.9.1",
         "zod": "4.6.7",
@@ -123,7 +123,7 @@
         "@types/react-dom": "19.3.0",
         "basalt-config": "2.6.1",
         "basalt-ui": "3.90.0",
-        "lucide-react": "1.95.0",
+        "lucide-react": "1.96.0",
         "playwright-core": "1.66.1",
         "postcss-html": "2.0.1",
         "react": "19.3.1",
@@ -887,9 +887,9 @@
 
     "lru_map": ["lru_map@0.4.1", "", {}, "sha512-I+lBvqMMFfqaV8CJCISjI3wbjmwVu/VyOoU7+qtu9d7ioW5klMgsTTiUOUp+DJvfTTzKXoPbyC6YfgkNcyPSOg=="],
 
-    "lucide-react": ["lucide-react@1.95.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-fPg1dm4dSJH0dxfjPSm08KfAXWxOm4p/uUJABiN4usg3fYueVD7pMkp7ndtHigv84aKGSTQFnpdN41f8cP0Bfg=="],
+    "lucide-react": ["lucide-react@1.96.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw=="],
 
-    "lucide-static": ["lucide-static@1.95.0", "", {}, "sha512-V6qNSrEYPU6ANk/NTuSy1WLvlpJ9SJr5Bm4G1SniJpW4IgGmb3V8EzyIwbgOe7ROBgizwpSIArF/RVx2OmVetw=="],
+    "lucide-static": ["lucide-static@1.96.0", "", {}, "sha512-xjj8LLed8VFbH0iG45D7SCUkA/kZbGWP0vCwsufIeZE2TaGMJ4b8yKMY6dguauvTaNpliK1ofjAfiIuHY0USzQ=="],
 
     "lz-string": ["lz-string@1.5.0", "", { "bin": { "lz-string": "bin/bin.js" } }, "sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ=="],
 
