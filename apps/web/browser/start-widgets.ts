@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { startServer } from '../../server/tests/process.ts'
+import { CHROME } from './host.ts'
 import { until } from './until.ts'
 
 // A public address that resolves nowhere: the browser must never be the one to ask it.
@@ -60,7 +61,7 @@ pages:
 // Null-safe: a page that never took its root says so in the until() message instead of a bare TypeError.
 const text = '(document.getElementById("root")?.textContent ?? "")'
 try {
-  await using view = new Bun.WebView({ backend: 'chrome', width: 1200, height: 900 })
+  await using view = new Bun.WebView({ backend: CHROME, width: 1200, height: 900 })
   await view.navigate('about:blank')
   const asked: string[] = []
   view.addEventListener('Network.requestWillBeSent', (event) => {

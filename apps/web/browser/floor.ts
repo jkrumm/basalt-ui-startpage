@@ -6,6 +6,7 @@
 import { seedPage } from 'basalt-ui-startpage/core'
 import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
+import { CHROME } from './host.ts'
 import { until } from './until.ts'
 
 const DIST = resolve(import.meta.dir, '../dist')
@@ -54,7 +55,7 @@ const FLOORS = `[...document.querySelectorAll('#root [data-slot=card]')].map((ca
 })`
 
 try {
-  await using view = new Bun.WebView({ backend: 'chrome', width: 1800, height: 1200 })
+  await using view = new Bun.WebView({ backend: CHROME, width: 1800, height: 1200 })
   // A view takes protocol calls once it has a page.
   await view.navigate('about:blank')
   for (const [width, height] of SCREENS) {

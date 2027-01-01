@@ -103,6 +103,20 @@ print -r -- "$sha" >"$ROOT/deployed-sha"
 touch "$release"
 log "ok: ${sha[1,12]} is live"
 
+# The nightly paint times follow the release that is live. A release from before them has no template and keeps the
+# last one out: its path would be pruned.
+PAINT_LABEL="$LABEL-paint"
+PAINT_PLIST="$HOME/Library/LaunchAgents/$PAINT_LABEL.plist"
+PAINT_TEMPLATE="$release/launchd/$PAINT_LABEL.plist.template"
+launchctl bootout "$UID_DOMAIN/$PAINT_LABEL" 2>/dev/null
+rm -f "$PAINT_PLIST"
+if [[ -f "$PAINT_TEMPLATE" ]]; then
+  sed -e "s|__RELEASE__|$release|g" -e "s|__HOME__|$HOME|g" "$PAINT_TEMPLATE" >"$PAINT_PLIST" &&
+    plutil -lint "$PAINT_PLIST" >/dev/null &&
+    launchctl bootstrap "$UID_DOMAIN" "$PAINT_PLIST" ||
+    die "the server is live, but $PAINT_LABEL did not load"
+fi
+
 # Keep the newest few releases, the running one and the one to go back to among them.
 for old in ${(f)"$(ls -1t "$RELEASES" | tail -n +$((KEEP_RELEASES + 1)))"}; do
   [[ -z "$old" || "$RELEASES/$old" == "$release" || "$RELEASES/$old" == "$previous" ]] || rm -rf "${RELEASES:?}/$old"

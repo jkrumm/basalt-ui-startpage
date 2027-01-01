@@ -1,5 +1,14 @@
+import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { platform } from 'node:os'
+
+/**
+ * The desktop's pointer, said to a headless Chrome: on a Linux host with no input device it reports none, and the
+ * client gives the search field the focus only where the pointer is fine.
+ */
+export const DESKTOP_POINTER =
+  '--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2'
+export const CHROME = { type: 'chrome' as const, argv: [DESKTOP_POINTER] }
 
 // A paint's bar is judged only while at least half the host's CPU is idle, over the second before the loads and the
 // second after them: a loaded host stretches the loads and cannot be told from a slow page. On a busy host, or one
@@ -24,6 +33,33 @@ export function lowerIdle(before: Idle, after: Idle): Idle {
 /** The bar a load is held to: the judged bar while the host is idle, the gross ceiling otherwise. */
 export function paintBar(idle: Idle, judgedMs: number): number {
   return idle !== 'unreadable' && idle >= IDLE_MIN ? judgedMs : BUSY_MAX_MS
+}
+
+/**
+ * Says what a paint measured and, on a run that judges (`before` is the idle share read ahead of the loads), holds
+ * `ms` to the bar of the host's lower idle reading. Without `before` nothing is judged.
+ */
+export async function judgePaint({
+  measured,
+  what,
+  ms,
+  judgedMs,
+  before,
+}: {
+  measured: string
+  what: string
+  ms: number
+  judgedMs: number
+  before: Idle | undefined
+}): Promise<void> {
+  if (before === undefined) {
+    console.log(`${measured}; no bar`)
+    return
+  }
+  const idle = lowerIdle(before, await idleShare())
+  const bar = paintBar(idle, judgedMs)
+  console.log(`${measured}; ${idleNote(idle)}, bar ${bar} ms`)
+  assert(ms < bar, `${what}, ${ms} ms, is not under ${bar} ms (${idleNote(idle)})`)
 }
 
 export function idleNote(idle: Idle): string {

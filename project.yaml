@@ -31,7 +31,6 @@ about:
     - "Paints the last page from the browser at once, then live data follows."
   show: false
 # `remote: true`: the tests pass in the step image on a step host, so they may leave the mini (software-factory docs/project.md).
+# No browser step: check.yml's `browser` job runs it, and the paint bar runs nightly on the mini.
 steps:
   light: { make: light, remote: true }
-  # `make browser` builds inside this one step, so the build it reads is on the host that runs Chrome: the mini
-  browser: { make: browser-run, needs: [browser], where: mini, why: the step hosts and lead hosts have no Chrome that holds the paint bar }
