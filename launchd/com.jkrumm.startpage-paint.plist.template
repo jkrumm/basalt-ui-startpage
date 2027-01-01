@@ -5,7 +5,7 @@
   <key>Label</key>
   <string>com.jkrumm.startpage-paint</string>
 
-  <!-- Rendered by scripts/deploy.sh, as the server's plist is: __RELEASE__ is the release it measures. -->
+  <!-- It names no release: the run reads the live one, so a deploy need not reload this job and end a run in it. -->
   <key>ProgramArguments</key>
   <array>
     <string>__HOME__/.local/bin/jobrun</string>
@@ -18,7 +18,8 @@
     <string>1800</string>
     <string>--</string>
     <string>/bin/zsh</string>
-    <string>__RELEASE__/scripts/paint-nightly.sh</string>
+    <string>-c</string>
+    <string>exec /bin/zsh "$HOME/.startpage/releases/$(cat "$HOME/.startpage/deployed-sha")/scripts/paint-nightly.sh"</string>
   </array>
 
   <key>EnvironmentVariables</key>

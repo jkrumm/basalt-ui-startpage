@@ -27,18 +27,20 @@ export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 log() { print "[deploy] $*"; }
 die() { print -u2 "[deploy] ERROR: $*"; exit 1; }
 
-loaded() { launchctl print "$UID_DOMAIN/$LABEL" >/dev/null 2>&1; }
+loaded() { launchctl print "$UID_DOMAIN/${1:-$LABEL}" >/dev/null 2>&1; } # $1 label, the server's without one
 
 current_release() { # the release the installed plist runs, empty if none
   [[ -f "$PLIST" ]] || return 0
   /usr/libexec/PlistBuddy -c 'Print :WorkingDirectory' "$PLIST" 2>/dev/null
 }
 
-unload() {
-  loaded || return 0
-  launchctl bootout "$UID_DOMAIN/$LABEL" 2>/dev/null
-  for _ in {1..40}; do loaded || return 0; sleep 1; done
-  die "$LABEL did not unload within 40s"
+unload() { # $1 label, the server's without one
+  local label="${1:-$LABEL}"
+  loaded "$label" || return 0
+  launchctl bootout "$UID_DOMAIN/$label" 2>/dev/null
+  # bootout returns before the job is gone, and a bootstrap in between fails.
+  for _ in {1..40}; do loaded "$label" || return 0; sleep 1; done
+  die "$label did not unload within 40s"
 }
 
 # Returns instead of dying: the old agent is already unloaded here, so the caller has to go back.
@@ -103,18 +105,25 @@ print -r -- "$sha" >"$ROOT/deployed-sha"
 touch "$release"
 log "ok: ${sha[1,12]} is live"
 
-# The nightly paint times follow the release that is live. A release from before them has no template and keeps the
-# last one out: its path would be pruned.
+# The nightly paint times measure the live release. Their job is reloaded only when its plist changed or it is not
+# loaded: a reload ends a run in progress. A release from before them has no template and takes the job out.
 PAINT_LABEL="$LABEL-paint"
 PAINT_PLIST="$HOME/Library/LaunchAgents/$PAINT_LABEL.plist"
 PAINT_TEMPLATE="$release/launchd/$PAINT_LABEL.plist.template"
-launchctl bootout "$UID_DOMAIN/$PAINT_LABEL" 2>/dev/null
-rm -f "$PAINT_PLIST"
 if [[ -f "$PAINT_TEMPLATE" ]]; then
-  sed -e "s|__RELEASE__|$release|g" -e "s|__HOME__|$HOME|g" "$PAINT_TEMPLATE" >"$PAINT_PLIST" &&
-    plutil -lint "$PAINT_PLIST" >/dev/null &&
-    launchctl bootstrap "$UID_DOMAIN" "$PAINT_PLIST" ||
-    die "the server is live, but $PAINT_LABEL did not load"
+  paint_tmp="$PAINT_PLIST.tmp.$$"
+  sed -e "s|__HOME__|$HOME|g" "$PAINT_TEMPLATE" >"$paint_tmp" && plutil -lint "$paint_tmp" >/dev/null ||
+    { rm -f "$paint_tmp"; die "the server is live, but the plist of $PAINT_LABEL did not render"; }
+  if cmp -s "$paint_tmp" "$PAINT_PLIST" && loaded "$PAINT_LABEL"; then
+    rm -f "$paint_tmp"
+  else
+    unload "$PAINT_LABEL"
+    mv -f "$paint_tmp" "$PAINT_PLIST" && launchctl bootstrap "$UID_DOMAIN" "$PAINT_PLIST" ||
+      die "the server is live, but $PAINT_LABEL did not load"
+  fi
+else
+  unload "$PAINT_LABEL"
+  rm -f "$PAINT_PLIST"
 fi
 
 # Keep the newest few releases, the running one and the one to go back to among them.
