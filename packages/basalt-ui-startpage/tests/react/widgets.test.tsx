@@ -172,6 +172,25 @@ describe('every widget', () => {
     expect(draw('error')).not.toContain('Last 24 hours')
   })
 
+  test('a change takes the colour of what a rise means for its figure', () => {
+    const queue = envelope('queue', 'stat')
+    const data = [{ id: 'waiting', label: 'Waiting', value: 7, trend: -2 }]
+    const draw = (rise?: 'good' | 'bad' | 'neutral') =>
+      renderToStaticMarkup(
+        <FiguresWidget
+          title="Queue"
+          now={now}
+          envelope={{ ...queue, data } as Envelope<'stat'>}
+          {...(rise && { rise: { waiting: rise } })}
+        />,
+      )
+    expect(draw()).toContain('text-bad')
+    expect(draw('good')).toContain('text-bad')
+    expect(draw('bad')).toContain('text-good')
+    expect(draw('neutral')).toContain('data-slot="delta-badge"')
+    expect(draw('neutral')).not.toMatch(/(text|bg)-(good|bad)/)
+  })
+
   test('prices stand in one column until the card is wide, counts in two', () => {
     const queue = envelope('queue', 'stat')
     const draw = (given: typeof queue) =>

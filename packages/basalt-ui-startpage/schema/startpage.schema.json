@@ -188,6 +188,21 @@
                                   "description": "What the line and the change cover, said under the title; left out, what the server derives: the last 24 hours and the day before. Set it for a source that brings its own",
                                   "type": "string",
                                   "minLength": 1
+                                },
+                                "rise": {
+                                  "description": "By figure id, what a rise means: good (the default, drawn green), bad (drawn red) or neutral (no colour). A fall is the reverse",
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string"
+                                  },
+                                  "additionalProperties": {
+                                    "type": "string",
+                                    "enum": [
+                                      "good",
+                                      "bad",
+                                      "neutral"
+                                    ]
+                                  }
                                 }
                               }
                             }

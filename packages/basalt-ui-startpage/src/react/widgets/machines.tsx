@@ -15,8 +15,11 @@ const METERS = [
   ['Disk', 'disk'],
 ] as const
 
-const ROW = 'grid h-full grid-cols-10 items-center gap-3'
-const NAME = 'col-span-4 flex min-w-0 items-center gap-2'
+// A phone has no width for a name and three meters in one line, so the meters take a second one.
+const ROW =
+  'grid h-full grid-cols-10 items-center gap-3 @max-regular/page:grid-cols-3 @max-regular/page:content-center @max-regular/page:gap-y-0'
+const NAME = 'col-span-4 flex min-w-0 items-center gap-2 @max-regular/page:col-span-3'
+const METER = 'col-span-2 @max-regular/page:col-span-1'
 
 /**
  * One line per machine under the names of the three meters, each with its figure beside it. An unknown one is grey and
@@ -53,7 +56,7 @@ export function MachinesWidget({ expected = 4, ...frame }: MachinesProps): React
           <Hold loading={loading} className="w-20" />
         </span>
         {METERS.map(([name]) => (
-          <span key={name} className="col-span-2 text-xs">
+          <span key={name} className={cn(METER, 'text-xs')}>
             <Hold loading={loading} />
           </span>
         ))}
@@ -65,7 +68,7 @@ export function MachinesWidget({ expected = 4, ...frame }: MachinesProps): React
           {second(item)}
         </span>
         {item.state === 'unknown' && (
-          <span className="col-span-6 flex min-w-0 items-center gap-2">
+          <span className="col-span-6 flex min-w-0 items-center gap-2 @max-regular/page:col-span-3">
             <Status tone={STATE_TONE.unknown}>{STATE_WORD.unknown}</Status>
             <span className="truncate text-xs">{lastSeen(item)}</span>
           </span>
@@ -75,7 +78,14 @@ export function MachinesWidget({ expected = 4, ...frame }: MachinesProps): React
           const text =
             value === undefined ? '–' : f.percent(value / 100, { maximumFractionDigits: 0 })
           return (
-            <span key={key} className="col-span-2 flex min-w-0 items-center gap-1">
+            <span key={key} className={cn(METER, 'flex min-w-0 items-center gap-1')}>
+              {/* A phone has no head line over the meters, so each says its name. */}
+              <span
+                aria-hidden
+                className="hidden w-7 shrink-0 text-xs text-muted-foreground @max-regular/page:inline"
+              >
+                {name}
+              </span>
               <Meter
                 bare
                 className="min-w-0 flex-1"
@@ -95,11 +105,11 @@ export function MachinesWidget({ expected = 4, ...frame }: MachinesProps): React
       {(items, loading) => (
         <div className="flex flex-1 flex-col [&>ul]:flex-1">
           {/* Each meter is named by its own sentence, so these words are for the eye. */}
-          <div aria-hidden className="h-4 text-xs text-muted-foreground">
+          <div aria-hidden className="h-4 text-xs text-muted-foreground @max-regular/page:hidden">
             <div className={ROW}>
               <span className="col-span-4" />
               {METERS.map(([name]) => (
-                <span key={name} className="col-span-2">
+                <span key={name} className={METER}>
                   {name}
                 </span>
               ))}
@@ -107,7 +117,10 @@ export function MachinesWidget({ expected = 4, ...frame }: MachinesProps): React
           </div>
           <DividedList label={frame.title} padding="none">
             {items.map((item, index) => (
-              <DividedItem key={item?.id ?? index} className="max-h-10 min-h-7 grow">
+              <DividedItem
+                key={item?.id ?? index}
+                className="max-h-10 min-h-7 grow @max-regular/page:min-h-10"
+              >
                 {row(item, loading)}
               </DividedItem>
             ))}

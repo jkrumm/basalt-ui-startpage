@@ -283,7 +283,15 @@ const dashboard: Dashboard = {
           id: 'queue',
           title: 'Queue',
           span: 4,
-          widgets: [{ id: 'queue', type: 'figures', source: 'queue', series: true }],
+          widgets: [
+            {
+              id: 'queue',
+              type: 'figures',
+              source: 'queue',
+              series: true,
+              rise: { waiting: 'bad', running: 'neutral', wait: 'bad' },
+            },
+          ],
         },
         {
           id: 'limits',

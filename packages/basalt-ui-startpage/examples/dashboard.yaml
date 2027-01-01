@@ -272,6 +272,10 @@ pages:
             type: figures
             source: queue
             series: true
+            rise:
+              waiting: bad
+              running: neutral
+              wait: bad
       - id: limits
         title: Limits
         span: 12

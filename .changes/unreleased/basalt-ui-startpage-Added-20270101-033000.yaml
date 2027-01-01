@@ -1,0 +1,4 @@
+project: basalt-ui-startpage
+kind: Added
+body: "A `figures` widget takes `rise`: per figure id, whether a rise is good, bad or neither, which colours the change."
+time: 2027-01-01T03:30:00Z

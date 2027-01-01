@@ -104,6 +104,9 @@ export const limitsWidget = defineWidget({
   example: { id: 'limits', type: 'limits', source: 'limits' },
 })
 
+/** What a rise of a figure means, which colours its change. */
+export type Rise = 'good' | 'bad' | 'neutral'
+
 export const figuresWidget = defineWidget({
   type: 'figures',
   shapes: ['stat'],
@@ -116,8 +119,20 @@ export const figuresWidget = defineWidget({
       .describe(
         'What the line and the change cover, said under the title; left out, what the server derives: the last 24 hours and the day before. Set it for a source that brings its own',
       ),
+    rise: z
+      .record(z.string(), z.enum(['good', 'bad', 'neutral']))
+      .optional()
+      .describe(
+        'By figure id, what a rise means: good (the default, drawn green), bad (drawn red) or neutral (no colour). A fall is the reverse',
+      ),
   }),
-  example: { id: 'queue', type: 'figures', source: 'queue', series: true },
+  example: {
+    id: 'queue',
+    type: 'figures',
+    source: 'queue',
+    series: true,
+    rise: { waiting: 'bad' },
+  },
   seriesPoints: (options) => (options.series ? FIGURE_POINTS : 0),
 })
 

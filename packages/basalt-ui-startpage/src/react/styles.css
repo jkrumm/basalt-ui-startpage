@@ -330,15 +330,16 @@ stop[data-weather] {
   width: 100%;
   max-width: 0;
 }
-/* A narrow card loses the line first, then the price; the three changes stay. */
+/* A narrow card loses the line; the price and the three changes stay. */
 @container (width < 30rem) {
   [data-startpage='markets'] :is(th, td):nth-child(3) {
     display: none;
   }
 }
+/* On the narrowest the figures stand closer, so a name keeps its line. */
 @container (width < 26rem) {
-  [data-startpage='markets'] :is(th, td):nth-child(2) {
-    display: none;
+  [data-startpage='markets'] :is(th, td):nth-child(n + 2) {
+    padding-left: 0;
   }
 }
 

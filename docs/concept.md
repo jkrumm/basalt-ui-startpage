@@ -154,7 +154,7 @@ full public address that needs no connection. A redirect counts as an answer.
 `series` is a short run of past values, there only when a widget draws it: `uptime` always, `figures` with `series: true`.
 `limits` draws the meters of one `group`, such as the windows of a subscription, as one block under its mark and name.
 `services` says whether everything runs, per host (see The card of services). `apps` takes `pinned`, the ids a phone shows first, followed by whatever is off; the rest is behind one press. It draws
-`latency` and `uptime` where a source gives them. `search` takes `engine` and `bangs`, addresses with `{query}` in them. `markets` takes `with`, further sources of quotes for the same table (see The market table). `figures` takes `period`, what its line and change cover, where a source brings its own past.
+`latency` and `uptime` where a source gives them. `search` takes `engine` and `bangs`, addresses with `{query}` in them. `markets` takes `with`, further sources of quotes for the same table (see The market table). `figures` takes `period`, what its line and change cover, where a source brings its own past, and `rise`, what a rise means per figure id: `good` (the default), `bad` or `neutral`, which colours the change green, red or not at all.
 
 Every source result travels in one envelope: `{ shape, data, at, state: loading | fresh | stale | error, error, staleAfter }`. An
 error keeps the last good data. A source that read only part of what it was asked for gives what it has with state
@@ -223,7 +223,7 @@ The client paints a new tab from the markup and data of the last page, which it 
 
 The market table is one card with one table and one row per market. A row shows the name (with a second line where a source gives one), the last price in its currency (an index has none), a line of the closes since January, and the change over a day, a week and since January, always in percent, never in points, with the sign and colour of its direction. A long name wraps at its spaces. A row opens its link. basalt-ui's `StaticTable` draws it without sorting, filtering, paging or column menus, because `DataTable` would add about 11 KB to the first load.
 
-A table can read several sources, `source` and then those of `with`, each handing on numbers, never text. A row stands where its id is first given, and later sources fill only what it lacks, so one can give prices and closes and another finished figures or a second line. The card takes the worst state of its sources and the age of the one that gets old first. A narrow card drops the line first, then the price, and always keeps the three changes.
+A table can read several sources, `source` and then those of `with`, each handing on numbers, never text. A row stands where its id is first given, and later sources fill only what it lacks, so one can give prices and closes and another finished figures or a second line. The card takes the worst state of its sources and the age of the one that gets old first. A narrow card drops the line and keeps the price and the three changes.
 
 ## The card of services
 
@@ -365,7 +365,7 @@ error in place of what it covers. Under it stand rows of one line: 28 px, 32 px 
 A list or a feed asks room for its `limit` of rows; where a neighbour makes the row taller it shows more of what it
 holds, whole rows only (`styles.css` counts them by the list's height, so it needs no script), and the rows share what
 is left. Machines, limits and figures spread their rows over the height; the weather's curves and the market table grow.
-Stacked, on a phone, every card has its own height.
+Stacked, on a phone, every card has its own height. There a machine's three meters stand on a second line under its name, each saying what it measures, and so do the value, detail and age of a list entry that has a value or a state.
 
 The sample, at 1512 by 860, holds search, links, weather, mail, the feeds and the markets without scrolling:
 

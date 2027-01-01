@@ -384,6 +384,7 @@ export default defineDashboard({
               type: 'figures',
               source: 'queue',
               series: true,
+              rise: { waiting: 'bad', running: 'neutral', wait: 'bad' },
             },
           ],
         },

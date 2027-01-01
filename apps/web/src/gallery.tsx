@@ -136,7 +136,13 @@ function Gallery(): ReactElement {
     ],
     [
       'figures',
-      <FiguresWidget key="w" title="Queue" envelope={envelope('queue', 'stat')} now={now} />,
+      <FiguresWidget
+        key="w"
+        title="Queue"
+        envelope={envelope('queue', 'stat')}
+        now={now}
+        rise={{ waiting: 'bad', running: 'neutral', wait: 'bad' }}
+      />,
     ],
     [
       'list',

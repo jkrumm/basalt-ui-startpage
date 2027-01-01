@@ -17,6 +17,7 @@ import { AppsWidget } from './widgets/apps.tsx'
 import { ClockWidget, readerLocale, type Zone } from './widgets/clock.tsx'
 import { FeedWidget, picturePath } from './widgets/feed.tsx'
 import { FiguresWidget } from './widgets/figures.tsx'
+import type { Rise } from '../core/widget.ts'
 import { LimitsWidget } from './widgets/limits.tsx'
 import { LinksWidget, type LinkItem } from './widgets/links.tsx'
 import { MarketsWidget } from './widgets/markets-slot.tsx'
@@ -112,6 +113,7 @@ function Widget({
           now={now}
           envelope={envelopeOf(widget, sources, 'stat')}
           period={options['period'] as string | undefined}
+          rise={options['rise'] as Readonly<Record<string, Rise>> | undefined}
         />
       )
     case 'list':

@@ -27,6 +27,75 @@ export function ListWidget({ limit, ...frame }: ListProps): ReactElement {
     return <Status tone={STATE_TONE[state]}>{words ?? STATE_WORD[state]}</Status>
   }
 
+  // A row with a value or a state: on a phone they would leave the label half its line, so they take a second one.
+  const twoLines = ({ value, state }: ListItem) =>
+    value !== undefined || (state !== undefined && state !== 'ok')
+
+  const ageOf = (at: string | undefined) =>
+    at === undefined || frame.now === 0
+      ? undefined
+      : f.relative(Date.parse(at), frame.now, { style: 'compact' })
+
+  const filled = (item: ListItem) => {
+    const two = twoLines(item)
+    const age = ageOf(item.at)
+    const detail = item.detail !== undefined && (
+      <span className="min-w-0 truncate text-xs text-muted-foreground">{item.detail}</span>
+    )
+    return (
+      <div
+        className={cn(
+          ROW,
+          'text-sm',
+          two &&
+            'relative @max-regular/page:flex-col @max-regular/page:items-stretch @max-regular/page:justify-center @max-regular/page:gap-0',
+        )}
+      >
+        <span
+          className={cn(
+            'flex min-w-0 flex-1 items-baseline gap-2',
+            two && '@max-regular/page:flex-none',
+          )}
+        >
+          <PageLink
+            href={item.link ?? ''}
+            className={cn(
+              'truncate leading-6',
+              // The whole row is the target where it has two lines.
+              two
+                ? '@max-regular/page:after:absolute @max-regular/page:after:inset-0'
+                : '@max-regular/page:leading-10',
+            )}
+          >
+            {item.label}
+          </PageLink>
+          {detail && (
+            <span className={cn('flex min-w-0', two && '@max-regular/page:hidden')}>{detail}</span>
+          )}
+        </span>
+        <span
+          className={cn(
+            'flex shrink-0 items-center gap-3',
+            two && '@max-regular/page:h-4 @max-regular/page:text-xs',
+          )}
+        >
+          {two && detail && <span className="hidden min-w-0 @max-regular/page:flex">{detail}</span>}
+          <span className="shrink-0 tabular-nums">{valueOf(item)}</span>
+          {age !== undefined && (
+            <span
+              className={cn(
+                'w-16 shrink-0 text-right text-xs text-muted-foreground tabular-nums',
+                two && '@max-regular/page:w-auto',
+              )}
+            >
+              {age}
+            </span>
+          )}
+        </span>
+      </div>
+    )
+  }
+
   const row = (item: ListItem | undefined, loading: boolean) =>
     item === undefined ? (
       <div className={cn(ROW, 'justify-between')}>
@@ -38,25 +107,7 @@ export function ListWidget({ limit, ...frame }: ListProps): ReactElement {
         </span>
       </div>
     ) : (
-      <div className={cn(ROW, 'text-sm')}>
-        <span className="flex min-w-0 flex-1 items-baseline gap-2">
-          <PageLink
-            href={item.link ?? ''}
-            className="truncate leading-6 @max-regular/page:leading-10"
-          >
-            {item.label}
-          </PageLink>
-          {item.detail !== undefined && (
-            <span className="truncate text-xs text-muted-foreground">{item.detail}</span>
-          )}
-        </span>
-        <span className="shrink-0 tabular-nums">{valueOf(item)}</span>
-        {item.at !== undefined && frame.now !== 0 && (
-          <span className="w-16 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
-            {f.relative(Date.parse(item.at), frame.now, { style: 'compact' })}
-          </span>
-        )}
-      </div>
+      filled(item)
     )
 
   return (

@@ -2,6 +2,8 @@ import { cn, useFormat } from 'basalt-ui'
 import { DeltaBadge } from 'basalt-ui/ui/badge'
 import type { ReactElement } from 'react'
 import type { StatItem } from '../../core/shapes.ts'
+// Types only: the schemas stay out of the client's first load.
+import type { Rise } from '../../core/widget.ts'
 import { PageLink } from '../page-link.tsx'
 import { Sparkline } from './chart.tsx'
 import { Frame, Hold, type WidgetProps } from './frame.tsx'
@@ -10,12 +12,17 @@ export type FiguresProps = WidgetProps<'stat'> & {
   readonly expected?: number | undefined
   /** What the line and the change of each figure cover. */
   readonly period?: string | undefined
+  /** By figure id, what a rise means. A figure left out is good when it rises. */
+  readonly rise?: Readonly<Record<string, Rise>> | undefined
 }
 
-/** One line per figure: value, unit, the change in percent in the colour of its direction, and its line. */
+const POLARITY = { good: 'up-good', bad: 'up-bad', neutral: 'neutral' } as const
+
+/** One line per figure: value, unit, the change in percent in the colour of what it means, and its line. */
 export function FiguresWidget({
   expected = 4,
   period = 'Last 24 hours, change on the day before',
+  rise,
   ...frame
 }: FiguresProps): ReactElement {
   const f = useFormat()
@@ -66,7 +73,12 @@ export function FiguresWidget({
         {changes && (
           <span className={cn('flex shrink-0', long ? 'w-24' : 'w-13')}>
             {item.trend !== undefined && (
-              <DeltaBadge polarity="up-good" value={changeOf(item.value, item.trend)} />
+              <DeltaBadge
+                polarity={
+                  POLARITY[(rise && Object.hasOwn(rise, item.id) && rise[item.id]) || 'good']
+                }
+                value={changeOf(item.value, item.trend)}
+              />
             )}
           </span>
         )}
