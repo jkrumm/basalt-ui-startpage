@@ -13,6 +13,6 @@
     "basalt-config": "2.6.1",
     "basalt-ui-startpage": "workspace:*",
     "playwright-core": "1.66.1",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

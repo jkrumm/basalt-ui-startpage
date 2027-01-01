@@ -31,7 +31,7 @@
   "devDependencies": {
     "@types/bun": "1.5.0",
     "basalt-config": "2.6.1",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "basaltServer": {
     "strict": true,
