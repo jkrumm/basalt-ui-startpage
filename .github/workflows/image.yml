@@ -1,21 +1,29 @@
 # The server image, built and started through compose.yaml on amd64 and arm64 (apps/web/browser/compose.ts). The page is
 # loaded in Chrome on amd64 alone: the arm64 runner has none. Nothing is published here (docs/plan, sp-release).
+# A change runs it only when it touches what shapes the image or its test. A source change can still break the image
+# alone (an import the image does not hold), which the daily run finds.
 name: image
 
 on:
   pull_request:
     paths: &paths
-      - apps/**
-      - packages/**
+      - apps/server/Dockerfile
+      - .dockerignore
+      - compose.yaml
       - bun.lock
       - bunfig.toml
       - package.json
-      - compose.yaml
-      - .dockerignore
+      - apps/*/package.json
+      - packages/*/package.json
+      - apps/web/browser/compose.ts
+      - apps/web/browser/until.ts
       - .github/workflows/image.yml
   push:
     branches: [master]
     paths: *paths
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read

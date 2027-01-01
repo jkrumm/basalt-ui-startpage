@@ -27,7 +27,8 @@ build and reads the seed.
 `make check`; its browser test is part of `make browser` and uses Playwright's Chromium.
 `basalt-public-scan` is part of it and reads tracked files only.
 `make image` builds the Docker image and runs it through `compose.yaml` (`docs/install.md`); it needs Docker, which
-`image.yml` has in CI. Run it after a change of the image, or of how the server starts.
+`image.yml` has in CI: on a change of the files that shape the image or its test (its `paths`), and once a day. Run it
+after a change of the image, or of how the server starts.
 Widgets are shot from `apps/web/gallery.html` (every widget from the seed, `?state=loading|stale|error|empty`): in `apps/web`,
 `bun run gallery`, then `basalt-ui shot "/gallery.html" --dist dist-gallery --out .basalt/shots/<round>`.
 
