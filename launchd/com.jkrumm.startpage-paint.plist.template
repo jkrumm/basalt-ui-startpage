@@ -9,7 +9,7 @@
   <key>ProgramArguments</key>
   <array>
     <string>__HOME__/.local/bin/jobrun</string>
-    <string>startpage-paint</string>
+    <string>com.jkrumm.startpage-paint</string>
     <string>--owner</string>
     <string>basalt-ui-startpage</string>
     <string>--every</string>
