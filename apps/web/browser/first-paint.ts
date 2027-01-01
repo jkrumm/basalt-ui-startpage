@@ -6,7 +6,7 @@
 import { seedPage, type Snapshot } from 'basalt-ui-startpage/core'
 import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
-import { IDLE_MIN, idleShare } from './host.ts'
+import { idleNote, idleShare, lowerIdle, paintBar } from './host.ts'
 import { until } from './until.ts'
 
 const DIST = resolve(import.meta.dir, '../dist')
@@ -186,25 +186,18 @@ try {
     0,
   )
 
-  const idleAfter = await idleShare()
-  const judgeTiming = Math.min(idleBefore, idleAfter) >= IDLE_MIN
+  const idle = lowerIdle(idleBefore, await idleShare())
+  const bar = paintBar(idle, PAINT_MAX_MS)
   const sorted = times.toSorted((a, b) => a - b)
   const median = (sorted[RUNS / 2 - 1]! + sorted[RUNS / 2]!) / 2
   const judged = sorted[1]!
-  const idle = `host idle ${(Math.min(idleBefore, idleAfter) * 100).toFixed(0)}%`
   console.log(
-    `first contentful paint, ms: ${sorted.map(Math.round).join(' ')}; median ${median.toFixed(0)}, judged ${judged.toFixed(0)}; ${idle}`,
+    `first contentful paint, ms: ${sorted.map(Math.round).join(' ')}; median ${median.toFixed(0)}, judged ${judged.toFixed(0)}; ${idleNote(idle)}, bar ${bar} ms`,
   )
-  if (judgeTiming) {
-    assert(
-      judged < PAINT_MAX_MS,
-      `the second fastest load, ${judged} ms, is not under ${PAINT_MAX_MS}`,
-    )
-  } else {
-    console.log(
-      `paint timing not judged: the host is below ${IDLE_MIN * 100}% idle, so its load is not the page's`,
-    )
-  }
+  assert(
+    judged < bar,
+    `the second fastest load, ${judged} ms, is not under ${bar} ms (${idleNote(idle)})`,
+  )
   assert(paints.length > 0, 'the paint time was reported')
   console.log('paint report:', JSON.stringify(paints[0]))
 

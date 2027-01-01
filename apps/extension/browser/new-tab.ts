@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { chromium, type Page } from 'playwright-core'
 import { startServer, writeDashboard } from '../../server/tests/process.ts'
-import { IDLE_MIN, idleShare } from '../../web/browser/host.ts'
+import { idleNote, idleShare, lowerIdle, paintBar } from '../../web/browser/host.ts'
 import manifest from '../manifest.json' with { type: 'json' }
 
 const PAINT_MAX_MS = 100
@@ -153,18 +153,13 @@ try {
     )
     await says(tab, 'Updated')
   }
-  const idleAfter = await idleShare()
-  const judgeTiming = Math.min(idleBefore, idleAfter) >= IDLE_MIN
+  const idle = lowerIdle(idleBefore, await idleShare())
+  const bar = paintBar(idle, PAINT_MAX_MS)
   const [cold, warm] = times.map(Math.round)
-  const idle = `host idle ${(Math.min(idleBefore, idleAfter) * 100).toFixed(0)}%`
   console.log(
-    `new tab, server stopped, first contentful paint: ${cold} ms starting the extension, ${warm} ms after; ${idle}`,
+    `new tab, server stopped, first contentful paint: ${cold} ms starting the extension, ${warm} ms after; ${idleNote(idle)}, bar ${bar} ms`,
   )
-  if (judgeTiming) assert(warm! < PAINT_MAX_MS, `${warm} ms is not under ${PAINT_MAX_MS}`)
-  else
-    console.log(
-      `paint timing not judged: the host is below ${IDLE_MIN * 100}% idle, so its load is not the page's`,
-    )
+  assert(warm! < bar, `${warm} ms is not under ${bar} ms (${idleNote(idle)})`)
   if (shot !== undefined) {
     await tab!.screenshot({ path: join(shot, 'extension-away.png') })
     await tab!.goto(`${extension}/setup.html`)

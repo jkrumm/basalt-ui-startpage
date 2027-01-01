@@ -1,44 +1,62 @@
-import { cpus, platform } from 'node:os'
+import { readFile } from 'node:fs/promises'
+import { platform } from 'node:os'
 
 // A paint's bar is judged only while at least half the host's CPU is idle, over the second before the loads and the
-// second after them: a loaded host stretches the loads and cannot be told from a slow page. Above that the loads are
-// printed and no timing is judged; layout, typing and content are judged on every host.
+// second after them: a loaded host stretches the loads and cannot be told from a slow page. On a busy host, or one
+// whose idle share cannot be read, the loads are held to a gross ceiling instead: host load moves a load by tens of
+// milliseconds, while a paint that waits on the page's own work takes hundreds, so that paint fails on any host.
 export const IDLE_MIN = 0.5
+export const BUSY_MAX_MS = 250
 
-/**
- * The share of the host's CPU time that is idle over one second, from the kernel's own counters. On macOS the counters
- * Bun reads through os.cpus() do not move, so top's second sample (its first is since boot) is read there.
- */
-export async function idleShare(): Promise<number> {
-  return platform() === 'darwin' ? idleShareTop() : idleShareCpus()
+export type Idle = number | 'unreadable'
+
+/** The host's idle CPU share over one second, from the kernel's own counters, or 'unreadable' when they do not move. */
+export async function idleShare(): Promise<Idle> {
+  return platform() === 'darwin' ? idleShareTop() : idleShareProc()
 }
 
-async function idleShareTop(): Promise<number> {
-  const out = await Bun.$`top -l 2 -n 0 -s 1`.quiet().text()
+/** The lower of two readings; a pair with an unreadable reading is unreadable. */
+export function lowerIdle(before: Idle, after: Idle): Idle {
+  if (before === 'unreadable' || after === 'unreadable') return 'unreadable'
+  return Math.min(before, after)
+}
+
+/** The bar a load is held to: the judged bar while the host is idle, the gross ceiling otherwise. */
+export function paintBar(idle: Idle, judgedMs: number): number {
+  return idle !== 'unreadable' && idle >= IDLE_MIN ? judgedMs : BUSY_MAX_MS
+}
+
+export function idleNote(idle: Idle): string {
+  return idle === 'unreadable' ? 'host idle unreadable' : `host idle ${(idle * 100).toFixed(0)}%`
+}
+
+async function idleShareTop(): Promise<Idle> {
+  const out = await Bun.$`top -l 2 -n 0 -s 1`.quiet().nothrow().text()
   const samples = [...out.matchAll(/CPU usage:.*?([\d.]+)% idle/g)]
   const last = samples.at(-1)
-  if (samples.length < 2 || !last) throw new Error('top printed no second CPU sample')
-  return Number(last[1]) / 100
+  return samples.length < 2 || !last ? 'unreadable' : Number(last[1]) / 100
 }
 
-async function idleShareCpus(): Promise<number> {
-  const before = cpus()
+async function idleShareProc(): Promise<Idle> {
+  const before = await procCpu()
   await Bun.sleep(1_000)
-  const after = cpus()
-  let idle = 0
-  let total = 0
-  after.forEach((cpu, index) => {
-    const was = before[index]!.times
-    const now = cpu.times
-    idle += now.idle - was.idle
-    total +=
-      now.user -
-      was.user +
-      (now.nice - was.nice) +
-      (now.sys - was.sys) +
-      (now.idle - was.idle) +
-      (now.irq - was.irq)
-  })
-  if (total === 0) throw new Error('the host CPU counters did not move over a second')
-  return idle / total
+  const after = await procCpu()
+  if (before === undefined || after === undefined) return 'unreadable'
+  const total = after.total - before.total
+  return total > 0 ? (after.idle - before.idle) / total : 'unreadable'
+}
+
+/** The first line of /proc/stat: the CPU time of all CPUs since boot, in user nice system idle iowait irq softirq steal. */
+async function procCpu(): Promise<{ idle: number; total: number } | undefined> {
+  // Bun's file reader returns nothing for procfs, whose files report no size. A file that cannot be read is the
+  // unreadable state, not a throw.
+  const text = await readFile('/proc/stat', 'utf8').catch(() => undefined)
+  if (text === undefined) return undefined
+  const [label = '', ...fields] = text.split('\n')[0]!.trim().split(/\s+/)
+  const times = fields.map(Number)
+  if (label !== 'cpu' || times.length < 8 || times.some(Number.isNaN)) return undefined
+  return {
+    idle: times[3]! + times[4]!,
+    total: times.slice(0, 8).reduce((sum, time) => sum + time, 0),
+  }
 }
