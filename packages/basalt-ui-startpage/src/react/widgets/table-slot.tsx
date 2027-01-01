@@ -15,7 +15,7 @@ const LazyTable = lazy(() =>
 /** The head row, one row per item and the row of presses, in px, as the table draws them where no name wraps. */
 const HEAD_PX = 33
 const ROW_PX = 28
-const FILTER_PX = 32
+const FILTER_PX = 28
 
 export function TableWidget(props: TableProps): ReactElement {
   const { title, link, now, envelope } = props
