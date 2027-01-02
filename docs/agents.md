@@ -4,15 +4,14 @@ An agent changes your page with the `startpage` command line. Every change is ch
 
 ## Set up
 
-The command line runs from your clone, with [Bun](https://bun.com) 1.5:
+The command line is the npm package, with [Bun](https://bun.com) 1.5:
 
 ```sh
-make install build
-alias startpage="bun $PWD/packages/basalt-ui-startpage/src/cli/main.ts"
-export STARTPAGE_DIR=~/.config/basalt-startpage   # the default; for Docker, the config folder of the clone
+bun add -g basalt-ui-startpage playwright-core   # playwright-core is for `render`
+export STARTPAGE_DIR=~/.config/basalt-startpage   # the default; for Docker, the folder you mount as /config
 ```
 
-An agent's shell may not read your aliases, so tell it the full command. Then give it the skill [SKILL.md](../packages/basalt-ui-startpage/skill/SKILL.md): for Claude Code, copy it to `~/.claude/skills/startpage/SKILL.md`; for another agent, paste it into its instructions.
+Then give your agent the skill [SKILL.md](../packages/basalt-ui-startpage/skill/SKILL.md): for Claude Code, copy it to `~/.claude/skills/startpage/SKILL.md`; for another agent, paste it into its instructions.
 
 Now ask in your own words: "add the releases of the projects I run", "move the machines above the news".
 

@@ -19,17 +19,21 @@ signals:
 about:
   title: "Basalt Startpage"
   line: "Start page for your machines, limits and apps, in the Basalt look."
-  text: "One YAML file describes the page. Agents read, change, check, render and undo it through a CLI; the page paints from its last state at once and live data follows."
-  state: building
+  text: "A YAML or TypeScript file describes the page. Agents check, change, render and undo it with a CLI, and a new tab paints at once."
+  state: beta
   group: stack
   parent: basalt-ui
+  site: https://start.basalt-ui.com
+  packages:
+    - { registry: npm, name: basalt-ui-startpage }
+    - { registry: ghcr, name: ghcr.io/jkrumm/basalt-ui-startpage }
   topics: [ai-agents, basalt-ui, dashboard, homelab, new-tab, react, self-hosted, startpage]
   uses: [basalt-ui, basalt-server]
   facts:
-    - "One YAML file describes the page; a schema and a checker read it."
+    - "A YAML or TypeScript file describes the page; a checker reads it before anyone sees it."
     - "Secrets are references and only reach the origin they belong to."
     - "Paints the last page from the browser at once, then live data follows."
-  show: false
+  show: true
 # `remote: true`: the tests pass in the step image on a step host, so they may leave the mini (software-factory docs/project.md).
 # No browser step: check.yml's `browser` job runs it, and the paint bar runs nightly on the mini.
 steps:

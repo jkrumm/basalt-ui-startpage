@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { seedPage, type Envelope, type QuoteItem } from '../../src/core/index.ts'
+import { MarketsCard } from '../../src/react/widgets/markets.tsx'
 import { rowsOf } from '../../src/react/widgets/rows-model.ts'
 
 const NOW = new Date('2030-01-01T12:00:00Z')
@@ -12,6 +14,18 @@ const source = (data: QuoteItem[] | null, part: Partial<Envelope<'quote'>> = {})
     at: data === null ? null : seeded.at,
     ...part,
   }) as Envelope<'quote'>
+
+describe('a market with gaps', () => {
+  test('keeps its row and shows the changes it has, without a price or a line', () => {
+    const gold = source([{ id: 'gold', label: 'Gold', day: -1.1, week: 2.3, year: 31.5 }])
+    const markup = renderToStaticMarkup(
+      <MarketsCard title="Markets" envelopes={[gold]} now={NOW.getTime()} />,
+    )
+    expect(markup).toContain('Gold')
+    expect(markup).toContain('31.5%')
+    expect(markup).not.toContain('<svg')
+  })
+})
 
 describe('the rows of a market table from two sources', () => {
   const prices = source([{ id: 'btc', label: 'Bitcoin', price: 61_250, day: 1 }])

@@ -639,7 +639,7 @@ function seedJobs(now: number): ListItem[] {
   }))
 }
 
-/** Widely known public markets with invented figures: one with a second line, one without a line or a price. */
+/** Widely known public markets with invented figures, one with a second line. */
 function seedMarkets(): QuoteItem[] {
   const month = (start: number, end: number) =>
     Array.from({ length: 30 }, (_, day) => {
@@ -651,7 +651,7 @@ function seedMarkets(): QuoteItem[] {
     {
       id: 'btc',
       label: 'Bitcoin',
-      detail: 'Cycle 42 of 100',
+      detail: 'Cycle 42%',
       link: at('btc'),
       price: 61_250,
       currency: 'USD',
@@ -677,10 +677,20 @@ function seedMarkets(): QuoteItem[] {
       price: 24_310,
       day: 0,
       week: 1.9,
-      year: 108.4,
+      year: 11.8,
       series: month(22_900, 24_310),
     },
-    { id: 'gold', label: 'Gold', link: at('gold'), day: -1.1, week: 2.3, year: 31.5 },
+    {
+      id: 'gold',
+      label: 'Gold',
+      link: at('gold'),
+      price: 2648.3,
+      currency: 'USD',
+      day: -1.1,
+      week: 2.3,
+      year: 18.6,
+      series: month(2570, 2648),
+    },
   ]
 }
 

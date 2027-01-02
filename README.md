@@ -1,39 +1,47 @@
+<!-- oxfmt-ignore-start -->
+<!-- about:start -->
 # Basalt Startpage
 
-Basalt Startpage is a start page and new tab page for your own apps and machines, in the [Basalt UI](https://basalt-ui.com) look. You describe it in a YAML or TypeScript file that is checked for meaning before anyone sees it, and that you or an agent can change safely. Its sources are generic (JSON over HTTP, RSS, probes, Prometheus, Uptime Kuma, weather), so it needs no integration for each app.
+Start page for your machines, limits and apps, in the Basalt look.
 
-![Sample start page with invented data, showing from top to bottom links, weather, markets, mail, news and video feeds, what is running, machines, jobs, queue, limits, apps and 30 days of uptime.](docs/images/start-page.png)
+[![CI](https://github.com/jkrumm/basalt-ui-startpage/actions/workflows/check.yml/badge.svg)](https://github.com/jkrumm/basalt-ui-startpage/actions/workflows/check.yml) [![Scan](https://github.com/jkrumm/basalt-ui-startpage/actions/workflows/security.yml/badge.svg)](https://github.com/jkrumm/basalt-ui-startpage/actions/workflows/security.yml) [![npm](https://img.shields.io/npm/v/basalt-ui-startpage)](https://www.npmjs.com/package/basalt-ui-startpage) [![Release](https://img.shields.io/github/v/release/jkrumm/basalt-ui-startpage)](https://github.com/jkrumm/basalt-ui-startpage/releases) [![Licence](https://img.shields.io/github/license/jkrumm/basalt-ui-startpage)](https://github.com/jkrumm/basalt-ui-startpage)
 
-[Try the demo](https://start.basalt-ui.com). All its data is invented.
+[Website](https://start.basalt-ui.com) · [GitHub](https://github.com/jkrumm/basalt-ui-startpage)
+
+Built with [Basalt UI](https://basalt-ui.com) and [Basalt Server](https://basalt-ui.com).
+<!-- about:end -->
+<!-- oxfmt-ignore-end -->
+
+Basalt Startpage is a start page and new tab page for people who run their own apps and machines, in the [Basalt UI](https://basalt-ui.com) look. The page is one YAML or TypeScript file that you or an agent can change safely, checked for meaning before anyone sees it. Its generic sources (JSON over HTTP, RSS, probes, Prometheus, Uptime Kuma, weather) need no integration for each app.
+
+**[Try the demo](https://start.basalt-ui.com)**, where all the data is invented.
+
+![Sample start page with invented data, showing from top to bottom links, weather, markets, mail, news and video feeds, what is running, machines, jobs, queue, limits, apps and 30 days of uptime.](https://raw.githubusercontent.com/jkrumm/basalt-ui-startpage/master/docs/images/start-page.png)
 
 ## Start
 
-It is not yet published to npm or an image registry, so you run it from a clone. Until you add your own files, it shows an invented sample page.
-
-With [Bun](https://bun.com) 1.5:
+Run the server from the published image, `ghcr.io/jkrumm/basalt-ui-startpage`, with Docker:
 
 ```sh
-git clone https://github.com/jkrumm/basalt-ui-startpage
-cd basalt-ui-startpage
-bun install --frozen-lockfile
-bun run build
-bun apps/server/src/main.ts
+mkdir -p startpage
+TOKEN=$(openssl rand -hex 32)
+docker run -d --name startpage -p 7750:7750 -e STARTPAGE_TOKEN=$TOKEN \
+  -v "$PWD/startpage:/config:ro" -v startpage-state:/state \
+  ghcr.io/jkrumm/basalt-ui-startpage
+echo "http://localhost:7750/?token=$TOKEN"
 ```
 
-Open <http://localhost:7750>. It listens on this machine only. If the port is taken, start it with `PORT=7751 bun apps/server/src/main.ts`.
+The last line prints the address to open. While the `startpage` folder is empty, you see an invented sample page. To reach the server under another name, see [Run it with Docker](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/install.md).
 
-With Docker and Compose, from the clone:
+The npm package `basalt-ui-startpage` is the command line that checks, draws, changes and undoes your page. It does not run the server. It needs [Bun](https://bun.com) 1.5, also when started with `npx`.
 
 ```sh
-echo "STARTPAGE_TOKEN=$(openssl rand -hex 32)" > .env
-docker compose up -d
+bunx basalt-ui-startpage list widgets   # what a page can hold, with examples
 ```
-
-Open `http://localhost:7750/?token=<the token in .env>` once. To reach it under another name, see [Run it with Docker](docs/install.md).
 
 ## Your first page
 
-Your page is two files in `~/.config/basalt-startpage/` (with Docker, in the `config` folder of the clone). `connections.yaml` holds addresses and is written by hand; `dashboard.yaml` holds what the page shows. Create the folder and both files (`mkdir -p ~/.config/basalt-startpage`), and the page updates within a second. For an app you run, change its address (in `url` of the connection and in `link`) and the `id` and `label` of the target. The `icon` is a name from [Lucide](https://lucide.dev/icons), or `si-` and a name from [Simple Icons](https://simpleicons.org).
+Your page is two files in the `startpage` folder of the Docker command above (without Docker, in `~/.config/basalt-startpage/`). `connections.yaml` holds addresses and is written by hand; `dashboard.yaml` holds what the page shows. Create both files there, and the page updates within a second. For an app you run, change its address (in `url` of the connection and in `link`) and the `id` and `label` of the target. The `icon` is a name from [Lucide](https://lucide.dev/icons), or `si-` and a name from [Simple Icons](https://simpleicons.org).
 
 `connections.yaml`:
 
@@ -76,13 +84,17 @@ pages:
               - { label: GitHub, link: https://github.com, icon: si-github }
 ```
 
-The server asks the target's `url`, a path on the address of the connection, and shows the app as up or down with its response time. With Docker, `localhost` is the container itself, so write the address of the machine the app runs on. A file with a mistake leaves the page as it was and names the line on it; `bun packages/basalt-ui-startpage/src/cli/main.ts check` does the same in the terminal (with Docker, put `STARTPAGE_DIR=config` before it).
+The server asks the target's `url`, a path on the address of the connection, and shows the app as up or down with its response time. With Docker, `localhost` is the container itself, so write the address of the machine the app runs on. A file with a mistake leaves the page as it was and names the line on it. The command line does the same in the terminal:
 
-Every key is in [Configuration](docs/configuration.md).
+```sh
+STARTPAGE_DIR=startpage bunx basalt-ui-startpage check
+```
+
+Every key is in [Configuration](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/configuration.md).
 
 ## Agents
 
-An agent can read your page, check a change, draw a picture of it, apply it and undo it. It never needs a secret. [Set up your agent](docs/agents.md).
+An agent can read your page, check a change, draw a picture of it, apply it and undo it. It never needs a secret. [Set up your agent](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/agents.md).
 
 ## New tab
 
@@ -90,7 +102,7 @@ A new tab paints the last page at once from the browser's memory and then turns 
 
 ### Chrome
 
-1. Run `make install extension`. It writes `apps/extension/dist/unpacked` and `apps/extension/dist/startpage-extension.zip`.
+1. In a clone of this repository (see [Development](#development)), run `make install extension`. It writes `apps/extension/dist/unpacked` and `apps/extension/dist/startpage-extension.zip`.
 2. Open `chrome://extensions`, switch on Developer mode, click "Load unpacked" and choose the `unpacked` folder.
 3. If your server has a token, open `<address>/?token=<token>` in a tab once.
 4. Open a new tab. On the setup page, enter the server address and connect. Allow Chrome's permission request for that address, then choose which page a new tab opens.
@@ -116,20 +128,20 @@ Safari needs no extension. In Settings, General, set "New tabs open with" to "Ho
 
 Each recipe is a whole page you can copy, or you can take its source and widget into your own. Where a second file is named `…connections.yaml`, copy it as `connections.yaml`.
 
-| Recipe                                               | Shows                                       |
-| ---------------------------------------------------- | ------------------------------------------- |
-| [weather](docs/recipes/weather.yaml)                 | The weather of your places, from Open-Meteo |
-| [markets](docs/recipes/markets.yaml)                 | Crypto prices, from CoinGecko               |
-| [hacker-news](docs/recipes/hacker-news.yaml)         | The front page of Hacker News               |
-| [releases](docs/recipes/releases.yaml)               | New releases of projects on GitHub          |
-| [videos](docs/recipes/videos.yaml)                   | New videos of YouTube channels              |
-| [github](docs/recipes/github.yaml)                   | Open pull requests                          |
-| [beszel](docs/recipes/beszel.yaml)                   | Machines from Beszel                        |
-| [docker](docs/recipes/docker.yaml)                   | Containers, through a socket proxy          |
-| [prometheus-node](docs/recipes/prometheus-node.yaml) | Machines from node_exporter                 |
-| [uptime-kuma](docs/recipes/uptime-kuma.yaml)         | Apps and their uptime                       |
-| [probe](docs/recipes/probe.yaml)                     | Apps up or down without a monitor           |
-| [links](docs/recipes/links.yaml)                     | Search, links and a clock                   |
+| Recipe                                                                                                         | Shows                                       |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| [weather](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/recipes/weather.yaml)                 | The weather of your places, from Open-Meteo |
+| [markets](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/recipes/markets.yaml)                 | Crypto prices, from CoinGecko               |
+| [hacker-news](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/recipes/hacker-news.yaml)         | The front page of Hacker News               |
+| [releases](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/recipes/releases.yaml)               | New releases of projects on GitHub          |
+| [videos](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/recipes/videos.yaml)                   | New videos of YouTube channels              |
+| [github](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/recipes/github.yaml)                   | Open pull requests                          |
+| [beszel](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/recipes/beszel.yaml)                   | Machines from Beszel                        |
+| [docker](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/recipes/docker.yaml)                   | Containers, through a socket proxy          |
+| [prometheus-node](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/recipes/prometheus-node.yaml) | Machines from node_exporter                 |
+| [uptime-kuma](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/recipes/uptime-kuma.yaml)         | Apps and their uptime                       |
+| [probe](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/recipes/probe.yaml)                     | Apps up or down without a monitor           |
+| [links](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/recipes/links.yaml)                     | Search, links and a clock                   |
 
 ## Compared
 
@@ -144,6 +156,20 @@ Each recipe is a whole page you can copy, or you can take its source and widget 
 
 Basalt Startpage has no users, no editing by mouse and no integration per app: where a service has a JSON API you write the mapping yourself, or take a recipe.
 
+## Development
+
+With Bun 1.5, from a clone:
+
+```sh
+git clone https://github.com/jkrumm/basalt-ui-startpage
+cd basalt-ui-startpage
+bun install --frozen-lockfile
+bun run build
+bun apps/server/src/main.ts
+```
+
+Open <http://localhost:7750>. It listens on this machine only. If the port is taken, start it with `PORT=7751 bun apps/server/src/main.ts`.
+
 ## More
 
-[Configuration](docs/configuration.md), [agents](docs/agents.md), [Docker](docs/install.md), [design](docs/concept.md), [open work](docs/plan). Apache-2.0.
+[Configuration](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/configuration.md), [agents](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/agents.md), [Docker](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/install.md), [design](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/concept.md), [open work](https://github.com/jkrumm/basalt-ui-startpage/blob/master/docs/plan). Apache-2.0.

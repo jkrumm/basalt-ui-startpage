@@ -17,6 +17,9 @@ const LIBRARY_HOSTS = [
   'duckduckgo.com',
 ]
 
+/** The demo's own address, which its share card names (`demo.html`). */
+const OWN_HOST = 'start.basalt-ui.com'
+
 const URL_HOST = /\b(?:https?|wss?):\/\/([a-z0-9][a-z0-9.-]*)/gi
 /** A host written without a scheme, as a whole string of a script or a value, with or without a port. */
 const BARE_HOST =
@@ -34,7 +37,11 @@ const TEXT_FILE =
 
 const hostsIn = (text: string) => [...text.matchAll(URL_HOST)].map((match) => match[1]!)
 
-const ALLOWED = new Set([...LIBRARY_HOSTS, ...hostsIn(JSON.stringify(seedPage(new Date(0))))])
+const ALLOWED = new Set([
+  ...LIBRARY_HOSTS,
+  OWN_HOST,
+  ...hostsIn(JSON.stringify(seedPage(new Date(0)))),
+])
 
 /** The numbers of a drawn shape in an icon, which can run together into what reads as an address. */
 const SHAPE_DATA = / d="[MmZzLlHhVvCcSsQqTtAaEe0-9 .,+-]*"/g

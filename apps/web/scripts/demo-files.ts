@@ -3,7 +3,7 @@
  * behind it (the sample file, which is the invented page), the commit and the headers of the Cloudflare assets.
  */
 import { execFileSync } from 'node:child_process'
-import { mkdir, rename } from 'node:fs/promises'
+import { copyFile, mkdir, rename } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { createIcons, iconFile } from 'basalt-ui-startpage/node'
 import { seedPage } from 'basalt-ui-startpage/core'
@@ -56,6 +56,7 @@ async function writeIcons(out: string, page: unknown): Promise<void> {
 async function writeFiles(): Promise<void> {
   await rename(join(OUT, 'demo.html'), join(OUT, 'index.html'))
   await writeIcons(OUT, demoPage(new Date()))
+  await copyFile(join(ROOT, 'demo-card.png'), join(OUT, 'card.png'))
   await Bun.write(join(OUT, 'dashboard.yaml'), demoYaml(await Bun.file(EXAMPLE).text()))
   const commit =
     process.env['GIT_SHA'] ??

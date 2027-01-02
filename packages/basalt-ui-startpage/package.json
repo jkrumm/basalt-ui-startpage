@@ -1,7 +1,18 @@
 {
   "name": "basalt-ui-startpage",
   "version": "0.0.0",
-  "description": "Start page and new tab page in the Basalt UI look, described by one YAML file.",
+  "description": "Start page for your machines, limits and apps, in the Basalt look.",
+  "keywords": [
+    "ai-agents",
+    "basalt-ui",
+    "dashboard",
+    "homelab",
+    "new-tab",
+    "react",
+    "self-hosted",
+    "startpage"
+  ],
+  "homepage": "https://start.basalt-ui.com",
   "license": "Apache-2.0",
   "author": "Johannes Krumm",
   "repository": {

@@ -316,7 +316,7 @@ stop[data-weather] {
   max-width: 0;
 }
 /* A narrow card loses the line; the price and the three changes stay. */
-@container (width < 30rem) {
+@container (width < 28rem) {
   [data-startpage='markets'] :is(th, td):nth-child(3) {
     display: none;
   }
