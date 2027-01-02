@@ -288,7 +288,7 @@ the page says the data is invented and opens the YAML behind it, beside the page
 where not. A static site has no route for the pictures of a feed, so the demo's page and its YAML ask for none.
 
 `bun run demo` in `apps/web` builds it into `dist-demo`. The build fails when a built file names a host outside the
-seed (beside the few a library carries), a home folder, a mail address or anything the public scan knows; a plain word it
+seed (beside the few a library carries and the demo's own address, which its share card names), a home folder, a mail address or anything the public scan knows; a plain word it
 cannot judge, so the demo's data comes from the seed alone. It is part of
 `make check`. CI deploys it through Alchemy (`infra/`) at 06:00 and 18:00 UTC when what it is built from changed, and on a
 hand start, never on a push; `make verify-demo` proves it serves the commit of the last run that deployed. The hostname is attached to the Worker once by hand, not by the stack.
