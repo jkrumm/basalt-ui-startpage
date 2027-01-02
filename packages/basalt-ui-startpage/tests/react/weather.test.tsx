@@ -237,8 +237,14 @@ describe('a late answer', () => {
 test('the wind stands with the current reading, and a wet day says how much', async () => {
   show()
   expect(await screen.findByText('Wind 14 km/h SW')).toBeDefined()
-  expect((await screen.findAllByText('4.2 mm')).length).toBeGreaterThan(0)
-  expect(screen.queryByText('0 mm')).toBeNull()
+  await screen.findAllByText('mm', { exact: false })
+  const amounts = [...document.querySelectorAll('[data-startpage=weather-amount]')]
+  expect(amounts.map((amount) => amount.textContent)).toContain('4.2 mm')
+  expect(amounts.map((amount) => amount.textContent)).not.toContain('0 mm')
+  // A narrow card hides every unit but the first one (styles.css).
+  const hidden = document.querySelectorAll('[data-startpage=weather-unit]')
+  expect(hidden.length).toBe(amounts.length - 1)
+  expect(amounts[0]?.querySelector('[data-startpage=weather-unit]')).toBeNull()
 })
 
 test('a kept forecast drops the days that are over', async () => {

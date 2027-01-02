@@ -11,3 +11,4 @@ narrow, regular and wide card, in each state.
 
 - 2026-12-31 r11: detect 100 (P0 0, P1 0); reviewer not run
 - 2027-01-01 r12: weather cards alone at 390, 1512 and 1800, light and dark, no text over text; detect not run
+- 2027-01-02 r13: weather card at 390, 820, 1200 and 1440, light, every day wet: no two figures touch; detect not run

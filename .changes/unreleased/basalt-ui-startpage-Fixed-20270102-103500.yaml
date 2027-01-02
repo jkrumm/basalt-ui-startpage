@@ -1,0 +1,4 @@
+project: basalt-ui-startpage
+kind: Fixed
+body: The daily rain amounts of the weather card no longer run into each other on a narrow card; the unit is then written once, on the first amount.
+time: 2027-01-02T10:35:00+01:00

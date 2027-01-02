@@ -53,6 +53,13 @@
   }
 }
 
+/* Below this width a day's column is narrower than an amount with its unit, and the amounts would run together. */
+@container (width < 19rem) {
+  [data-startpage='weather-unit'] {
+    display: none;
+  }
+}
+
 /* The steps of the weather's colour, the series the app authors (DESIGN.md, Series): the curve's gradient and its
    dots. */
 [data-weather='freezing'] {

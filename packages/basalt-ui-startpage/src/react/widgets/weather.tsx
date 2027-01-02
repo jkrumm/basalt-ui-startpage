@@ -347,7 +347,12 @@ function Days({
     74,
   )
   const column = 100 / DAYS_SHOWN
-  const wettest = days.findIndex((day) => (day.rainChance ?? 0) > CHANCE_FROM)
+  // The day that wears the row's one mark on a narrow card: beside a mark, "100%" would reach its neighbour.
+  const marked = days.findIndex((day) => {
+    const chance = day.rainChance ?? 0
+    return chance > CHANCE_FROM && chance < 100
+  })
+  const firstAmount = days.findIndex((day) => rainAmount(day.rain, units) !== undefined)
   const middle = (index: number) => (index + 0.5) * column
   return (
     <div
@@ -417,7 +422,7 @@ function Days({
                 <Droplet
                   aria-hidden
                   // Seven narrow columns have room for one mark: the first names the row.
-                  className={cn('size-3', index !== wettest && '@max-regular:hidden')}
+                  className={cn('size-3', index !== marked && '@max-regular:hidden')}
                 />
                 {f.percent((day.rainChance ?? 0) / 100, { maximumFractionDigits: 0 })}
               </span>
@@ -433,7 +438,11 @@ function Days({
                 data-startpage="weather-amount"
                 className={cn(SPOT, 'text-foreground')}
               >
-                {`${f.number(rain.amount, { maximumFractionDigits: rain.digits })} ${rain.unit}`}
+                {f.number(rain.amount, { maximumFractionDigits: rain.digits })}
+                {/* Narrow columns have room for one unit: the first amount names it (styles.css). */}
+                <span data-startpage={index === firstAmount ? undefined : 'weather-unit'}>
+                  {` ${rain.unit}`}
+                </span>
               </span>
             )
           )
