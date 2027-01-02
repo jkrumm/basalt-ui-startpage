@@ -53,10 +53,18 @@
   }
 }
 
-/* Below this width a day's column is narrower than an amount with its unit, and the amounts would run together. */
+/* Below this width a day's column is narrower than an amount with its unit, and two chances of "100 %" would nearly
+   touch: the units go, and a chance is the bare number. */
+[data-startpage='weather-bare'] {
+  display: none;
+}
 @container (width < 19rem) {
-  [data-startpage='weather-unit'] {
+  [data-startpage='weather-unit'],
+  [data-startpage='weather-percent'] {
     display: none;
+  }
+  [data-startpage='weather-bare'] {
+    display: inline;
   }
 }
 

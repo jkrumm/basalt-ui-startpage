@@ -347,11 +347,8 @@ function Days({
     74,
   )
   const column = 100 / DAYS_SHOWN
-  // The day that wears the row's one mark on a narrow card: beside a mark, "100%" would reach its neighbour.
-  const marked = days.findIndex((day) => {
-    const chance = day.rainChance ?? 0
-    return chance > CHANCE_FROM && chance < 100
-  })
+  // The day that wears the row's one mark on a narrow card: the first with a chance, so the days before it are empty.
+  const marked = days.findIndex((day) => (day.rainChance ?? 0) > CHANCE_FROM)
   const firstAmount = days.findIndex((day) => rainAmount(day.rain, units) !== undefined)
   const middle = (index: number) => (index + 0.5) * column
   return (
@@ -417,14 +414,29 @@ function Days({
               <span
                 key={day.date}
                 style={vars({ '--x': `${middle(index)}%`, '--y': '0%' })}
+                data-startpage="weather-chance"
                 className={cn(SPOT, 'flex items-center gap-0.5')}
               >
                 <Droplet
                   aria-hidden
-                  // Seven narrow columns have room for one mark: the first names the row.
-                  className={cn('size-3', index !== marked && '@max-regular:hidden')}
+                  // Seven narrow columns have room for one mark: the first names the row. It hangs into the empty day
+                  // before its figure, which stays as narrow as the others.
+                  className={cn(
+                    'size-3',
+                    index === marked
+                      ? '@max-regular:absolute @max-regular:right-full @max-regular:-translate-x-0.5'
+                      : '@max-regular:hidden',
+                  )}
                 />
-                {f.percent((day.rainChance ?? 0) / 100, { maximumFractionDigits: 0 })}
+                {/* The marked day names the row's unit; narrow columns write the others bare (styles.css). */}
+                <span data-startpage={index === marked ? undefined : 'weather-percent'}>
+                  {f.percent((day.rainChance ?? 0) / 100, { maximumFractionDigits: 0 })}
+                </span>
+                {index !== marked && (
+                  <span data-startpage="weather-bare">
+                    {f.number(day.rainChance ?? 0, { maximumFractionDigits: 0 })}
+                  </span>
+                )}
               </span>
             ),
         )}

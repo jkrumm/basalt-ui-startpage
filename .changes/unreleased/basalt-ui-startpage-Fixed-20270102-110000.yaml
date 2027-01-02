@@ -1,0 +1,4 @@
+project: basalt-ui-startpage
+kind: Fixed
+body: 'On narrow weather cards, the daily rain chances now stay clearly apart: only the first shows the "%" sign. Previously they nearly touched in locales that write "100 %".'
+time: 2027-01-02T11:00:00Z

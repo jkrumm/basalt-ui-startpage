@@ -247,6 +247,21 @@ test('the wind stands with the current reading, and a wet day says how much', as
   expect(amounts[0]?.querySelector('[data-startpage=weather-unit]')).toBeNull()
 })
 
+test('a narrow card names the unit of the chances once, on the first day that has one', async () => {
+  const [london] = forecast.data!
+  const chances = [0, 100, 100, 100, 100, 100, 100, 100]
+  const data = [
+    { ...london!, days: london!.days.map((day, i) => ({ ...day, rainChance: chances[i] })) },
+  ]
+  show({ ...forecast, data } as Envelope<'weather'>)
+  await screen.findByRole('group', { name: 'The next days' })
+  const shown = [...document.querySelectorAll('[data-startpage=weather-chance]')]
+  expect(
+    shown.map((chance) => chance.querySelector('[data-startpage=weather-bare]')?.textContent),
+  ).toEqual([undefined, '100', '100', '100', '100', '100'])
+  expect(shown[0]?.querySelector('[data-startpage=weather-percent]')).toBeNull()
+})
+
 test('a kept forecast drops the days that are over', async () => {
   const [london] = forecast.data!
   const tomorrow = london!.days[1]!

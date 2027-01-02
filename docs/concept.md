@@ -252,7 +252,7 @@ narrow one, at most 200 px high when wide. The hours are one temperature curve w
 third hour, rain as bars below with its chance above 20 percent, night lightly shaded between sunset and sunrise, with
 each sunrise and sunset and its time in a row of its own under the curve. The current reading has no tint and names the
 wind when the source gives it. The days are highs and lows as two curves on one scale, each day with its chance of rain
-above 20 percent and, under it, the amount if there is any; where a day's column is too narrow for the unit, only the first amount carries it. The curve takes its colour from the temperature, the only colour beside rain
+above 20 percent and, under it, the amount if there is any; where a day's column is too narrow for the unit, only the first amount carries it, and only the first chance its mark and "%", the mark hanging into the empty days before it. The curve takes its colour from the temperature, the only colour beside rain
 (DESIGN.md, Series). Pointing at an hour or a day, or the arrow keys, reads it where "now" stands.
 
 The places of the source are tabs in the card's head; the browser keeps the chosen one. A source with `here` on also
