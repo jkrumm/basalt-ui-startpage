@@ -6,7 +6,7 @@ import { platform } from 'node:os'
  * The desktop's pointer, said to a headless Chrome: on a Linux host with no input device it reports none, and the
  * client gives the search field the focus only where the pointer is fine.
  */
-export const DESKTOP_POINTER =
+const DESKTOP_POINTER =
   '--blink-settings=primaryPointerType=4,availablePointerTypes=4,primaryHoverType=2,availableHoverTypes=2'
 export const CHROME = { type: 'chrome' as const, argv: [DESKTOP_POINTER] }
 
@@ -14,8 +14,8 @@ export const CHROME = { type: 'chrome' as const, argv: [DESKTOP_POINTER] }
 // second after them: a loaded host stretches the loads and cannot be told from a slow page. On a busy host, or one
 // whose idle share cannot be read, the loads are held to a gross ceiling instead: host load moves a load by tens of
 // milliseconds, while a paint that waits on the page's own work takes hundreds, so that paint fails on any host.
-export const IDLE_MIN = 0.5
-export const BUSY_MAX_MS = 250
+const IDLE_MIN = 0.5
+const BUSY_MAX_MS = 250
 
 export type Idle = number | 'unreadable'
 
@@ -25,13 +25,13 @@ export async function idleShare(): Promise<Idle> {
 }
 
 /** The lower of two readings; a pair with an unreadable reading is unreadable. */
-export function lowerIdle(before: Idle, after: Idle): Idle {
+function lowerIdle(before: Idle, after: Idle): Idle {
   if (before === 'unreadable' || after === 'unreadable') return 'unreadable'
   return Math.min(before, after)
 }
 
 /** The bar a load is held to: the judged bar while the host is idle, the gross ceiling otherwise. */
-export function paintBar(idle: Idle, judgedMs: number): number {
+function paintBar(idle: Idle, judgedMs: number): number {
   return idle !== 'unreadable' && idle >= IDLE_MIN ? judgedMs : BUSY_MAX_MS
 }
 
@@ -62,7 +62,7 @@ export async function judgePaint({
   assert(ms < bar, `${what}, ${ms} ms, is not under ${bar} ms (${idleNote(idle)})`)
 }
 
-export function idleNote(idle: Idle): string {
+function idleNote(idle: Idle): string {
   return idle === 'unreadable' ? 'host idle unreadable' : `host idle ${(idle * 100).toFixed(0)}%`
 }
 
