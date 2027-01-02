@@ -11,7 +11,7 @@
   },
   "devDependencies": {
     "@types/bun": "1.5.0",
-    "basalt-config": "2.6.2",
+    "basalt-config": "2.7.1",
     "basalt-ui-startpage": "workspace:*",
     "playwright-core": "1.66.1",
     "typescript": "7.1.2"
