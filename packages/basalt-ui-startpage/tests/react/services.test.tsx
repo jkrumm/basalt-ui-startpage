@@ -75,7 +75,7 @@ describe('the card of services', () => {
   })
 
   test('only the open tab is drawn', () => {
-    expect(draw(status('apps'))).not.toContain('Jellyfin')
+    expect(draw(status('apps'))).not.toContain('FreshRSS')
   })
 
   test('alerts hold each service once, with its tab, and one only the monitors know', () => {

@@ -420,7 +420,7 @@ export default defineDashboard({
               link: 'https://status.example.com',
               pinned: [
                 'immich',
-                'jellyfin',
+                'freshrss',
                 'nextcloud',
                 'homeassistant',
                 'paperlessngx',

@@ -10,6 +10,7 @@ the first screen. A change that departs from it changes that page in the same co
   screenshot, commit or Issue text. Fixtures are invented; placeholders are `<your-domain>` and `<private-host>`.
   The seed (`core/seed.ts`) may name widely known public products and their marks; the owner's services never, and no
   name is taken from their configuration.
+  No public sample names a media or e-book server or a download tool for one (`apps/web/scripts/demo-names.ts`).
 - **Copy no code, CSS or template from Glance (AGPL-3.0) or Homepage (GPL-3.0).** This repo is Apache-2.0.
 - **A gap in basalt-ui is filed on basalt-ui** with a repro (`factory issue new --repo basalt-ui`), never worked around here.
 - Conventional commits, straight to master, no tool attribution.

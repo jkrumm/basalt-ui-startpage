@@ -34,7 +34,7 @@ const DAY = 24 * HOUR
 
 /** Three of the machines, each with the apps it runs; `stopped` is one switched off on purpose. */
 const HOSTS = [
-  { source: 'alder-services', label: 'Alder', groups: ['Media'], stopped: undefined },
+  { source: 'alder-services', label: 'Alder', groups: ['Tools'], stopped: undefined },
   { source: 'birch-services', label: 'Birch', groups: ['Work', 'System'], stopped: undefined },
   {
     source: 'cedar-services',
@@ -320,7 +320,7 @@ const dashboard: Dashboard = {
               link: 'https://status.example.com',
               pinned: [
                 'immich',
-                'jellyfin',
+                'freshrss',
                 'nextcloud',
                 'homeassistant',
                 'paperlessngx',
@@ -372,13 +372,13 @@ const dashboard: Dashboard = {
 /** Each app by its slug in simple-icons, which is its id, mark and host, and its name. */
 const APPS: readonly (readonly [group: string, apps: readonly (readonly [string, string])[]])[] = [
   [
-    'Media',
+    'Tools',
     [
-      ['jellyfin', 'Jellyfin'],
-      ['plex', 'Plex'],
       ['immich', 'Immich'],
-      ['audiobookshelf', 'Audiobookshelf'],
-      ['calibreweb', 'Calibre-Web'],
+      ['freshrss', 'FreshRSS'],
+      ['actualbudget', 'Actual Budget'],
+      ['excalidraw', 'Excalidraw'],
+      ['searxng', 'SearXNG'],
     ],
   ],
   [
@@ -708,7 +708,7 @@ const NEWS: Entries = [
 ]
 const RELEASES: Entries = [
   ['Photo server 2.4: albums that fill themselves', 'Release notes', 3],
-  ['Media server 10.11 plays more without converting', 'Release notes', 7],
+  ['Feed reader 2.2 brings your old subscriptions along', 'Release notes', 7],
   ['What changed in our reverse proxy this month', 'Release notes', 14],
   ['Password vault 1.34 adds passkeys for shared entries', 'Release notes', 26],
   ['Sync tool 2.0 keeps older versions by default', 'Release notes', 44],

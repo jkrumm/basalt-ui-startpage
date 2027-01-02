@@ -48,7 +48,7 @@ Your page is two files in the `startpage` folder of the Docker command above (wi
 ```yaml
 apiVersion: startpage/v1
 connections:
-  media: { type: http, url: http://nas.example.com:8096 }
+  photos: { type: http, url: http://nas.example.com:2283 }
 ```
 
 `dashboard.yaml`:
@@ -58,10 +58,10 @@ apiVersion: startpage/v1
 sources:
   apps:
     type: probe
-    use: media
+    use: photos
     every: 60s
     targets:
-      - { id: media, label: Media, url: /, link: http://nas.example.com:8096, icon: si-jellyfin }
+      - { id: photos, label: Photos, url: /, link: http://nas.example.com:2283, icon: si-immich }
 pages:
   - id: home
     sections:

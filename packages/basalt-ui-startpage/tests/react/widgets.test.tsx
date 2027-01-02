@@ -36,7 +36,7 @@ function text(element: Parameters<typeof renderToStaticMarkup>[0]): string {
 describe('apps', () => {
   test('says of each app its state, response time and uptime, and since when it is off', () => {
     const page = text(<AppsWidget title="Apps" now={now} envelope={envelope('apps', 'status')} />)
-    expect(page).toContain('Immich Up 36 ms 99.9%')
+    expect(page).toContain('Immich Up 18 ms 99.9%')
     expect(page).toContain('Mealie since 42m Down 98.7%')
     expect(page.match(/Down/g)).toHaveLength(1)
   })
@@ -68,7 +68,7 @@ describe('apps', () => {
     const page = text(
       <AppsWidget title="Apps" now={now} envelope={{ ...apps, data: bare } as typeof apps} />,
     )
-    expect(page.trim()).toBe('Apps J Jellyfin Up')
+    expect(page.trim()).toBe('Apps I Immich Up')
   })
 
   test('a narrow card holds the place of its pinned apps without data', () => {

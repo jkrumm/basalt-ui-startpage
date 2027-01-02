@@ -1,8 +1,8 @@
 /**
  * The gate on the public demo: the built files name no host, path, address or token from outside the invented page. A
  * host has to be one the seed names or one of the few a library carries, and the shapes of the repo's public scan (an
- * address, an internal host, a token) are refused too. It does not read plain words: it knows no real name, since a
- * list of names to refuse would itself publish them.
+ * address, an internal host, a token) are refused too. The only plain words it reads are the public products of
+ * `UNWANTED`: it knows no real name of anybody's service, since a list of those would itself publish them.
  */
 import { scanText } from 'basalt-config/public-scan'
 import { seedPage } from 'basalt-ui-startpage/core'
@@ -19,6 +19,10 @@ const LIBRARY_HOSTS = [
 
 /** The demo's own address, which its share card names (`demo.html`). */
 const OWN_HOST = 'start.basalt-ui.com'
+
+/** Media and e-book servers and their download tools: no public sample shows them. */
+const UNWANTED =
+  /\b(?:jellyfin|plex|emby|kodi|navidrome|audiobookshelf|calibre|calibreweb|kavita|komga|sonarr|radarr|lidarr|readarr|bazarr|prowlarr|overseerr|jellyseerr|tautulli|qbittorrent|sabnzbd|nzbget)\b/gi
 
 const URL_HOST = /\b(?:https?|wss?):\/\/([a-z0-9][a-z0-9.-]*)/gi
 /** A host written without a scheme, as a whole string of a script or a value, with or without a port. */
@@ -56,7 +60,9 @@ export function strangers(path: string, built: string): string[] {
   const hosts = [...hostsIn(text), ...bare]
   const named = [
     ...hosts.filter((host) => !ALLOWED.has(host.toLowerCase())),
-    ...[...text.matchAll(HOME_PATH), ...text.matchAll(EMAIL)].map((match) => match[0]),
+    ...[HOME_PATH, EMAIL, UNWANTED].flatMap((pattern) =>
+      [...text.matchAll(pattern)].map((match) => match[0]),
+    ),
     ...scanText(path, text).map(({ line, rule }) => `${rule} on line ${line}`),
   ]
   return [...new Set(named)]

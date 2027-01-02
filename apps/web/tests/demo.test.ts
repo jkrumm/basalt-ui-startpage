@@ -30,6 +30,11 @@ test('the gate passes the invented page and refuses every other name', () => {
   expect(strangers('a.js', `const host = "${internal}:3001"`)).not.toEqual([])
   expect(strangers('a.js', 'const at = "/Users/somebody/page"')).toEqual(['/Users/somebody'])
   expect(strangers('a.js', `const to = '${['someone', 'real-host.io'].join('@')}'`)).not.toEqual([])
+  expect(strangers('a.js', 'const apps = ["Jellyfin", "si-plex", "Calibre-Web"]')).toEqual([
+    'Jellyfin',
+    'plex',
+    'Calibre',
+  ])
   // An icon's shape data can read as an address; the rest of the file is still scanned.
   const shape = `<path d="M${[10, 2, 3, 4].join('.')} 0z"/>`
   expect(strangers('api/icons/si-x', shape)).toEqual([])
