@@ -9,11 +9,13 @@ site="${1:?usage: verify-demo.sh <site url> [commit]}"
 expected="${2:-}"
 
 # A run counts only by its deploy step: a skipped run succeeds without deploying, and a run that failed after the step
-# did deploy. The list reaches back over many skipped runs (500 days of them).
+# did deploy. The list reaches back over many skipped runs (500 days of them). Status and branch are filtered by jq, not
+# by gh's --status and --branch: GitHub's filtered list lags behind a run that has just finished.
 deployed_commit() {
   local runs id sha count
-  runs="$(gh run list --workflow deploy-web.yml --branch master --status completed --limit 1000 \
-    --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')" || return 1
+  runs="$(gh run list --workflow deploy-web.yml --limit 1000 \
+    --json databaseId,headBranch,headSha,status \
+    --jq '.[] | select(.status == "completed" and .headBranch == "master") | "\(.databaseId) \(.headSha)"')" || return 1
   while read -r id sha; do
     [[ -n "$id" ]] || continue
     count="$(gh run view "$id" --json jobs \

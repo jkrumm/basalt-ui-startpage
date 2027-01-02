@@ -62,23 +62,48 @@ test('the live check of the demo asks for an icon the demo has', async () => {
   expect(iconNames(demoPage(NOW))).toContain(asked)
 })
 
-// The live check against a site served here, with a stand-in `gh`: a newer run that deployed nothing must not count.
+// The live check against a site served here, with a stand-in `gh`. Its filtered run list lags, as GitHub's did: it leaves
+// out the newest finished run. A newer run that deployed nothing must not count either.
 test('the live check expects the commit of the last run that deployed', async () => {
-  const released = 'a'.repeat(40)
+  const deployed = 'c'.repeat(40)
+  const skipped = 'b'.repeat(40)
+  const older = 'a'.repeat(40)
   const dir = await mkdtemp(join(tmpdir(), 'verify-demo-'))
+  const run = (databaseId: number, headSha: string) => ({
+    databaseId,
+    headSha,
+    headBranch: 'master',
+    status: 'completed',
+    conclusion: 'success',
+  })
+  await Bun.write(
+    join(dir, 'runs.json'),
+    JSON.stringify([run(3, deployed), run(2, skipped), run(1, older)]),
+  )
   await Bun.write(
     join(dir, 'gh'),
     `#!/usr/bin/env bash
 case "$2 $3" in
+"view 3") echo 1 ;;
 "view 2") echo 0 ;;
 "view 1") echo 1 ;;
-*) printf '2 %s\\n1 %s\\n' ${'b'.repeat(40)} ${released} ;;
+"list --workflow")
+  lagging=0 filter="" prev=""
+  for arg in "$@"; do
+    [[ "$arg" == --status ]] && lagging=1
+    [[ "$prev" == --jq ]] && filter="$arg"
+    prev="$arg"
+  done
+  json="$(cat "$(dirname "$0")/runs.json")"
+  if ((lagging)); then json="$(jq -c '[.[] | select(.databaseId != 3)]' <<<"$json")"; fi
+  if [[ -n "$filter" ]]; then jq -r "$filter" <<<"$json"; else echo "$json"; fi
+  ;;
 esac
 `,
   )
   await chmod(join(dir, 'gh'), 0o755)
 
-  let served = released
+  let served = deployed
   const server = Bun.serve({
     port: 0,
     fetch(request) {
@@ -101,7 +126,7 @@ esac
 
   try {
     expect(await verify()).toBe(0)
-    served = 'b'.repeat(40)
+    served = skipped
     expect(await verify()).toBe(1)
   } finally {
     await server.stop(true)
