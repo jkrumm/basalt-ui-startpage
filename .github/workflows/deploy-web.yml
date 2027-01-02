@@ -1,11 +1,15 @@
-# Deploys the demo (start.basalt-ui.com) to a Cloudflare Worker through Alchemy on every push to master, so the address
-# answers with the commit of master. The build holds the gate on names (apps/web/scripts/demo-names.ts). One stage,
-# `prod`: this repo ships by push, with no previews.
+# Deploys the demo (start.basalt-ui.com) to a Cloudflare Worker through Alchemy twice a day, not on every push. The build
+# holds the gate on names (apps/web/scripts/demo-names.ts). One stage, `prod`: this repo ships by push, with no previews.
+#
+#   schedule 06:00 and 18:00 UTC → deploys when the demo's inputs changed since the last successful run, else the run ends
+#   workflow_dispatch            → always deploys
+#
+# `make verify-demo` asks for the commit of the last run whose step "Deploy the demo" succeeded: keep that name.
 name: deploy-web
 
 on:
-  push:
-    branches: [master]
+  schedule:
+    - cron: '0 6,18 * * *'
   workflow_dispatch:
 
 permissions:
@@ -22,18 +26,55 @@ jobs:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The skip step compares with the commit of an earlier run: every commit, no old files.
+          fetch-depth: 0
+          filter: blob:none
+      - name: Skip a scheduled run with no change
+        id: due
+        if: github.event_name == 'schedule'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # The inputs of the demo. A lookup that fails, or a baseline git does not hold, deploys: that is the safe side.
+        run: |
+          paths=(
+            'apps/web'
+            'packages'
+            'infra'
+            'package.json'
+            'bun.lock'
+            'bunfig.toml'
+            '.github/workflows/deploy-web.yml'
+          )
+          last=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy-web.yml --branch master --status success --limit 1 --json headSha --jq '.[0].headSha') || last=''
+          if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null && git diff --quiet "$last" HEAD -- "${paths[@]}"; then
+            echo "the demo has no change since $last: skip"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "the demo changed, or there is no run to compare with: deploy"
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: steps.due.outputs.deploy != 'false'
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+        if: steps.due.outputs.deploy != 'false'
       - run: bun run --cwd apps/web demo
+        if: steps.due.outputs.deploy != 'false'
       # --force: Alchemy skips an unchanged tree, and the built files are not tracked.
-      - run: bun run alchemy deploy infra/alchemy.run.ts --stage prod --force --yes
+      - name: Deploy the demo
+        if: steps.due.outputs.deploy != 'false'
+        run: bun run alchemy deploy infra/alchemy.run.ts --stage prod --force --yes
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - run: bash scripts/verify-demo.sh https://start.basalt-ui.com "$GITHUB_SHA"
+        if: steps.due.outputs.deploy != 'false'

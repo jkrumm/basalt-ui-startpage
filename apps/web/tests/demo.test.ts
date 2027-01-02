@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test'
+import { chmod, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parse } from 'yaml'
 import { demoYaml, iconNames } from '../scripts/demo-files.ts'
@@ -53,6 +55,53 @@ test('the live check of the demo asks for an icon the demo has', async () => {
   const script = await Bun.file(join(import.meta.dir, '../../../scripts/verify-demo.sh')).text()
   const asked = script.match(/\/api\/icons\/([a-z0-9-]+)/)?.[1] ?? ''
   expect(iconNames(demoPage(NOW))).toContain(asked)
+})
+
+// The live check against a site served here, with a stand-in `gh`: a newer run that deployed nothing must not count.
+test('the live check expects the commit of the last run that deployed', async () => {
+  const released = 'a'.repeat(40)
+  const dir = await mkdtemp(join(tmpdir(), 'verify-demo-'))
+  await Bun.write(
+    join(dir, 'gh'),
+    `#!/usr/bin/env bash
+case "$2 $3" in
+"view 2") echo 0 ;;
+"view 1") echo 1 ;;
+*) printf '2 %s\\n1 %s\\n' ${'b'.repeat(40)} ${released} ;;
+esac
+`,
+  )
+  await chmod(join(dir, 'gh'), 0o755)
+
+  let served = released
+  const server = Bun.serve({
+    port: 0,
+    fetch(request) {
+      const path = new URL(request.url).pathname
+      if (path === '/commit.txt') return new Response(served)
+      if (path === '/') return new Response('<div id="root"></div><script src="/assets/a.js">')
+      if (path === '/dashboard.yaml') return new Response('apiVersion: startpage/v1\n')
+      return new Response('<svg/>', { headers: { 'content-type': 'image/svg+xml' } })
+    },
+  })
+  const verify = () =>
+    Bun.spawn(
+      ['bash', join(import.meta.dir, '../../../scripts/verify-demo.sh'), server.url.origin],
+      {
+        env: { ...process.env, PATH: `${dir}:${process.env['PATH']}`, VERIFY_TRIES: '1' },
+        stdout: 'ignore',
+        stderr: 'ignore',
+      },
+    ).exited
+
+  try {
+    expect(await verify()).toBe(0)
+    served = 'b'.repeat(40)
+    expect(await verify()).toBe(1)
+  } finally {
+    await server.stop(true)
+    await rm(dir, { recursive: true })
+  }
 })
 
 test('values move and nothing else does', () => {

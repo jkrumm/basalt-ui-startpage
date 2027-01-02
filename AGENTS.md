@@ -45,8 +45,9 @@ Widgets are shot from `apps/web/gallery.html` (every widget from the seed, `?sta
 `env.tpl` (secret references and settings such as `STARTPAGE_ALLOWED_HOSTS`, read at each start) live in the
 configuration folder on the host, never here. The service and its memory budget are in `mini-services.yaml`.
 
-The demo at `start.basalt-ui.com` (`docs/concept.md`, The demo) is not on the mini: CI deploys it on every push to
-master (`.github/workflows/deploy-web.yml`), `make verify-demo` proves it. `apps/web/src/demo` is outside the client
+The demo at `start.basalt-ui.com` (`docs/concept.md`, The demo) is not on the mini: CI deploys it at 06:00 and 18:00 UTC when
+it changed, not on a push (`.github/workflows/deploy-web.yml`; `gh workflow run deploy-web.yml` releases at once).
+`make verify-demo` proves the site serves the last release, not master. `apps/web/src/demo` is outside the client
 build and reads the seed, as `gallery.tsx` does.
 
 ## What each area may import

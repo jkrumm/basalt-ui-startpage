@@ -1,14 +1,36 @@
 #!/usr/bin/env bash
-# Proves the live demo (make verify-demo): the page, what it asks for, and that it was built from the expected commit,
-# which is origin/master unless a second argument names one. A new version reaches the edge file by file, so the whole
+# Proves the live demo (make verify-demo): the page, what it asks for, and that it was built from the expected commit:
+# the one of the last run of deploy-web.yml that deployed (asked through `gh`), unless a second argument names one. CI
+# releases twice a day, so master is usually ahead of the site. A new version reaches the edge file by file, so the whole
 # set is asked again until it all holds: the commit can be new while the page's script still answers 404.
 set -euo pipefail
 
 site="${1:?usage: verify-demo.sh <site url> [commit]}"
 expected="${2:-}"
+
+# A run counts only by its deploy step: a skipped run succeeds without deploying, and a run that failed after the step
+# did deploy. The list reaches back over many skipped runs (500 days of them).
+deployed_commit() {
+  local runs id sha count
+  runs="$(gh run list --workflow deploy-web.yml --branch master --status completed --limit 1000 \
+    --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')" || return 1
+  while read -r id sha; do
+    [[ -n "$id" ]] || continue
+    count="$(gh run view "$id" --json jobs \
+      --jq '[.jobs[].steps[] | select(.name == "Deploy the demo" and .conclusion == "success")] | length')" || return 1
+    if ((count > 0)); then
+      echo "$sha"
+      return
+    fi
+  done <<<"$runs"
+  return 1
+}
+
 if [[ -z "$expected" ]]; then
-  git fetch --quiet origin master
-  expected="$(git rev-parse origin/master)"
+  expected="$(deployed_commit)" || {
+    echo "verify: found no deploy run of deploy-web.yml; start one: gh workflow run deploy-web.yml" >&2
+    exit 1
+  }
 fi
 tries="${VERIFY_TRIES:-12}"
 wait_seconds="${VERIFY_WAIT:-10}"

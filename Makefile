@@ -67,7 +67,7 @@ version: ## Print the commit the live server runs
 verify: ## Prove the live server runs the last deploy and serves the page
 	@zsh scripts/verify.sh
 
-verify-demo: ## Prove the public demo serves origin/master (CI deploys it on every push)
+verify-demo: ## Prove the public demo serves the last release (CI deploys it twice a day)
 	@bash scripts/verify-demo.sh https://start.basalt-ui.com
 
 logs: ## Last 100 lines of the server's two logs
